@@ -1000,114 +1000,122 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 40px 0 28px;
+    padding: 20px 0 0;
   }
   .evaliene-hero-copy {
     padding: 0;
   }
   .evaliene-eyebrow {
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     font-size: 11px;
   }
   .evaliene-h1 {
-    font-size: clamp(46px, 11vw, 76px);
+    font-size: clamp(42px, 11vw, 72px);
     line-height: 0.95;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
   }
   .evaliene-h1 span {
     white-space: normal;
   }
   .evaliene-intro {
-    font-size: 16px;
+    font-size: 15px;
     max-width: 480px;
   }
   .evaliene-hero-ctas {
-    margin-top: 26px;
-    gap: 18px;
+    margin-top: 22px;
+    gap: 16px;
     flex-wrap: wrap;
   }
   .evaliene-primary-cta {
-    padding: 14px 20px;
+    padding: 13px 20px;
   }
   .evaliene-trust {
-    margin-top: 40px;
+    margin-top: 26px;
     gap: 14px;
   }
   .evaliene-hero-index {
     display: none;
   }
   .evaliene-logos {
-    gap: 16px;
+    gap: 14px;
   }
   .evaliene-logo-word {
     font-size: 11px;
   }
   .evaliene-hero-art {
-    width: calc(100% + 20px);
-    margin: 20px -10px 0;
-    min-height: 440px;
+    width: calc(100% + 40px);
+    margin: 24px -20px 0;
+    min-height: 340px;
     height: auto;
   }
   .evaliene-orb {
-    width: 440px;
-    right: -22%;
-    top: 0;
+    width: 360px;
+    right: -18%;
+    top: -10px;
   }
   .evaliene-arc {
-    width: 480px;
-    right: -36%;
-    top: 8%;
+    width: 420px;
+    right: -28%;
+    top: 4%;
   }
   .evaliene-spark {
-    top: 6%;
-    right: 36%;
-    font-size: 52px;
+    top: 2%;
+    right: 14%;
+    font-size: 42px;
   }
   .evaliene-dashboard {
     min-width: 0;
-    width: 570px;
+    width: 560px;
     max-width: none;
-    top: 14%;
-    right: -34%;
-    transform: rotate(6deg) scale(0.78);
-    transform-origin: top right;
+    left: 50%;
+    right: auto;
+    top: 22px;
+    transform: translateX(-50%) rotate(2.5deg) scale(0.68);
+    transform-origin: top center;
   }
   .evaliene-stone {
-    width: 440px;
-    height: 200px;
-    right: -26%;
+    width: 115%;
+    height: 170px;
+    right: -8%;
     bottom: 0;
   }
   .evaliene-dark-tile {
-    width: 120px;
-    height: 160px;
-    right: -13%;
-    bottom: 8%;
+    width: 96px;
+    height: 130px;
+    right: -4%;
+    bottom: 14%;
   }
   .evaliene-art-caption {
-    bottom: 4px;
-    right: 7%;
+    bottom: 10px;
+    right: 20px;
     font-size: 8px;
   }
 }
 
 @media (max-width: 480px) {
   .evaliene-h1 {
-    font-size: 44px;
+    font-size: 40px;
   }
   .evaliene-hero-art {
-    min-height: 360px;
+    min-height: 295px;
+    margin-top: 20px;
   }
   .evaliene-dashboard {
-    transform: rotate(6deg) scale(0.58);
-    right: -52%;
-    top: 16%;
+    top: 18px;
+    transform: translateX(-50%) rotate(2deg) scale(0.56);
+    transform-origin: top center;
   }
   .evaliene-orb {
-    width: 370px;
-    right: -34%;
+    width: 300px;
+    right: -22%;
+  }
+  .evaliene-stone {
+    height: 145px;
+  }
+  .evaliene-dark-tile {
+    display: none;
   }
   .evaliene-trust {
-    margin-top: 32px;
+    margin-top: 22px;
   }
 }

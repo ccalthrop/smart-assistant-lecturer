@@ -1076,10 +1076,12 @@
     transform-origin: top center;
   }
   .evaliene-stone {
-    width: 115%;
+    width: 120%;
     height: 170px;
-    right: -8%;
+    right: -10%;
     bottom: 0;
+    background: linear-gradient(180deg, #3a3834 0%, #111110 55%);
+    filter: none;
   }
   .evaliene-dark-tile {
     width: 96px;

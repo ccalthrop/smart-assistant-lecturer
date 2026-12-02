@@ -167,20 +167,21 @@
   grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
   align-items: center;
   position: relative;
-  padding: clamp(12px, 2.4dvh, 36px) 0 clamp(24px, 3.8dvh, 48px);
+  padding: 0;
 }
 
 .evaliene-hero-copy {
   position: relative;
   z-index: 4;
   max-width: 790px;
+  padding: clamp(12px, 2.4dvh, 36px) 0 clamp(24px, 3.8dvh, 48px);
 }
 
 .evaliene-hero-index {
   display: block;
   position: absolute;
   left: 0;
-  bottom: clamp(-32px, -3.2dvh, -20px);
+  bottom: clamp(10px, 1.5dvh, 18px);
   color: #a19a91;
   font-size: 9px;
   letter-spacing: 0.16em;
@@ -315,8 +316,8 @@
   width: min(46vw, 66dvh, 660px);
   aspect-ratio: 1;
   border-radius: 50%;
-  right: -11%;
-  top: -12%;
+  right: -12vw;
+  top: -15dvh;
   background: linear-gradient(135deg, #d7d1c9, #eee9e2 56%, #c9c2b9);
   opacity: 0.92;
 }
@@ -333,8 +334,8 @@
   position: absolute;
   width: min(50vw, 660px);
   height: min(26dvh, 300px);
-  right: -21%;
-  top: 6%;
+  right: -18vw;
+  top: 4%;
   border-top: 1px solid rgba(38, 35, 31, 0.25);
   border-radius: 50%;
   transform: rotate(-17deg);
@@ -342,10 +343,10 @@
 
 .evaliene-stone {
   position: absolute;
-  width: min(42vw, 520px);
-  height: min(24dvh, 220px);
-  right: -7%;
-  bottom: -2%;
+  width: min(48vw, 640px);
+  height: min(28dvh, 260px);
+  right: -10vw;
+  bottom: 0;
   background: linear-gradient(145deg, #595650, #191918 62%, #080808);
   clip-path: polygon(0 100%, 20% 55%, 39% 35%, 57% 8%, 73% 23%, 100% 0, 100% 100%);
   filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.18));
@@ -927,12 +928,13 @@
 
 .evaliene-art-caption {
   position: absolute;
-  bottom: 10px;
-  right: 3%;
+  bottom: 18px;
+  right: 0;
   color: #827c74;
   font-size: 9px;
   letter-spacing: 0.13em;
   text-transform: uppercase;
+  z-index: 4;
 }
 
 @media (min-width: 1024px) and (max-width: 1280px) {

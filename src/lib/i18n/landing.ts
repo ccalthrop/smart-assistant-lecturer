@@ -158,6 +158,51 @@ export interface LandingHeroCopy {
     bottomStatement: string;
     bottomNote: string;
   };
+  intelligence: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    rubricCard: {
+      index: string;
+      title: string;
+      body: string;
+      specimenLabel: string;
+      criteria: { name: string; weight: string; status: string }[];
+    };
+    partialCard: {
+      index: string;
+      title: string;
+      body: string;
+      togglePartial: string;
+      toggleBinary: string;
+      answerLabel: string;
+      answerCode: string;
+      partialScore: string;
+      partialNote: string;
+      binaryScore: string;
+      binaryNote: string;
+    };
+    dualCard: {
+      index: string;
+      title: string;
+      body: string;
+      specimenLabel: string;
+      modes: { tag: string; title: string; detail: string }[];
+    };
+    logCard: {
+      index: string;
+      title: string;
+      body: string;
+      specimenLabel: string;
+      entries: { step: string; text: string }[];
+      footerStatus: string;
+    };
+    closingLabel: string;
+    closingStatement: string;
+    closingMark: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -355,6 +400,71 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       bottomNote:
         "Detail proses dapat disesuaikan dengan jenis tugas dan konfigurasi evaluasi yang digunakan.",
     },
+    intelligence: {
+      eyebrow: "Intelegensi evaluasi",
+      headlineLine1: "Bukan sekadar",
+      headlineLine2: "benar atau",
+      headlineEmphasis: "salah.",
+      introCopy:
+        "Alat koreksi biasa berhenti pada pencocokan kata atau hasil akhir. Evaliene membaca struktur argumen dan logika jawaban berdasarkan rubrik yang Anda tetapkan.",
+      rubricCard: {
+        index: "01 / RUBRIC-BASED",
+        title: "Evaluasi berbasis rubrik dosen.",
+        body: "Setiap jawaban dipecah ke aspek penilaian yang Anda tentukan sendiri bobotnya, sehingga penilaian tetap konsisten dari mahasiswa pertama hingga terakhir.",
+        specimenLabel: "Skema bobot rubrik",
+        criteria: [
+          { name: "Ketepatan konsep inti", weight: "40%", status: "Terpenuhi" },
+          { name: "Struktur & logika argumen", weight: "35%", status: "Parsial" },
+          { name: "Kelengkapan sintaks / detail", weight: "25%", status: "Terpenuhi" },
+        ],
+      },
+      partialCard: {
+        index: "02 / PARTIAL CREDIT",
+        title: "Kredit parsial 3-poin yang adil.",
+        body: "Kesalahan kecil seperti tanda kutip atau salah ketik tidak langsung menjatuhkan nilai menjadi nol jika pemahaman intinya sudah tepat.",
+        togglePartial: "Evaliene (Parsial)",
+        toggleBinary: "Biner Kaku",
+        answerLabel: "Submisi Query SQL",
+        answerCode: "INSERT INTO mahasiswa (nim, nama) VALUES (230102004, 'Budi');",
+        partialScore: "50 / 100",
+        partialNote: "Struktur INSERT & urutan kolom tepat. Penalti parsial hanya pada literal string NIM tanpa tanda kutip.",
+        binaryScore: "0 / 100",
+        binaryNote: "Error sintaks terdeteksi. Skema biner menjatuhkan nilai nol penuh tanpa melihat pemahaman logika.",
+      },
+      dualCard: {
+        index: "03 / ESSAY & CODE",
+        title: "Satu mesin untuk esai & koding.",
+        body: "Mendukung penilaian jawaban naratif berbahasa alami maupun potongan kode dan query teknis dalam satu alur kerja kelas yang sama.",
+        specimenLabel: "Mode evaluasi terpadu",
+        modes: [
+          {
+            tag: "ESAI",
+            title: "Analisis semantik & pemahaman konsep",
+            detail: "Menilai makna jawaban meski redaksi mahasiswa berbeda dari kunci.",
+          },
+          {
+            tag: "KODING / SQL",
+            title: "Verifikasi logika, klausa & struktur",
+            detail: "Mendeteksi langkah yang benar meski ada minor syntax slip.",
+          },
+        ],
+      },
+      logCard: {
+        index: "04 / EVALUATION LOG",
+        title: "Log penalaran transparan.",
+        body: "Setiap skor disertai alasan tertulis per aspek sehingga dosen dapat meninjau dasar penilaian dalam hitungan detik.",
+        specimenLabel: "Jejak penalaran AI",
+        entries: [
+          { step: "ASPEK 1", text: "Konsep utama sesuai dengan referensi kunci dosen (100/100)." },
+          { step: "ASPEK 2", text: "Penalti parsial (-50) diterapkan pada kutipan string NIM." },
+        ],
+        footerStatus: "Siap ditinjau & di-override dosen",
+      },
+      closingLabel: "Perbedaan mendasar",
+      closingStatement:
+        "Penilaian yang baik tidak hanya cepat, tetapi mampu menjelaskan mengapa sebuah jawaban layak mendapat nilai tersebut.",
+      closingMark: "RUBRIC-GROUNDED INTELLIGENCE",
+    },
   },
   en: {
     locale: "en",
@@ -549,6 +659,71 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         "One structured workflow, anchored by standards set by the educator.",
       bottomNote:
         "Workflow details can be tailored to each assignment type and evaluation setup.",
+    },
+    intelligence: {
+      eyebrow: "Evaluation intelligence",
+      headlineLine1: "More than just",
+      headlineLine2: "right or",
+      headlineEmphasis: "wrong.",
+      introCopy:
+        "Conventional graders stop at exact keyword matching or binary outputs. Evaliene reads reasoning structure and logic against the rubric you define.",
+      rubricCard: {
+        index: "01 / RUBRIC-BASED",
+        title: "Rubric-grounded evaluation.",
+        body: "Every submission is broken down into criteria with weights you configure, keeping grading consistent from the first script to the last.",
+        specimenLabel: "Weighted rubric schema",
+        criteria: [
+          { name: "Core concept accuracy", weight: "40%", status: "Met" },
+          { name: "Reasoning & structure", weight: "35%", status: "Partial" },
+          { name: "Syntax & completeness", weight: "25%", status: "Met" },
+        ],
+      },
+      partialCard: {
+        index: "02 / PARTIAL CREDIT",
+        title: "Fair 3-point partial credit.",
+        body: "Minor slips like a missing quote never wipe out a student's entire score when their underlying logic and structure are sound.",
+        togglePartial: "Evaliene (Partial)",
+        toggleBinary: "Rigid Binary",
+        answerLabel: "SQL Query Submission",
+        answerCode: "INSERT INTO students (id, name) VALUES (230102004, 'Budi');",
+        partialScore: "50 / 100",
+        partialNote: "INSERT structure and column order are valid. Partial deduction only for unquoted string ID.",
+        binaryScore: "0 / 100",
+        binaryNote: "Syntax error detected. Rigid binary grading assigns zero credit across the whole item.",
+      },
+      dualCard: {
+        index: "03 / ESSAY & CODE",
+        title: "Built for both essays & code.",
+        body: "Evaluate open-ended written explanations as well as technical queries and code snippets inside the same course workflow.",
+        specimenLabel: "Unified assessment modes",
+        modes: [
+          {
+            tag: "ESSAY",
+            title: "Semantic & conceptual alignment",
+            detail: "Recognizes valid understanding even when phrased differently from the key.",
+          },
+          {
+            tag: "CODE / SQL",
+            title: "Logic, clause & structure check",
+            detail: "Credits correct algorithmic steps even with minor syntax slips.",
+          },
+        ],
+      },
+      logCard: {
+        index: "04 / EVALUATION LOG",
+        title: "Transparent evaluation log.",
+        body: "Every score comes with per-criterion written reasoning so instructors can verify the basis of any grade in seconds.",
+        specimenLabel: "Chain-of-thought log",
+        entries: [
+          { step: "CRITERION 1", text: "Core concept aligns with instructor reference key (100/100)." },
+          { step: "CRITERION 2", text: "Partial deduction (-50) applied for unquoted ID literal." },
+        ],
+        footerStatus: "Ready for instructor review & override",
+      },
+      closingLabel: "The core difference",
+      closingStatement:
+        "Good evaluation is not only fast—it can always explain why an answer earned its score.",
+      closingMark: "RUBRIC-GROUNDED INTELLIGENCE",
     },
   },
 };

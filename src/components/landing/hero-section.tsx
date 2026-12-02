@@ -65,9 +65,6 @@ export function HeroSection({ copy }: HeroSectionProps) {
               EN
             </Link>
           </div>
-          <Link className="evaliene-signin" href="/mahasiswa">
-            {nav.studentPortal}
-          </Link>
           <Link className="evaliene-pill" href="/dosen">
             {nav.startCta} <span className="evaliene-arrow">→</span>
           </Link>
@@ -115,9 +112,6 @@ export function HeroSection({ copy }: HeroSectionProps) {
               EN
             </Link>
           </div>
-          <Link href="/mahasiswa" onClick={() => setMobileOpen(false)}>
-            {nav.studentPortal}
-          </Link>
           <Link
             className="evaliene-pill"
             href="/dosen"
@@ -145,9 +139,9 @@ export function HeroSection({ copy }: HeroSectionProps) {
             <Link className="evaliene-pill evaliene-primary-cta" href="/dosen">
               {hero.primaryCta} <span className="evaliene-arrow">→</span>
             </Link>
-            <Link className="evaliene-secondary-cta" href="/mahasiswa">
-              <span className="evaliene-play">▶</span> {hero.secondaryCta}
-            </Link>
+            <a className="evaliene-secondary-cta" href="#resources">
+              <span className="evaliene-play">↓</span> {hero.secondaryCta}
+            </a>
           </div>
 
           <div className="evaliene-trust">

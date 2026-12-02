@@ -343,7 +343,7 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       subtext:
         "Evaliene menilai jawaban esai dan koding berdasarkan kunci jawaban dosen dengan rubrik parsial 3-poin dan log penalaran transparan.",
       primaryCta: "Coba Workspace Dosen",
-      secondaryCta: "Portal Mahasiswa",
+      secondaryCta: "Lihat Cara Kerja",
       trustLabel: "Satu ruang evaluasi. Standar penilaian lebih terukur.",
       pillars: ["RUBRIK", "ANALISIS", "KREDIT PARSIAL", "AUDIT LOG"],
       artCaption: "EVALIENE WORKSPACE / OVERVIEW",
@@ -850,7 +850,7 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       subtext:
         "Evaliene evaluates essays and coding submissions against your answer key using 3-point partial rubrics and transparent reasoning logs.",
       primaryCta: "Open Lecturer Studio",
-      secondaryCta: "Student Portal",
+      secondaryCta: "See how it works",
       trustLabel: "One grading workspace. A fairer way to assess.",
       pillars: ["RUBRICS", "REASONING", "PARTIAL CREDIT", "AUDIT TRAIL"],
       artCaption: "EVALIENE WORKSPACE / OVERVIEW",

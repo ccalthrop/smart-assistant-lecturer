@@ -37,9 +37,6 @@ export function FinalCtaSection({
             <Link href="/dosen" className="evaliene-final-pill">
               {finalCta.primaryCta} <span aria-hidden="true">→</span>
             </Link>
-            <Link href="/mahasiswa" className="evaliene-final-secondary">
-              {finalCta.secondaryCta} <span aria-hidden="true">→</span>
-            </Link>
           </div>
           <span className="evaliene-final-index">{finalCta.indexLabel}</span>
         </div>

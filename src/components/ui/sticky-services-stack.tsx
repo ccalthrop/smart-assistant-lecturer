@@ -13,12 +13,19 @@ function cn(...classes: Array<string | false | null | undefined>): string {
   return classes.filter(Boolean).join(" ");
 }
 
+export type ServicePreviewVariant =
+  | "identities"
+  | "systems"
+  | "guidelines"
+  | "toolkits";
+
 export interface ServiceStackItem {
   id: string;
   indexLabel?: string;
   category: string;
   headline: string;
   description: string;
+  previewVariant?: ServicePreviewVariant;
   customPreview?: React.ReactNode;
 }
 
@@ -30,15 +37,286 @@ export interface StickyServicesStackProps
   ctaHref?: string;
   items: ServiceStackItem[];
   enableStackDimming?: boolean;
+  animatePreviews?: boolean;
 }
 
 const EDITORIAL_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
+
+function ServicePreviewMedia({
+  variant,
+  animate,
+  prefersReducedMotion,
+}: {
+  variant: ServicePreviewVariant;
+  animate: boolean;
+  prefersReducedMotion: boolean;
+}) {
+  const hoverMotion = prefersReducedMotion ? undefined : { y: -2, scale: 1.015 };
+
+  if (variant === "identities") {
+    return (
+      <motion.div
+        whileHover={hoverMotion}
+        transition={{ type: "spring", stiffness: 320, damping: 26 }}
+        className="relative flex aspect-[16/9] w-[205px] items-center justify-center overflow-hidden rounded-[8px] border border-black/15 bg-[#eeece5] text-[#171715] sm:w-[224px]"
+        aria-hidden="true"
+      >
+        <motion.div
+          className="pointer-events-none absolute inset-0 bg-[#55594a]"
+          animate={animate ? { opacity: [0, 0, 1, 1, 0] } : { opacity: 0 }}
+          transition={
+            animate
+              ? {
+                  duration: 6,
+                  times: [0, 0.62, 0.68, 0.9, 0.96],
+                  repeat: Infinity,
+                  ease: EDITORIAL_EASE,
+                }
+              : undefined
+          }
+        />
+
+        <motion.div
+          className="absolute inset-0 flex items-center justify-start px-5"
+          animate={
+            animate
+              ? { opacity: [1, 1, 0, 0, 1], x: [0, 12, 24, -12, 0] }
+              : { opacity: 0 }
+          }
+          transition={
+            animate
+              ? {
+                  duration: 6,
+                  times: [0, 0.25, 0.34, 0.92, 1],
+                  repeat: Infinity,
+                  ease: EDITORIAL_EASE,
+                }
+              : undefined
+          }
+        >
+          <svg viewBox="0 0 28 28" className="h-9 w-9" fill="none">
+            <rect width="28" height="28" rx="7" fill="#171715" />
+            <path
+              d="M8.5 9.5H19.5M8.5 14H16M8.5 18.5H19.5"
+              stroke="#f6f4ee"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </motion.div>
+
+        <motion.div
+          className="relative z-10 flex items-center gap-2.5 px-4"
+          animate={
+            animate
+              ? { opacity: [0, 0, 1, 1, 0, 0], y: [8, 8, 0, 0, -6, 8] }
+              : { opacity: 1, y: 0 }
+          }
+          transition={
+            animate
+              ? {
+                  duration: 6,
+                  times: [0, 0.26, 0.36, 0.6, 0.68, 1],
+                  repeat: Infinity,
+                  ease: EDITORIAL_EASE,
+                }
+              : undefined
+          }
+        >
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[5px] bg-[#171715] text-[12px] font-bold text-[#f6f4ee]">
+            E
+          </div>
+          <div className="flex flex-col leading-[0.98] font-semibold tracking-[-0.03em] text-[#171715]">
+            <span className="text-[15px]">Rubric</span>
+            <span className="text-[15px]">Grounded</span>
+          </div>
+        </motion.div>
+      </motion.div>
+    );
+  }
+
+  if (variant === "systems") {
+    const tiles = [
+      { bg: "bg-[#55594a] text-[#f6f4ee]", label: "01" },
+      { bg: "bg-[#171715]", shape: "arc" as const },
+      { bg: "bg-[#fbfaf8] text-[#171715]", label: "SQL" },
+      { bg: "bg-[#fbfaf8] text-[#8a5b3e]", label: "85" },
+      { bg: "bg-[#c18b6b] text-[#f6f4ee]", label: "" },
+      { bg: "bg-[#1e1d1a]", shape: "cross" as const },
+      { bg: "bg-[#627e4a]", shape: "orb" as const },
+      { bg: "bg-[#171715] text-[#f6f4ee]", label: "✓" },
+    ];
+
+    return (
+      <motion.div
+        whileHover={hoverMotion}
+        transition={{ type: "spring", stiffness: 320, damping: 26 }}
+        className="relative grid aspect-[16/9] w-[205px] grid-cols-4 grid-rows-2 gap-1 overflow-hidden rounded-[8px] border border-black/15 bg-[#171715] p-1.5 sm:w-[224px]"
+        aria-hidden="true"
+      >
+        {tiles.map((tile, idx) => (
+          <motion.div
+            key={idx}
+            className={cn(
+              "relative flex items-center justify-center overflow-hidden rounded-[4px] text-[11px] font-bold tracking-tight",
+              tile.bg,
+            )}
+            animate={
+              animate
+                ? { opacity: [0.84, 1, 0.84], scale: [1, 1.03, 1] }
+                : undefined
+            }
+            transition={
+              animate
+                ? {
+                    duration: 3.4,
+                    delay: idx * 0.16,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }
+                : undefined
+            }
+          >
+            {tile.shape === "arc" && (
+              <svg viewBox="0 0 24 24" className="h-5 w-5">
+                <path d="M4 20A16 16 0 0 1 20 4v16H4Z" fill="#777b62" />
+                <circle cx="15" cy="15" r="4" fill="#c18b6b" />
+              </svg>
+            )}
+            {tile.shape === "cross" && (
+              <svg viewBox="0 0 24 24" className="h-4 w-4">
+                <path
+                  d="M5 5l14 14M19 5L5 19"
+                  stroke="#c18b6b"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                />
+              </svg>
+            )}
+            {tile.shape === "orb" && (
+              <div className="h-5 w-5 rounded-full bg-gradient-to-tr from-[#eeece5] via-[#8fa17f] to-[#c18b6b]" />
+            )}
+            {tile.label && <span>{tile.label}</span>}
+          </motion.div>
+        ))}
+      </motion.div>
+    );
+  }
+
+  if (variant === "guidelines") {
+    const pills = [
+      "bg-[#171715]",
+      "bg-[#55594a]",
+      "bg-[#777b62]",
+      "bg-[#8fa17f]",
+      "bg-[#c18b6b]",
+      "bg-[#d6c2ad]",
+    ];
+
+    return (
+      <motion.div
+        whileHover={hoverMotion}
+        transition={{ type: "spring", stiffness: 320, damping: 26 }}
+        className="relative aspect-[16/9] w-[205px] overflow-hidden rounded-[8px] bg-gradient-to-br from-[#55594a] via-[#777b62] to-[#c18b6b] p-[4px] sm:w-[224px]"
+        aria-hidden="true"
+      >
+        <div className="flex h-full w-full flex-col justify-between rounded-[5px] bg-[#fbfaf8] p-2.5 text-[#171715]">
+          <div className="flex flex-col gap-0.5">
+            <span className="text-[10px] leading-[1.1] font-semibold tracking-[-0.02em] text-[#55594a]">
+              Partial
+              <br />
+              Credit 3-pt
+            </span>
+            <span className="mt-1 h-[2px] w-10 rounded-full bg-[#dedbd2]" />
+            <span className="h-[2px] w-7 rounded-full bg-[#dedbd2]" />
+          </div>
+          <div className="flex flex-col items-end gap-[2.5px]">
+            {pills.map((pillColor, idx) => (
+              <motion.span
+                key={pillColor}
+                className={cn("h-[5.5px] w-5 rounded-full", pillColor)}
+                style={{ marginRight: `${(pills.length - 1 - idx) * 8}px` }}
+                animate={animate ? { x: [0, 4, 0] } : undefined}
+                transition={
+                  animate
+                    ? {
+                        duration: 2.8,
+                        delay: idx * 0.12,
+                        repeat: Infinity,
+                        ease: EDITORIAL_EASE,
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      whileHover={hoverMotion}
+      transition={{ type: "spring", stiffness: 320, damping: 26 }}
+      className="relative flex aspect-[16/9] w-[205px] flex-col justify-between overflow-hidden rounded-[8px] border border-black/15 bg-[#171715] p-3 text-[#f6f4ee] sm:w-[224px]"
+      aria-hidden="true"
+    >
+      <div className="flex items-center justify-between text-[9px] font-medium tracking-tight text-[#a19a91]">
+        <span>reasoning.log</span>
+        <span className="rounded bg-white/10 px-1.5 py-0.5 text-[8px] text-[#eeece5]">
+          audit
+        </span>
+      </div>
+
+      <svg viewBox="0 0 160 52" className="h-12 w-full overflow-visible">
+        <path
+          d="M4 46 C 36 46, 48 6, 156 6"
+          fill="none"
+          stroke="rgba(246,244,238,0.18)"
+          strokeWidth="1.5"
+        />
+        <motion.path
+          d="M4 46 C 36 46, 48 6, 156 6"
+          fill="none"
+          stroke="#8fa17f"
+          strokeWidth="2"
+          strokeLinecap="round"
+          initial={{ pathLength: 0.25 }}
+          animate={animate ? { pathLength: [0.15, 1, 0.15] } : { pathLength: 1 }}
+          transition={
+            animate
+              ? { duration: 3.8, repeat: Infinity, ease: EDITORIAL_EASE }
+              : undefined
+          }
+        />
+        <motion.circle
+          r="3.5"
+          fill="#f6f4ee"
+          cx="4"
+          cy="46"
+          animate={
+            animate
+              ? { cx: [4, 54, 156, 4], cy: [46, 14, 6, 46] }
+              : { cx: 156, cy: 6 }
+          }
+          transition={
+            animate
+              ? { duration: 3.8, repeat: Infinity, ease: EDITORIAL_EASE }
+              : undefined
+          }
+        />
+      </svg>
+    </motion.div>
+  );
+}
 
 interface StickyServiceCardProps {
   item: ServiceStackItem;
   index: number;
   total: number;
   enableStackDimming: boolean;
+  animatePreviews: boolean;
   prefersReducedMotion: boolean;
 }
 
@@ -47,6 +325,7 @@ function StickyServiceCard({
   index,
   total,
   enableStackDimming,
+  animatePreviews,
   prefersReducedMotion,
 }: StickyServiceCardProps) {
   const cardRef = useRef<HTMLDivElement>(null);
@@ -167,7 +446,7 @@ function StickyServiceCard({
               </motion.h3>
             </div>
 
-            {item.customPreview && (
+            {(item.customPreview || item.previewVariant) && (
               <motion.div
                 initial={
                   prefersReducedMotion ? false : { y: 14, opacity: 0 }
@@ -181,7 +460,15 @@ function StickyServiceCard({
                 }}
                 className="mt-7 mb-7"
               >
-                {item.customPreview}
+                {item.customPreview ? (
+                  item.customPreview
+                ) : (
+                  <ServicePreviewMedia
+                    variant={item.previewVariant!}
+                    animate={animatePreviews && !prefersReducedMotion}
+                    prefersReducedMotion={prefersReducedMotion}
+                  />
+                )}
               </motion.div>
             )}
 
@@ -214,6 +501,7 @@ export function StickyServicesStack({
   ctaHref,
   items,
   enableStackDimming = true,
+  animatePreviews = true,
   className,
   ...rest
 }: StickyServicesStackProps) {
@@ -259,6 +547,7 @@ export function StickyServicesStack({
             index={idx}
             total={items.length}
             enableStackDimming={enableStackDimming}
+            animatePreviews={animatePreviews}
             prefersReducedMotion={prefersReducedMotion}
           />
         ))}

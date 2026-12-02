@@ -294,6 +294,31 @@ export interface LandingHeroCopy {
       answer: string;
     }[];
   };
+  finalCta: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    subtext: string;
+    primaryCta: string;
+    secondaryCta: string;
+    indexLabel: string;
+  };
+  footer: {
+    tagline: string;
+    productLabel: string;
+    portalLabel: string;
+    links: {
+      problem: string;
+      solution: string;
+      workflow: string;
+      intelligence: string;
+      workspace: string;
+      lecturer: string;
+      student: string;
+    };
+    copyright: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -777,6 +802,32 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         },
       ],
     },
+    finalCta: {
+      eyebrow: "Mulai sekarang",
+      headlineLine1: "Bawa evaluasi akademik",
+      headlineLine2: "ke standar yang",
+      headlineEmphasis: "lebih terukur.",
+      subtext:
+        "Siapkan kunci jawaban dan rubrik Anda dalam hitungan menit. Rasakan koreksi esai dan koding yang lebih cepat, adil, dan selalu dapat dipertanggungjawabkan.",
+      primaryCta: "Mulai Gratis",
+      secondaryCta: "Portal Mahasiswa",
+      indexLabel: "10 / START EVALUATING",
+    },
+    footer: {
+      tagline: "Asisten koreksi akademik berbasis rubrik dan penalaran transparan.",
+      productLabel: "Produk",
+      portalLabel: "Akses Portal",
+      links: {
+        problem: "Tantangan",
+        solution: "Pendekatan",
+        workflow: "Cara Kerja",
+        intelligence: "Intelegensi",
+        workspace: "Workspace",
+        lecturer: "Workspace Dosen",
+        student: "Portal Mahasiswa",
+      },
+      copyright: "© 2026 Evaliene · evaliene.id",
+    },
   },
   en: {
     locale: "en",
@@ -1257,6 +1308,32 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
             "Evaliene supports analytical essays, conceptual short-answer questions, and technical lab assignments including SQL queries, algorithms, and code snippets.",
         },
       ],
+    },
+    finalCta: {
+      eyebrow: "Start evaluating",
+      headlineLine1: "Bring academic grading",
+      headlineLine2: "to a more",
+      headlineEmphasis: "measurable standard.",
+      subtext:
+        "Configure your answer key and rubric in minutes. Experience essay and code evaluation that is faster, fairer, and always accountable.",
+      primaryCta: "Start Free",
+      secondaryCta: "Student Portal",
+      indexLabel: "10 / START EVALUATING",
+    },
+    footer: {
+      tagline: "Rubric-grounded academic grading with transparent reasoning logs.",
+      productLabel: "Product",
+      portalLabel: "Portals",
+      links: {
+        problem: "The Reality",
+        solution: "Approach",
+        workflow: "How It Works",
+        intelligence: "Intelligence",
+        workspace: "Workspace",
+        lecturer: "Lecturer Studio",
+        student: "Student Portal",
+      },
+      copyright: "© 2026 Evaliene · evaliene.id",
     },
   },
 };

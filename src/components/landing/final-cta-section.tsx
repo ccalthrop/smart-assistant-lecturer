@@ -1,0 +1,103 @@
+import Link from "next/link";
+import type { LandingHeroCopy, Locale } from "@/lib/i18n/landing";
+import "./final-cta-section.css";
+
+interface FinalCtaSectionProps {
+  locale: Locale;
+  finalCta: LandingHeroCopy["finalCta"];
+  footer: LandingHeroCopy["footer"];
+}
+
+export function FinalCtaSection({
+  locale,
+  finalCta,
+  footer,
+}: FinalCtaSectionProps) {
+  const isIndonesian = locale === "id";
+
+  return (
+    <div className="evaliene-final-wrap">
+      <section className="evaliene-final-cta" aria-labelledby="final-cta-title">
+        <span className="evaliene-final-spark" aria-hidden="true">
+          ✳
+        </span>
+
+        <div className="evaliene-final-eyebrow">{finalCta.eyebrow}</div>
+
+        <h2 id="final-cta-title" className="evaliene-final-h2">
+          {finalCta.headlineLine1}
+          <br />
+          {finalCta.headlineLine2} <em>{finalCta.headlineEmphasis}</em>
+        </h2>
+
+        <p className="evaliene-final-sub">{finalCta.subtext}</p>
+
+        <div className="evaliene-final-actions">
+          <div className="evaliene-final-btns">
+            <Link href="/dosen" className="evaliene-final-pill">
+              {finalCta.primaryCta} <span aria-hidden="true">→</span>
+            </Link>
+            <Link href="/mahasiswa" className="evaliene-final-secondary">
+              {finalCta.secondaryCta} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <span className="evaliene-final-index">{finalCta.indexLabel}</span>
+        </div>
+      </section>
+
+      <footer className="evaliene-footer">
+        <div>
+          <Link
+            href={isIndonesian ? "/" : "/en"}
+            className="evaliene-footer-brand"
+          >
+            <svg
+              width="26"
+              height="26"
+              viewBox="0 0 28 28"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect width="28" height="28" rx="7" fill="#111110" />
+              <path
+                d="M8.5 9.5H19.5M8.5 14H16M8.5 18.5H19.5"
+                stroke="#ffffff"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+              />
+            </svg>
+            <span>Evaliene</span>
+          </Link>
+          <p className="evaliene-footer-tagline">{footer.tagline}</p>
+        </div>
+
+        <div className="evaliene-footer-col">
+          <h4>{footer.productLabel}</h4>
+          <div className="evaliene-footer-links">
+            <a href="#product">{footer.links.problem}</a>
+            <a href="#solutions">{footer.links.solution}</a>
+            <a href="#resources">{footer.links.workflow}</a>
+            <a href="#intelligence">{footer.links.intelligence}</a>
+            <a href="#workspace">{footer.links.workspace}</a>
+          </div>
+        </div>
+
+        <div className="evaliene-footer-col">
+          <h4>{footer.portalLabel}</h4>
+          <div className="evaliene-footer-links">
+            <Link href="/dosen">{footer.links.lecturer}</Link>
+            <Link href="/mahasiswa">{footer.links.student}</Link>
+            <Link href={isIndonesian ? "/en" : "/"}>
+              {isIndonesian ? "English Version (/en)" : "Versi Indonesia (/)"}
+            </Link>
+          </div>
+        </div>
+      </footer>
+
+      <div className="evaliene-footer-bottom">
+        <span>{footer.copyright}</span>
+        <span>ID / EN</span>
+      </div>
+    </div>
+  );
+}

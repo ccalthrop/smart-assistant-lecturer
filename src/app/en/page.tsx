@@ -1,9 +1,7 @@
 import { HeroSection } from "@/components/landing/hero-section";
 import { ProblemSection } from "@/components/landing/problem-section";
 import { HeroProblemBridge } from "@/components/landing/hero-problem-bridge";
-import { SolutionSection } from "@/components/landing/solution-section";
-import { HowItWorksSection } from "@/components/landing/how-it-works-section";
-import { IntelligenceSection } from "@/components/landing/intelligence-section";
+import { StoryShowcaseSection } from "@/components/landing/story-showcase-section";
 import { WorkspaceSection } from "@/components/landing/workspace-section";
 import { TransparencySection } from "@/components/landing/transparency-section";
 import { StudentsSection } from "@/components/landing/students-section";
@@ -18,9 +16,11 @@ export default function EnglishHomePage() {
         <HeroSection copy={LANDING_COPY.en} />
         <ProblemSection copy={LANDING_COPY.en.problem} />
       </HeroProblemBridge>
-      <SolutionSection copy={LANDING_COPY.en.solution} />
-      <HowItWorksSection copy={LANDING_COPY.en.howItWorks} />
-      <IntelligenceSection copy={LANDING_COPY.en.intelligence} />
+      <StoryShowcaseSection
+        solution={LANDING_COPY.en.solution}
+        howItWorks={LANDING_COPY.en.howItWorks}
+        intelligence={LANDING_COPY.en.intelligence}
+      />
       <WorkspaceSection copy={LANDING_COPY.en.workspace} />
       <TransparencySection copy={LANDING_COPY.en.transparency} />
       <StudentsSection copy={LANDING_COPY.en.students} />

@@ -1,32 +1,21 @@
-/* Smooth organic stone continuation aligned to Hero's .evaliene-stone */
-.evaliene-problem-shard {
-  position: absolute;
-  top: 0;
-  right: calc(max(5.3vw, 50vw - 725px) - 10vw);
-  width: calc(min(48vw, 640px) * 1.25);
-  height: clamp(280px, 31vw, 410px);
-  z-index: 0;
-  pointer-events: none;
+/* Transparent background & auto isolation so Section 02 blends directly with HeroProblemBridge */
+#product.evaliene-section {
+  background: transparent;
+  isolation: auto;
 }
 
-.evaliene-problem-shard-svg {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Disable inner transform/stacking context so mix-blend-mode blends directly with section paper + shard */
+/* Disable inner transform/stacking context so mix-blend-mode blends directly with bridge paper + stone */
 #product .evaliene-section-inner {
   animation: none;
   transform: none;
   z-index: auto;
 }
 
-/* Split-letter editorial inversion wherever text crosses the dark shard */
+/* Split-letter editorial inversion wherever text crosses the unified dark stone */
 #product .evaliene-section-eyebrow,
 #product .evaliene-section-h2 {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   color: #f6f4ee;
   mix-blend-mode: difference;
 }
@@ -38,14 +27,6 @@
 #product .evaliene-section-intro-copy {
   position: relative;
   z-index: 2;
-}
-
-@media (max-width: 1023px) {
-  .evaliene-problem-shard {
-    right: -8%;
-    width: 115%;
-    height: 210px;
-  }
 }
 
 .evaliene-problem-rule {

@@ -1,0 +1,32 @@
+.evaliene-bridge-wrap {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  background:
+    radial-gradient(ellipse at 72% 4%, rgba(255, 255, 255, 0.85), transparent 28%),
+    linear-gradient(180deg, #f7f4ef 0%, #f6f4ee 46%, #f6f4ee 100%);
+}
+
+.evaliene-bridge-stone {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .evaliene-bridge-stone {
+    display: block;
+    position: absolute;
+    top: calc(max(100dvh, 620px) - min(23dvh, 215px));
+    right: calc(max(5.3vw, 50vw - 725px) - 10vw);
+    width: calc(min(48vw, 640px) * 1.25);
+    height: clamp(460px, 50dvh, 610px);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .evaliene-bridge-stone-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.14));
+  }
+}

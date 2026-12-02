@@ -3,21 +3,26 @@
   position: absolute;
   top: 0;
   right: 0;
-  width: clamp(320px, 56vw, 820px);
-  height: clamp(230px, 30vw, 390px);
+  width: min(50vw, 720px);
+  height: clamp(300px, 34vw, 440px);
   background: #111110;
-  clip-path: polygon(22% 0, 100% 0, 100% 34%, 44% 92%, 18% 72%);
+  clip-path: polygon(12% 0, 100% 0, 100% 22%, 34% 84%, 0% 62%);
   z-index: 0;
   pointer-events: none;
 }
 
+/* Disable inner transform/stacking context so mix-blend-mode blends directly with section paper + shard */
 #product .evaliene-section-inner {
-  z-index: 1;
+  animation: none;
+  transform: none;
+  z-index: auto;
 }
 
 /* Split-letter editorial inversion wherever text crosses the dark shard */
 #product .evaliene-section-eyebrow,
 #product .evaliene-section-h2 {
+  position: relative;
+  z-index: 1;
   color: #f6f4ee;
   mix-blend-mode: difference;
 }
@@ -27,15 +32,15 @@
 }
 
 #product .evaliene-section-intro-copy {
-  color: #9e9b93;
-  mix-blend-mode: difference;
+  position: relative;
+  z-index: 2;
 }
 
 @media (max-width: 850px) {
   .evaliene-problem-shard {
     width: 82vw;
-    height: 195px;
-    clip-path: polygon(15% 0, 100% 0, 100% 42%, 48% 96%, 20% 70%);
+    height: 210px;
+    clip-path: polygon(12% 0, 100% 0, 100% 34%, 42% 94%, 14% 68%);
   }
 }
 

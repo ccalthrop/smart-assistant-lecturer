@@ -4,40 +4,68 @@ export interface LandingHeroCopy {
   locale: Locale;
   nav: {
     brand: string;
+    links: {
+      product: string;
+      solutions: string;
+      resources: string;
+      pricing: string;
+    };
     studentPortal: string;
     startCta: string;
   };
   hero: {
+    indexLabel: string;
     eyebrow: string;
-    headline: string;
+    headlineLine1: string;
+    headlineLine2: string;
     subtext: string;
     primaryCta: string;
     secondaryCta: string;
+    trustLabel: string;
+    pillars: [string, string, string, string];
+    artCaption: string;
   };
-  specimen: {
-    headerTitle: string;
-    modeEvaliene: string;
-    modeBinary: string;
-    studentLabel: string;
-    answerLabel: string;
-    aspectLabel: string;
-    cotLabel: string;
-    finalScoreLabel: string;
-    lecturerTruthLabel: string;
-    evaliene: {
-      aspectBadge: string;
-      aspectScore: string;
-      finalScore: string;
-      cotText: string;
-      statusLabel: string;
-    };
-    binary: {
-      aspectBadge: string;
-      aspectScore: string;
-      finalScore: string;
-      cotText: string;
-      statusLabel: string;
-    };
+  dashboard: {
+    workspaceName: string;
+    workspacePlan: string;
+    navWorkspace: string;
+    navOverview: string;
+    navAssignments: string;
+    navSchedule: string;
+    navReviewQueue: string;
+    navManage: string;
+    navReports: string;
+    navSettings: string;
+    lecturerName: string;
+    lecturerRole: string;
+    breadcrumbRoot: string;
+    breadcrumbCurrent: string;
+    dateLabel: string;
+    kickerDate: string;
+    greeting: string;
+    greetingSub: string;
+    inviteBtn: string;
+    overviewHeading: string;
+    overviewPeriod: string;
+    metrics: [
+      { label: string; value: string; unit?: string; delta: string; foot: string },
+      { label: string; value: string; unit?: string; delta: string; foot: string },
+      { label: string; value: string; unit?: string; delta: string; foot: string },
+    ];
+    coursesHeading: string;
+    viewAll: string;
+    courses: [
+      { code: string; title: string; meta: string; pct: number },
+      { code: string; title: string; meta: string; pct: number },
+      { code: string; title: string; meta: string; pct: number },
+    ];
+    upcomingHeading: string;
+    upcomingDay: string;
+    upcomingMonth: string;
+    upcomingItems: [
+      { title: string; time: string },
+      { title: string; time: string },
+    ];
   };
 }
 
@@ -46,86 +74,138 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
     locale: "id",
     nav: {
       brand: "Evaliene",
+      links: {
+        product: "Produk",
+        solutions: "Solusi",
+        resources: "Riset",
+        pricing: "Harga",
+      },
       studentPortal: "Portal Mahasiswa",
       startCta: "Mulai Gratis",
     },
     hero: {
-      eyebrow: "EVALIENE · ASISTEN KOREKSI AKADEMIK",
-      headline: "Koreksi esai & tugas koding lebih cepat, tetap adil.",
+      indexLabel: "01 / EVALIENE WORKSPACE",
+      eyebrow: "Asisten koreksi akademik berbasis rubrik",
+      headlineLine1: "Koreksi Cerdas.",
+      headlineLine2: "Nilai Tetap Adil.",
       subtext:
-        "Nilai otomatis berbasis kunci jawaban dosen dan rubrik parsial 3-poin dengan log penalaran transparan.",
-      primaryCta: "Mulai Gratis",
+        "Evaliene menilai jawaban esai dan koding berdasarkan kunci jawaban dosen dengan rubrik parsial 3-poin dan log penalaran transparan.",
+      primaryCta: "Coba Workspace Dosen",
       secondaryCta: "Portal Mahasiswa",
+      trustLabel: "Satu ruang evaluasi. Standar penilaian lebih terukur.",
+      pillars: ["RUBRIK", "ANALISIS", "KREDIT PARSIAL", "AUDIT LOG"],
+      artCaption: "EVALIENE WORKSPACE / OVERVIEW",
     },
-    specimen: {
-      headerTitle: "Simulasi Evaluasi · Basis Data (IF204)",
-      modeEvaliene: "Evaliene (Partial Credit)",
-      modeBinary: "Skema Biner Kaku",
-      studentLabel: "Submisi Mahasiswa #230102004",
-      answerLabel: "Jawaban Query SQL",
-      aspectLabel: "Aspek: Pengisian Data (INSERT)",
-      cotLabel: "Penalaran Chain-of-Thought",
-      finalScoreLabel: "Skor Akhir AI",
-      lecturerTruthLabel: "Acuan Dosen: 85.0",
-      evaliene: {
-        aspectBadge: "Kredit Parsial",
-        aspectScore: "50 / 100",
-        finalScore: "85.0",
-        cotText:
-          "Logika INSERT INTO dan urutan kolom sudah benar. Penalti parsial (-50) hanya pada literal NIM tanpa tanda kutip tunggal.",
-        statusLabel: "Selaras dengan Dosen",
-      },
-      binary: {
-        aspectBadge: "Penalti Penuh",
-        aspectScore: "0 / 100",
-        finalScore: "20.0",
-        cotText:
-          "Ditemukan kesalahan sintaks tanda kutip pada string NIM. Skema biner menjatuhkan nilai 0 penuh pada aspek terkait.",
-        statusLabel: "Deviasi -65.0 Poin",
-      },
+    dashboard: {
+      workspaceName: "Lab Informatika",
+      workspacePlan: "Pro Workspace",
+      navWorkspace: "WORKSPACE",
+      navOverview: "Ringkasan",
+      navAssignments: "Tugas & Kuis",
+      navSchedule: "Jadwal",
+      navReviewQueue: "Antrean Review",
+      navManage: "KELOLA",
+      navReports: "Laporan Nilai",
+      navSettings: "Pengaturan",
+      lecturerName: "Dr. Rina Kusuma",
+      lecturerRole: "Koordinator Kuliah",
+      breadcrumbRoot: "Workspace",
+      breadcrumbCurrent: "Ringkasan",
+      dateLabel: "3 Des 2026",
+      kickerDate: "KAMIS, 3 DESEMBER",
+      greeting: "Selamat pagi, Bu Rina",
+      greetingSub: "Ringkasan koreksi esai & praktikum terbaru.",
+      inviteBtn: "+ Undang Asdos",
+      overviewHeading: "Ikhtisar evaluasi",
+      overviewPeriod: "30 hari terakhir",
+      metrics: [
+        { label: "Submisi Dinilai", value: "342", delta: "↑ 18.4%", foot: "vs. bulan lalu" },
+        { label: "Waktu Koreksi", value: "1.4", unit: "m", delta: "↓ 74%", foot: "hemat per kelas" },
+        { label: "Akurasi Rubrik", value: "94", unit: "%", delta: "↑ 4.2%", foot: "selaras dosen" },
+      ],
+      coursesHeading: "Kelas aktif dinilai",
+      viewAll: "Lihat semua →",
+      courses: [
+        { code: "B", title: "Basis Data (IF204)", meta: "SQL Query · 48 submisi", pct: 92 },
+        { code: "A", title: "Algoritma & Struktur Data", meta: "Esai Analisis · 64 submisi", pct: 78 },
+        { code: "J", title: "Jaringan Komputer", meta: "Subnetting · 35 submisi", pct: 100 },
+      ],
+      upcomingHeading: "Jadwal Validasi",
+      upcomingDay: "04",
+      upcomingMonth: "JUM\nDES",
+      upcomingItems: [
+        { title: "Validasi Nilai UTS", time: "09:30 – 10:30 WIB" },
+        { title: "Kalibrasi Rubrik Asdos", time: "13:00 – 14:00 WIB" },
+      ],
     },
   },
   en: {
     locale: "en",
     nav: {
       brand: "Evaliene",
+      links: {
+        product: "Product",
+        solutions: "Solutions",
+        resources: "Research",
+        pricing: "Pricing",
+      },
       studentPortal: "Student Portal",
-      startCta: "Start Free",
+      startCta: "Get started",
     },
     hero: {
-      eyebrow: "EVALIENE · ACADEMIC GRADING ENGINE",
-      headline: "Grade essays & code assignments faster, stay fair.",
+      indexLabel: "01 / EVALIENE WORKSPACE",
+      eyebrow: "Rubric-grounded academic grading workspace",
+      headlineLine1: "Grade Smarter.",
+      headlineLine2: "Stay Strictly Fair.",
       subtext:
-        "Automated grading grounded in your answer key and 3-point partial rubrics with transparent reasoning logs.",
-      primaryCta: "Start Free",
+        "Evaliene evaluates essays and coding submissions against your answer key using 3-point partial rubrics and transparent reasoning logs.",
+      primaryCta: "Open Lecturer Studio",
       secondaryCta: "Student Portal",
+      trustLabel: "One grading workspace. A fairer way to assess.",
+      pillars: ["RUBRICS", "REASONING", "PARTIAL CREDIT", "AUDIT TRAIL"],
+      artCaption: "EVALIENE WORKSPACE / OVERVIEW",
     },
-    specimen: {
-      headerTitle: "Evaluation Specimen · Database Lab (IF204)",
-      modeEvaliene: "Evaliene (Partial Credit)",
-      modeBinary: "Rigid Binary",
-      studentLabel: "Student Submission #230102004",
-      answerLabel: "SQL Query Answer",
-      aspectLabel: "Aspect: Data Insertion (INSERT)",
-      cotLabel: "Chain-of-Thought Reasoning",
-      finalScoreLabel: "AI Weighted Score",
-      lecturerTruthLabel: "Instructor Key: 85.0",
-      evaliene: {
-        aspectBadge: "Partial Credit",
-        aspectScore: "50 / 100",
-        finalScore: "85.0",
-        cotText:
-          "INSERT INTO structure and column order are valid. Partial deduction (-50) only for unquoted NIM string literal.",
-        statusLabel: "Aligned with Instructor",
-      },
-      binary: {
-        aspectBadge: "Full Penalty",
-        aspectScore: "0 / 100",
-        finalScore: "20.0",
-        cotText:
-          "Missing string quotes detected on NIM value. Rigid binary rubric assigns 0 points across affected criteria.",
-        statusLabel: "Deviation -65.0 pts",
-      },
+    dashboard: {
+      workspaceName: "CS Department",
+      workspacePlan: "Pro Workspace",
+      navWorkspace: "WORKSPACE",
+      navOverview: "Overview",
+      navAssignments: "Assignments",
+      navSchedule: "Schedule",
+      navReviewQueue: "Review Queue",
+      navManage: "MANAGE",
+      navReports: "Grade Reports",
+      navSettings: "Settings",
+      lecturerName: "Dr. Rina Kusuma",
+      lecturerRole: "Course Lead",
+      breadcrumbRoot: "Workspace",
+      breadcrumbCurrent: "Overview",
+      dateLabel: "Dec 3, 2026",
+      kickerDate: "THURSDAY, DECEMBER 3",
+      greeting: "Good morning, Rina",
+      greetingSub: "Here is the latest across your grading queue.",
+      inviteBtn: "+ Invite TA",
+      overviewHeading: "Evaluation overview",
+      overviewPeriod: "Last 30 days",
+      metrics: [
+        { label: "Graded Scripts", value: "342", delta: "↑ 18.4%", foot: "vs. last month" },
+        { label: "Review Time", value: "1.4", unit: "m", delta: "↓ 74%", foot: "saved per class" },
+        { label: "Rubric Alignment", value: "94", unit: "%", delta: "↑ 4.2%", foot: "instructor match" },
+      ],
+      coursesHeading: "Active courses",
+      viewAll: "View all →",
+      courses: [
+        { code: "D", title: "Database Systems (IF204)", meta: "SQL Query · 48 scripts", pct: 92 },
+        { code: "A", title: "Algorithms & Data Struct", meta: "Essay · 64 scripts", pct: 78 },
+        { code: "N", title: "Computer Networks", meta: "Subnetting · 35 scripts", pct: 100 },
+      ],
+      upcomingHeading: "Coming up",
+      upcomingDay: "04",
+      upcomingMonth: "FRI\nDEC",
+      upcomingItems: [
+        { title: "Midterm Grade Sign-off", time: "09:30 – 10:30 AM" },
+        { title: "TA Rubric Calibration", time: "1:00 – 2:00 PM" },
+      ],
     },
   },
 };

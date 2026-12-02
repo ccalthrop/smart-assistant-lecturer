@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f1ec" />
+  <title>Manasuka — The workspace for modern teams</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Bodoni+Moda:wght@400;500&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f4f1ec;
+      --ink: #111110;
+      --muted: #77736e;
+      --line: rgba(25, 23, 20, .13);
+      --serif: "Bodoni Moda", "DM Serif Display", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: var(--sans);
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .page-shell {
+      min-height: 100svh;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 72% 9%, rgba(255,255,255,.8), transparent 38%),
+        linear-gradient(115deg, #f7f4ef 0%, #f1eee9 100%);
+    }
+    .grain {
+      position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .16;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
+    }
+    .nav {
+      width: min(100% - 9.5vw, 1480px);
+      height: 92px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 13px; font-size: 21px; font-weight: 600; letter-spacing: -.8px; }
+    .brand-mark { width: 35px; height: 27px; display: block; }
+    .nav-links { display: flex; align-items: center; gap: clamp(22px, 3vw, 48px); margin-left: 8%; color: #262421; font-size: 14px; }
+    .nav-links a { display: inline-flex; align-items: center; gap: 7px; transition: opacity .2s; }
+    .nav-links a:hover, .signin:hover { opacity: .55; }
+    .chevron { width: 7px; height: 7px; border-right: 1.4px solid; border-bottom: 1.4px solid; transform: rotate(45deg) translateY(-2px); }
+    .nav-actions { display: flex; align-items: center; gap: 30px; font-size: 14px; }
+    .pill {
+      border: 0; background: var(--ink); color: white; border-radius: 999px;
+      padding: 13px 21px; display: inline-flex; align-items: center; gap: 14px;
+      transition: transform .2s, background .2s;
+    }
+    .pill:hover { transform: translateY(-2px); background: #34322f; }
+    .arrow { font-size: 18px; line-height: 0; }
+    .menu-toggle { display: none; border: 1px solid var(--line); background: transparent; border-radius: 50%; width: 42px; height: 42px; cursor: pointer; }
+    .mobile-panel { display: none; }
+
+    .hero {
+      width: min(100% - 10.6vw, 1450px);
+      min-height: calc(100svh - 92px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+      align-items: center;
+      position: relative;
+      padding: 54px 0 74px;
+    }
+    .hero-copy { position: relative; z-index: 4; padding-bottom: 14px; max-width: 790px; }
+    .hero-copy::after { content: "01 / MANASUKA WORKSPACE"; display: block; position: absolute; left: 0; bottom: -47px; color: #a19a91; font-size: 9px; letter-spacing: .16em; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 10px;
+      border: 1px solid rgba(25,23,20,.15); border-radius: 999px;
+      padding: 8px 14px 8px 11px; font-size: 12px; letter-spacing: -.1px;
+      background: rgba(255,255,255,.25); margin-bottom: 29px;
+    }
+    .eyebrow-dot { width: 9px; height: 9px; background: #171715; border-radius: 50%; }
+    h1 {
+      font-family: var(--serif); font-weight: 400; font-size: clamp(64px, 6.45vw, 104px);
+      line-height: .91; letter-spacing: -.055em; margin: 0 0 27px;
+      max-width: 780px;
+    }
+    h1 span { display: block; white-space: nowrap; }
+    .intro {
+      max-width: 510px; color: #68645f; font-size: clamp(16px, 1.35vw, 20px);
+      line-height: 1.58; letter-spacing: -.35px; margin: 0;
+    }
+    .hero-ctas { display: flex; align-items: center; gap: 28px; margin-top: 38px; }
+    .primary-cta { padding: 16px 24px; font-size: 15px; }
+    .secondary-cta { display: inline-flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 500; }
+    .play {
+      width: 23px; height: 23px; border: 1.5px solid #242321; border-radius: 50%;
+      display: grid; place-items: center; font-size: 9px; padding-left: 2px;
+    }
+    .trust { margin-top: 68px; display: flex; align-items: stretch; gap: 20px; color: #77726d; }
+    .trust-rule { width: 1px; background: #a7a19a; }
+    .trust-content { display: flex; flex-direction: column; gap: 14px; }
+    .trust-label { font-size: 11px; color: #6f6a65; }
+    .logos { display: flex; align-items: center; gap: clamp(17px, 2.6vw, 39px); }
+    .logo-word { color: #77716c; font-weight: 600; font-size: 11px; letter-spacing: .14em; white-space: nowrap; }
+    .logo-word.spotify { display: inline-flex; align-items: center; gap: 5px; }
+    .spotify-mark { width: 19px; height: 19px; border-radius: 50%; background: #77716c; color: var(--paper); display: inline-grid; place-items: center; font-size: 11px; }
+    .notion-mark { width: 20px; height: 23px; border: 2px solid #77716c; display: inline-grid; place-items: center; font-family: Georgia,serif; font-size: 17px; transform: skewY(-5deg); }
+    .adobe-mark { font-family: Georgia,serif; font-size: 23px; letter-spacing: -4px; }
+
+    /* Editorial art direction */
+    .hero-art { position: relative; min-height: 690px; height: 100%; z-index: 1; }
+    .orb {
+      position: absolute; width: min(51vw, 720px); aspect-ratio: 1;
+      border-radius: 50%; right: -11%; top: -14%;
+      background: linear-gradient(135deg, #d7d1c9, #eee9e2 56%, #c9c2b9);
+      opacity: .92;
+    }
+    .orb::after {
+      content: ""; position: absolute; inset: 15%; border: 1px solid rgba(44,40,35,.23); border-radius: 50%;
+    }
+    .arc {
+      position: absolute; width: 700px; height: 330px; right: -21%; top: 8%;
+      border-top: 1px solid rgba(38,35,31,.25); border-radius: 50%; transform: rotate(-17deg);
+    }
+    .stone {
+      position: absolute; width: 560px; height: 250px; right: -7%; bottom: -1%;
+      background: linear-gradient(145deg, #595650, #191918 62%, #080808);
+      clip-path: polygon(0 100%, 20% 55%, 39% 35%, 57% 8%, 73% 23%, 100% 0, 100% 100%);
+      filter: drop-shadow(0 24px 28px rgba(0,0,0,.18));
+    }
+    .stone::after { content: ""; }
+    .spark { position: absolute; top: 11%; right: 42%; font-family: Georgia,serif; font-size: 76px; color: #77716b; font-weight: 400; z-index: 2; }
+    .dashboard {
+      position: absolute; z-index: 3; width: min(760px, 58vw); min-width: 610px;
+      top: 17%; right: -10%; transform: rotate(6deg);
+      background: rgba(251,250,248,.98); border: 1px solid rgba(50,45,39,.13);
+      border-radius: 17px; box-shadow: 0 42px 95px rgba(39,34,28,.22), 0 5px 16px rgba(39,34,28,.07);
+      display: grid; grid-template-columns: 166px 1fr; overflow: hidden;
+      backdrop-filter: blur(14px);
+    }
+    .dash-sidebar { padding: 21px 13px 14px; border-right: 1px solid #eeebe6; background: #f8f6f2; display:flex; flex-direction:column; }
+    .dash-brand { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:-.4px; padding:0 8px 20px; }
+    .dash-brand-symbol { font-family:var(--serif); font-size:25px; letter-spacing:-3px; }
+    .workspace-switch { display:flex; align-items:center; gap:8px; padding:9px 7px; border:1px solid #ebe7e1; border-radius:8px; background:#fdfcfb; margin-bottom:22px; }
+    .workspace-avatar { width:24px; height:24px; display:grid; place-items:center; border-radius:6px; background:#292824; color:#fff; font-family:var(--serif); font-size:14px; }
+    .workspace-switch b,.sidebar-bottom b { display:block; font-size:8px; font-weight:700; }
+    .workspace-switch small,.sidebar-bottom small { display:block; color:#969089; font-size:7px; margin-top:3px; }
+    .switch-caret { margin-left:auto; color:#9a948c; font-size:12px; }
+    .side-label { color:#aaa39b; font-size:7px; letter-spacing:.14em; font-weight:700; padding:0 8px 7px; }
+    .side-label-spaced { margin-top:19px; }
+    .side-item { padding:9px 8px; display:flex; gap:9px; align-items:center; font-size:9px; color:#817b74; border-radius:6px; margin:2px 0; }
+    .side-item.active { background:#eae6e0; color:#252320; font-weight:700; }
+    .side-icon { width:12px; text-align:center; font-size:12px; }
+    .side-count,.side-badge { margin-left:auto; color:#aaa39b; font-size:7px; }
+    .inbox-dot { margin-left:auto; width:5px; height:5px; border-radius:50%; background:#c18b6b; }
+    .sidebar-bottom { margin-top:auto; padding:15px 4px 0; border-top:1px solid #eae6e0; display:flex; align-items:center; gap:8px; }
+    .profile-avatar { width:25px; height:25px; display:grid; place-items:center; border-radius:50%; background:#d6c2ad; color:#51453b; font-family:var(--serif); font-size:13px; }
+    .dash-main { padding:20px 23px 20px; min-width:0; background:rgba(255,255,255,.55); }
+    .dash-toolbar { display:flex; justify-content:space-between; align-items:center; padding-bottom:17px; border-bottom:1px solid #efede9; color:#969089; font-size:8px; }
+    .breadcrumb span { padding:0 7px; color:#c4beb6; }
+    .toolbar-actions { display:flex; align-items:center; gap:11px; }
+    .toolbar-icon { width:21px; height:21px; display:grid; place-items:center; border:1px solid #eeeae5; border-radius:6px; color:#77716a; font-size:12px; }
+    .dash-top { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:21px 0 18px; }
+    .dash-kicker { color:#a39c94; font-size:7px; letter-spacing:.13em; margin-bottom:6px; font-weight:700; }
+    .dash-title { font-size:19px; font-weight:700; letter-spacing:-.9px; }
+    .wave { color:#b68e6c; font-size:13px; }
+    .dash-sub { color:#9a948d; font-size:9px; margin-top:4px; }
+    .dash-top-right { display:flex; align-items:center; gap:10px; }
+    .avatars { display:flex; align-items:center; }
+    .avatar { width:20px; height:20px; border-radius:50%; border:2px solid #fff; margin-left:-5px; background:linear-gradient(135deg,#b8a18e,#514943); }
+    .avatar:nth-child(2) { background:linear-gradient(135deg,#d4b49b,#71625b); }
+    .avatar:nth-child(3) { background:linear-gradient(135deg,#c7c9bf,#656b65); }
+    .avatar.more { display:grid; place-items:center; background:#e7e2dc; color:#55504b; font-size:7px; }
+    .dash-invite { border:1px solid #e8e3dd; background:#fff; border-radius:6px; padding:7px 9px; font-size:8px; color:#4f4a44; }
+    .dash-overview-head,.panel-heading { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; font-size:9px; }
+    .dash-overview-head b,.panel-heading b { font-weight:700; }
+    .dash-overview-head span,.panel-heading span { color:#99928a; font-size:8px; font-weight:400; }
+    .metrics { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .metric { position:relative; overflow:hidden; border:1px solid #eeeae5; background:#fff; border-radius:8px; padding:10px 11px 9px; min-width:0; min-height:91px; }
+    .metric-head { display:flex; justify-content:space-between; align-items:center; }
+    .metric-label { font-size:8px; color:#8a847d; white-space:nowrap; }
+    .metric-icon { width:17px; height:17px; display:grid; place-items:center; border-radius:5px; background:#f4f1ed; color:#77716a; font-size:9px; }
+    .metric-value { font-size:23px; font-weight:600; letter-spacing:-1.2px; margin:7px 0 2px; }
+    .metric-unit { font-size:11px; margin-left:2px; color:#6e6962; }
+    .metric-foot { color:#aaa39b; font-size:7px; }
+    .positive { color:#778d70; font-weight:600; }
+    .metric-spark { position:absolute; width:60px; height:19px; right:8px; bottom:8px; opacity:.9; }
+    .metric-spark svg { width:100%; height:100%; overflow:visible; }
+    .dash-lower { display:grid; grid-template-columns:1.5fr 1fr; gap:9px; margin-top:10px; }
+    .project-panel,.activity-panel { border:1px solid #eeeae5; background:#fff; border-radius:8px; padding:11px 11px 7px; min-width:0; }
+    .project-row { display:flex; align-items:center; gap:8px; padding:9px 0; border-top:1px solid #f2efeb; }
+    .project-thumb { width:23px; height:23px; flex:0 0 23px; border-radius:6px; display:grid; place-items:center; font-family:var(--serif); font-size:12px; }
+    .thumb-one { background:#e7e0d8; color:#685b4e; }.thumb-two { background:#e3e5e2; color:#59665b; }.thumb-three { background:#e8e3ec; color:#70617e; }
+    .project-info { min-width:0; flex:1; }
+    .project-info b { display:block; font-size:8px; white-space:nowrap; font-weight:600; }
+    .project-info small { display:block; color:#a39c94; font-size:7px; margin-top:3px; }
+    .project-progress { width:43px; height:3px; background:#efede9; border-radius:99px; overflow:hidden; }
+    .project-progress i { display:block; height:100%; background:#9b9a83; border-radius:99px; }
+    .project-row strong { font-size:7px; color:#817b74; font-weight:600; }
+    .upcoming-date { display:flex; align-items:center; gap:7px; margin:2px 0 8px; padding-bottom:8px; border-bottom:1px solid #f2efeb; }
+    .upcoming-date b { font-family:var(--serif); font-size:24px; font-weight:400; }
+    .upcoming-date span { color:#a39c94; font-size:6px; line-height:1.4; letter-spacing:.1em; }
+    .upcoming-item { display:flex; align-items:flex-start; gap:7px; padding:6px 0; }
+    .calendar-dot { width:6px; height:6px; border-radius:50%; margin-top:3px; }
+    .dot-violet { background:#a59ab8; }.dot-amber { background:#c69b70; }
+    .upcoming-item b { display:block; font-size:7px; font-weight:600; }
+    .upcoming-item small { display:block; color:#a39c94; font-size:7px; margin-top:3px; }
+    .dark-tile {
+      position: absolute; z-index: 2; width: 150px; height: 205px; right: -13%; bottom: 13%;
+      border-radius: 13px; transform: rotate(8deg); overflow: hidden;
+      background: linear-gradient(145deg,#c8c1b7 0 22%,#292826 23% 53%,#080808 54%);
+      box-shadow: 0 18px 38px rgba(0,0,0,.16);
+    }
+    .dark-tile::before { content:""; position:absolute; width:140px; height:190px; right:-35px; top:45px; background:linear-gradient(135deg,#77736d,#111); clip-path:polygon(0 100%,45% 0,100% 100%); }
+    .art-caption { position: absolute; bottom: 22px; right: 3%; color: #827c74; font-size: 9px; letter-spacing: .13em; text-transform: uppercase; }
+
+    @media (max-width: 1100px) {
+      .nav { width: calc(100% - 64px); }
+      .hero { width: calc(100% - 64px); grid-template-columns: 1fr 1fr; }
+      h1 { font-size: clamp(62px, 7vw, 86px); }
+      .hero-art { min-height: 600px; }
+      .dashboard { right: -20%; width: 630px; }
+      .trust { margin-top: 60px; }
+    }
+    @media (max-width: 760px) {
+      .page-shell { min-height: auto; }
+      .nav { width: calc(100% - 40px); height: 76px; }
+      .brand { font-size: 19px; }
+      .nav-links, .nav-actions { display: none; }
+      .menu-toggle { display: grid; place-items: center; font-size: 20px; }
+      .mobile-panel { position: absolute; top: 66px; left: 0; right: 0; z-index: 20; padding: 18px; background: rgba(248,246,242,.97); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 18px 35px rgba(30,25,20,.10); }
+      .mobile-panel.open { display: grid; gap: 15px; }
+      .mobile-panel a { font-size: 14px; padding: 4px 2px; }
+      .mobile-panel .pill { width: fit-content; padding: 12px 18px; }
+      .hero { width: calc(100% - 40px); display: flex; flex-direction: column; align-items: stretch; padding: 48px 0 28px; }
+      .hero-copy { padding: 0; }
+      .eyebrow { margin-bottom: 23px; font-size: 11px; }
+      h1 { font-size: clamp(55px, 13vw, 82px); line-height: .94; margin-bottom: 22px; }
+      h1 span { white-space: normal; }
+      .intro { font-size: 16px; max-width: 480px; }
+      .hero-ctas { margin-top: 28px; gap: 20px; flex-wrap: wrap; }
+      .primary-cta { padding: 15px 20px; }
+      .trust { margin-top: 48px; gap: 14px; }
+      .trust-content { gap: 12px; }
+      .logos { gap: 18px; flex-wrap: wrap; }
+      .logo-word { font-size: 14px; }
+      .hero-art { width: calc(100% + 20px); margin: 8px -10px 0; min-height: 440px; }
+      .orb { width: 470px; right: -24%; top: 0; }
+      .arc { width: 500px; right: -40%; top: 9%; }
+      .spark { top: 8%; right: 37%; font-size: 55px; }
+      .dashboard { min-width: 0; width: 570px; max-width: none; top: 17%; right: -39%; transform: rotate(7deg) scale(.78); transform-origin: top right; }
+      .stone { width: 470px; height: 220px; right: -30%; bottom: 0; }
+      .dark-tile { width: 120px; height: 160px; right: -13%; bottom: 8%; }
+      .art-caption { bottom: 4px; right: 7%; font-size: 8px; }
+    }
+    @media (min-width: 761px) and (max-width: 1250px) {
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+      h1 { font-size: clamp(58px, 6.2vw, 78px); }
+      .dashboard { right: -29%; transform: rotate(6deg) scale(.82); transform-origin: center right; }
+      .hero-art { min-height: 620px; }
+      .trust { margin-top: 54px; }
+    }
+    @media (max-width: 420px) {
+      h1 { font-size: 53px; }
+      .hero-art { min-height: 365px; }
+      .hero-copy::after { bottom: -35px; }
+      .dashboard { transform: rotate(6deg) scale(.59); right: -54%; top: 18%; }
+      .orb { width: 390px; right: -35%; }
+      .trust { margin-top: 38px; }
+      .logos { column-gap: 14px; }
+      .logo-word { font-size: 12px; }
+      .dark-tile { right: -16%; bottom: 6%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <div class="grain"></div>
+    <header class="nav">
+      <a class="brand" href="#" aria-label="Manasuka home">
+        <svg class="brand-mark" viewBox="0 0 40 30" aria-hidden="true">
+          <path d="M2 24.5 13.7 5.7c1.8-2.9 5.8-3.1 7.8-.4l4.3 5.8-8.8 13.4H2Z" fill="currentColor"/>
+          <path d="m18.1 24.5 9.8-15.7c1.8-2.9 5.9-3.1 7.9-.3l3.2 4.4-7.3 11.6H18.1Z" fill="currentColor"/>
+        </svg>
+        <span>Manasuka</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#product">Product <i class="chevron"></i></a>
+        <a href="#solutions">Solutions <i class="chevron"></i></a>
+        <a href="#resources">Resources <i class="chevron"></i></a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="signin" href="#signin">Sign in</a>
+        <a class="pill" href="#get-started">Get started <span class="arrow">→</span></a>
+      </div>
+      <button class="menu-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav class="mobile-panel" aria-label="Mobile navigation">
+        <a href="#product">Product</a>
+        <a href="#solutions">Solutions</a>
+        <a href="#resources">Resources</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#signin">Sign in</a>
+        <a class="pill" href="#get-started">Get started <span class="arrow">→</span></a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> The workspace for modern teams</div>
+        <h1 id="hero-title"><span>Plan. Collaborate.</span><span>Get more done.</span></h1>
+        <p class="intro">Manasuka helps you turn ideas into impact — with a focused workspace, powerful tools, and seamless collaboration.</p>
+        <div class="hero-ctas">
+          <a class="pill primary-cta" href="#start">Start free trial <span class="arrow">→</span></a>
+          <a class="secondary-cta" href="#demo"><span class="play">▶</span> Watch demo</a>
+        </div>
+        <div class="trust">
+          <div class="trust-rule"></div>
+          <div class="trust-content">
+            <span class="trust-label">One workspace. A clearer way forward.</span>
+            <div class="logos" aria-label="Example customer logos">
+              <span class="logo-word">PLAN</span>
+              <span class="logo-word">CREATE</span>
+              <span class="logo-word">ALIGN</span>
+              <span class="logo-word">DELIVER</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-label="Illustration of the Manasuka workspace dashboard">
+        <div class="orb"></div>
+        <div class="arc"></div>
+        <div class="spark">✳</div>
+        <div class="stone"></div>
+        <div class="dashboard">
+          <aside class="dash-sidebar">
+            <div class="dash-brand"><span class="dash-brand-symbol">m.</span><span>manasuka</span></div>
+            <div class="workspace-switch"><span class="workspace-avatar">S</span><span><b>Studio North</b><small>Free workspace</small></span><span class="switch-caret">⌄</span></div>
+            <div class="side-label">WORKSPACE</div>
+            <div class="side-item active"><span class="side-icon">⌂</span> Overview <span class="side-count">⌘1</span></div>
+            <div class="side-item"><span class="side-icon">▤</span> My projects <span class="side-badge">4</span></div>
+            <div class="side-item"><span class="side-icon">▦</span> Calendar</div>
+            <div class="side-item"><span class="side-icon">◷</span> Inbox <span class="inbox-dot"></span></div>
+            <div class="side-label side-label-spaced">MANAGE</div>
+            <div class="side-item"><span class="side-icon">⌁</span> Reports</div>
+            <div class="side-item"><span class="side-icon">⚙</span> Settings</div>
+            <div class="sidebar-bottom"><span class="profile-avatar">A</span><span><b>Alex Morgan</b><small>Workspace admin</small></span><span class="switch-caret">···</span></div>
+          </aside>
+          <div class="dash-main">
+            <div class="dash-toolbar">
+              <div class="breadcrumb">Workspace <span>/</span> Overview</div>
+              <div class="toolbar-actions"><span class="toolbar-date">◷ &nbsp; Nov 26, 2026</span><span class="toolbar-icon">⌕</span><span class="toolbar-icon">♧</span></div>
+            </div>
+            <div class="dash-top">
+              <div><div class="dash-kicker">THURSDAY, NOVEMBER 26</div><div class="dash-title">Good morning, Alex <span class="wave">✳</span></div><div class="dash-sub">Here’s the latest across your workspace.</div></div>
+              <div class="dash-top-right"><div class="avatars"><span class="avatar"></span><span class="avatar"></span><span class="avatar"></span><span class="avatar more">+3</span></div><button class="dash-invite">＋ Invite</button></div>
+            </div>
+            <div class="dash-overview-head"><b>Workspace overview</b><span>Last 30 days&nbsp;⌄</span></div>
+            <div class="metrics">
+              <div class="metric"><div class="metric-head"><span class="metric-label">Active projects</span><span class="metric-icon">↗</span></div><div class="metric-value">24</div><div class="metric-foot"><span class="positive">↑ 12.8%</span> <span>vs. last month</span></div><div class="metric-spark"><svg viewBox="0 0 100 25" preserveAspectRatio="none"><path d="M1 21 C12 19 12 12 23 15 S38 20 49 11 S64 13 74 7 S89 10 99 2" fill="none" stroke="#8c9c86" stroke-width="2"/></svg></div></div>
+              <div class="metric"><div class="metric-head"><span class="metric-label">Focus time</span><span class="metric-icon">◷</span></div><div class="metric-value">12.8<span class="metric-unit">h</span></div><div class="metric-foot"><span class="positive">↑ 8.4%</span> <span>vs. last month</span></div><div class="metric-spark"><svg viewBox="0 0 100 25" preserveAspectRatio="none"><path d="M1 19 C13 18 17 8 28 13 S43 17 53 8 S69 13 79 5 S90 8 99 3" fill="none" stroke="#a39ab9" stroke-width="2"/></svg></div></div>
+              <div class="metric"><div class="metric-head"><span class="metric-label">Tasks completed</span><span class="metric-icon">✓</span></div><div class="metric-value">86<span class="metric-unit">%</span></div><div class="metric-foot"><span class="positive">↑ 4.2%</span> <span>vs. last month</span></div><div class="metric-spark"><svg viewBox="0 0 100 25" preserveAspectRatio="none"><path d="M1 22 C14 20 17 15 27 16 S40 7 52 12 S69 8 79 5 S91 5 99 2" fill="none" stroke="#c09a79" stroke-width="2"/></svg></div></div>
+            </div>
+            <div class="dash-lower">
+              <section class="project-panel">
+                <div class="panel-heading"><b>Projects in progress</b><span>View all&nbsp; →</span></div>
+                <div class="project-row"><span class="project-thumb thumb-one">N</span><span class="project-info"><b>New brand identity</b><small>Design · 8 tasks</small></span><span class="project-progress"><i style="width:72%"></i></span><strong>72%</strong></div>
+                <div class="project-row"><span class="project-thumb thumb-two">W</span><span class="project-info"><b>Website redesign</b><small>Development · 12 tasks</small></span><span class="project-progress"><i style="width:48%"></i></span><strong>48%</strong></div>
+                <div class="project-row"><span class="project-thumb thumb-three">S</span><span class="project-info"><b>Spring campaign</b><small>Marketing · 6 tasks</small></span><span class="project-progress"><i style="width:91%"></i></span><strong>91%</strong></div>
+              </section>
+              <section class="activity-panel">
+                <div class="panel-heading"><b>Coming up</b><span>•••</span></div>
+                <div class="upcoming-date"><b>27</b><span>FRI<br>NOV</span></div>
+                <div class="upcoming-item"><i class="calendar-dot dot-violet"></i><span><b>Design review</b><small>10:30 – 11:00 AM</small></span></div>
+                <div class="upcoming-item"><i class="calendar-dot dot-amber"></i><span><b>Team sync</b><small>1:00 – 1:30 PM</small></span></div>
+              </section>
+            </div>
+          </div>
+        </div>
+        <div class="dark-tile"></div>
+        <div class="art-caption">MANASUKA WORKSPACE&nbsp; / &nbsp;OVERVIEW</div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const menuButton = document.querySelector(".menu-toggle");
+    const mobilePanel = document.querySelector(".mobile-panel");
+    menuButton.addEventListener("click", () => {
+      const isOpen = mobilePanel.classList.toggle("open");
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+      menuButton.textContent = isOpen ? "×" : "☰";
+    });
+    mobilePanel.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        mobilePanel.classList.remove("open");
+        menuButton.setAttribute("aria-expanded", "false");
+        menuButton.setAttribute("aria-label", "Open menu");
+        menuButton.textContent = "☰";
+      });
+    });
+  </script>
+</body>
+</html>

@@ -13,6 +13,7 @@ export function ProblemSection({ copy }: ProblemSectionProps) {
       titleId="problem-title"
       eyebrow={copy.eyebrow}
       ornament="orbit-right"
+      backdrop={<div className="evaliene-problem-shard" aria-hidden="true" />}
       headline={
         <>
           {copy.headlineLine1}

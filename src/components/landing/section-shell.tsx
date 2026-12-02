@@ -16,6 +16,7 @@ interface EditorialSectionProps {
     statement: string;
     mark: string;
   };
+  backdrop?: ReactNode;
   children: ReactNode;
 }
 
@@ -28,6 +29,7 @@ export function EditorialSection({
   ornament = "none",
   showSpark = false,
   closing,
+  backdrop,
   children,
 }: EditorialSectionProps) {
   const ornamentClass =
@@ -39,6 +41,7 @@ export function EditorialSection({
       className={`evaliene-section ${ornamentClass}`}
       aria-labelledby={titleId}
     >
+      {backdrop}
       <div className="evaliene-section-inner">
         {showSpark && (
           <span className="evaliene-section-spark" aria-hidden="true">

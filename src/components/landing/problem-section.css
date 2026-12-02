@@ -1,3 +1,44 @@
+/* Monolithic stone tail continuing from Hero bottom-right */
+.evaliene-problem-shard {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: clamp(320px, 56vw, 820px);
+  height: clamp(230px, 30vw, 390px);
+  background: #111110;
+  clip-path: polygon(22% 0, 100% 0, 100% 34%, 44% 92%, 18% 72%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+#product .evaliene-section-inner {
+  z-index: 1;
+}
+
+/* Split-letter editorial inversion wherever text crosses the dark shard */
+#product .evaliene-section-eyebrow,
+#product .evaliene-section-h2 {
+  color: #f6f4ee;
+  mix-blend-mode: difference;
+}
+
+#product .evaliene-section-h2 em {
+  color: #a5a39b;
+}
+
+#product .evaliene-section-intro-copy {
+  color: #9e9b93;
+  mix-blend-mode: difference;
+}
+
+@media (max-width: 850px) {
+  .evaliene-problem-shard {
+    width: 82vw;
+    height: 195px;
+    clip-path: polygon(15% 0, 100% 0, 100% 42%, 48% 96%, 20% 70%);
+  }
+}
+
 .evaliene-problem-rule {
   height: 1px;
   background: var(--line);

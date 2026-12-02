@@ -11,7 +11,7 @@
   --mono: var(--font-jetbrains-mono), monospace;
 
   position: relative;
-  overflow-x: hidden;
+  overflow: clip;
   padding: clamp(72px, 9.5dvh, 112px) max(6vw, 24px) clamp(68px, 9dvh, 108px);
   isolation: isolate;
   background: var(--paper);

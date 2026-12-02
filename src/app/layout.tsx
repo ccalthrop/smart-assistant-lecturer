@@ -14,8 +14,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Smart Assistant Lecturer",
-  description: "Asisten Dosen Cerdas berbasis AI untuk Penilaian Otomatis Esai",
+  title: "Evaliene — Asisten Koreksi Esai & Praktikum Berbasis AI",
+  description:
+    "Platform evaluasi jawaban esai dan kode berbasis Knowledge Grounding, rubrik parsial 3-poin, dan log penalaran transparan untuk pengajar.",
 };
 
 export default function RootLayout({
@@ -32,7 +33,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem={false}
           disableTransitionOnChange
         >

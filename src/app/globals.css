@@ -1,29 +1,34 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  /* Warm Alabaster Paper: low-glare academic reading surface */
+  --background: #f8f9f7;
+  --foreground: #11181c;
   --card: #ffffff;
-  --card-border: #e2e8f0;
-  --card-foreground: #0f172a;
-  --brand-primary: #4f46e5;
-  --brand-secondary: #0ea5e9;
-  --muted-text: #64748b;
+  --card-border: #e2e5e0;
+  --card-foreground: #11181c;
+  /* Deep Academic Forest Emerald: precision, validation, low eye-strain */
+  --brand-primary: #0d6e52;
+  --brand-primary-hover: #0a5841;
+  --brand-secondary: #1e293b;
+  --muted-text: #5a6570;
   --input-bg: #ffffff;
-  --input-border: #cbd5e1;
+  --input-border: #d0d5ce;
 }
 
 .dark {
-  --background: #020617;
-  --foreground: #f8fafc;
-  --card: #0f172a;
-  --card-border: #1e293b;
-  --card-foreground: #f8fafc;
-  --brand-primary: #6366f1;
-  --brand-secondary: #38bdf8;
-  --muted-text: #94a3b8;
-  --input-bg: #020617;
-  --input-border: #1e293b;
+  /* Obsidian Slate: focused late-night grading environment */
+  --background: #0b0f10;
+  --foreground: #f1f5f3;
+  --card: #12181a;
+  --card-border: #202a2e;
+  --card-foreground: #f1f5f3;
+  --brand-primary: #10b981;
+  --brand-primary-hover: #059669;
+  --brand-secondary: #94a3b8;
+  --muted-text: #94a3a0;
+  --input-bg: #0b0f10;
+  --input-border: #202a2e;
 }
 
 @theme inline {
@@ -33,6 +38,7 @@
   --color-card-border: var(--card-border);
   --color-card-foreground: var(--card-foreground);
   --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-hover: var(--brand-primary-hover);
   --color-brand-secondary: var(--brand-secondary);
   --color-muted-text: var(--muted-text);
   --color-input-bg: var(--input-bg);
@@ -43,18 +49,8 @@
 
 body {
   background-color: var(--background);
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(226, 232, 240, 0.5) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(203, 213, 225, 0.3) 0px, transparent 50%);
-  background-attachment: fixed;
   color: var(--foreground);
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-
-.dark body {
-  background-image: 
-    radial-gradient(at 0% 0%, rgba(30, 41, 59, 0.3) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.3) 0px, transparent 50%);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 /* Custom Scrollbar Utilities */
@@ -62,11 +58,9 @@ body {
   width: 6px;
 }
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 8px;
+  background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(100, 116, 139, 0.25);
   border-radius: 8px;
 }
-

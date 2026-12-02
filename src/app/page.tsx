@@ -3,6 +3,7 @@ import { ProblemSection } from "@/components/landing/problem-section";
 import { SolutionSection } from "@/components/landing/solution-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { IntelligenceSection } from "@/components/landing/intelligence-section";
+import { WorkspaceSection } from "@/components/landing/workspace-section";
 import { LANDING_COPY } from "@/lib/i18n/landing";
 
 export default function HomePage() {
@@ -13,6 +14,7 @@ export default function HomePage() {
       <SolutionSection copy={LANDING_COPY.id.solution} />
       <HowItWorksSection copy={LANDING_COPY.id.howItWorks} />
       <IntelligenceSection copy={LANDING_COPY.id.intelligence} />
+      <WorkspaceSection copy={LANDING_COPY.id.workspace} />
     </>
   );
 }

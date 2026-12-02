@@ -203,6 +203,28 @@ export interface LandingHeroCopy {
     closingStatement: string;
     closingMark: string;
   };
+  workspace: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    tabs: [
+      { id: "overview"; label: string; kicker: string; title: string; summary: string },
+      { id: "courses"; label: string; kicker: string; title: string; summary: string },
+      { id: "queue"; label: string; kicker: string; title: string; summary: string },
+      { id: "ledger"; label: string; kicker: string; title: string; summary: string },
+      { id: "activity"; label: string; kicker: string; title: string; summary: string },
+    ];
+    overviewMetrics: { label: string; value: string; delta: string }[];
+    coursesList: { code: string; name: string; rubric: string; progress: string }[];
+    reviewQueue: { student: string; task: string; aiScore: string; flag: string }[];
+    gradeLedger: { nim: string; name: string; score: string; status: string }[];
+    activityLog: { time: string; actor: string; action: string }[];
+    closingLabel: string;
+    closingStatement: string;
+    closingMark: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -465,6 +487,80 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         "Penilaian yang baik tidak hanya cepat, tetapi mampu menjelaskan mengapa sebuah jawaban layak mendapat nilai tersebut.",
       closingMark: "RUBRIC-GROUNDED INTELLIGENCE",
     },
+    workspace: {
+      eyebrow: "Ruang kerja pengajar",
+      headlineLine1: "Semua proses",
+      headlineLine2: "evaluasi dalam",
+      headlineEmphasis: "satu ruang kerja.",
+      introCopy:
+        "Dirancang untuk alur kerja dosen dan asisten kuliah—dari menyiapkan tugas, memantau antrean review, hingga merekap nilai akhir tanpa berpindah alat.",
+      tabs: [
+        {
+          id: "overview",
+          label: "Ringkasan Evaluasi",
+          kicker: "01 / IKHTISAR",
+          title: "Pantau progres koreksi lintas kelas.",
+          summary: "Lihat jumlah submisi masuk, rata-rata keselarasan rubrik, dan waktu koreksi yang dihemat.",
+        },
+        {
+          id: "courses",
+          label: "Kelas & Tugas",
+          kicker: "02 / KURIKULUM",
+          title: "Kelola mata kuliah dan bobot rubrik.",
+          summary: "Setiap tugas esai maupun praktikum memiliki kunci jawaban dan skema kredit parsial tersendiri.",
+        },
+        {
+          id: "queue",
+          label: "Antrean Review",
+          kicker: "03 / VALIDASI",
+          title: "Fokus pada jawaban yang perlu tinjauan.",
+          summary: "Evaliene menandai kasus batas atau jawaban parsial agar dosen bisa memvalidasi dengan cepat.",
+        },
+        {
+          id: "ledger",
+          label: "Rekap Nilai",
+          kicker: "04 / REKAPITULASI",
+          title: "Buku nilai terstruktur siap ekspor.",
+          summary: "Setiap nilai terhubung langsung ke rincian aspek dan status persetujuan pengajar.",
+        },
+        {
+          id: "activity",
+          label: "Aktivitas Evaluasi",
+          kicker: "05 / JEJAK AUDIT",
+          title: "Catatan perubahan dan override tercatat.",
+          summary: "Ketahui kapan evaluasi dijalankan, siapa yang meninjau, dan penyesuaian nilai yang dilakukan.",
+        },
+      ],
+      overviewMetrics: [
+        { label: "Total Submisi", value: "342", delta: "+48 hari ini" },
+        { label: "Perlu Review", value: "14", delta: "4.1% antrean" },
+        { label: "Keselarasan Dosen", value: "94.2%", delta: "MAE 3.8 poin" },
+      ],
+      coursesList: [
+        { code: "IF204", name: "Basis Data · Praktikum SQL", rubric: "3-Poin Parsial", progress: "48 / 52 dinilai" },
+        { code: "IF208", name: "Algoritma & Struktur Data", rubric: "Esai Analisis", progress: "64 / 64 selesai" },
+        { code: "IF302", name: "Jaringan Komputer · Subnetting", rubric: "Kalkulasi & Logika", progress: "35 / 40 dinilai" },
+      ],
+      reviewQueue: [
+        { student: "230102004 · Budi Santoso", task: "Query INSERT & JOIN", aiScore: "85.0", flag: "Kredit parsial (-50 kutipan)" },
+        { student: "230102019 · Siti Rahma", task: "Normalisasi 3NF", aiScore: "72.5", flag: "Pendekatan alternatif" },
+        { student: "230102031 · Dimas Pratama", task: "Subquery Agregasi", aiScore: "60.0", flag: "Perlu verifikasi dosen" },
+      ],
+      gradeLedger: [
+        { nim: "230102004", name: "Budi Santoso", score: "85.0", status: "Disetujui" },
+        { nim: "230102011", name: "Nadia Putri", score: "95.0", status: "Disetujui" },
+        { nim: "230102019", name: "Siti Rahma", score: "75.0", status: "Override Dosen" },
+      ],
+      activityLog: [
+        { time: "09:42 WIB", actor: "Dr. Rina Kusuma", action: "Menyetujui 48 nilai akhir Basis Data (IF204)" },
+        { time: "09:18 WIB", actor: "Dr. Rina Kusuma", action: "Override nilai #230102019 dari 72.5 → 75.0" },
+        { time: "08:55 WIB", actor: "Evaliene Engine", action: "Menyelesaikan evaluasi batch 52 submisi SQL" },
+      ],
+      closingLabel: "Pengalaman pengajar",
+      closingStatement:
+        "Satu meja kerja yang menyatukan rubrik, antrean review, dan rekap nilai tanpa kerumitan administratif.",
+      closingMark: "BUILT FOR EDUCATORS",
+    },
   },
   en: {
     locale: "en",
@@ -724,6 +820,80 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       closingStatement:
         "Good evaluation is not only fast—it can always explain why an answer earned its score.",
       closingMark: "RUBRIC-GROUNDED INTELLIGENCE",
+    },
+    workspace: {
+      eyebrow: "Educator workspace",
+      headlineLine1: "Every step of",
+      headlineLine2: "evaluation in",
+      headlineEmphasis: "one workspace.",
+      introCopy:
+        "Built for instructors and teaching assistants—from configuring rubrics and reviewing edge cases to finalizing class grades in one calm place.",
+      tabs: [
+        {
+          id: "overview",
+          label: "Evaluation Overview",
+          kicker: "01 / OVERVIEW",
+          title: "Track grading progress across courses.",
+          summary: "Monitor incoming submissions, rubric alignment, and grading hours saved at a glance.",
+        },
+        {
+          id: "courses",
+          label: "Courses & Tasks",
+          kicker: "02 / CURRICULUM",
+          title: "Organize courses and rubric weights.",
+          summary: "Each essay or coding task carries its own answer key and 3-point partial credit rules.",
+        },
+        {
+          id: "queue",
+          label: "Review Queue",
+          kicker: "03 / VALIDATION",
+          title: "Focus on answers that need attention.",
+          summary: "Evaliene flags partial-credit edge cases so instructors can inspect and sign off fast.",
+        },
+        {
+          id: "ledger",
+          label: "Grade Ledger",
+          kicker: "04 / GRADEBOOK",
+          title: "Structured gradebook ready to export.",
+          summary: "Every score links directly to criterion breakdowns and instructor approval status.",
+        },
+        {
+          id: "activity",
+          label: "Evaluation Activity",
+          kicker: "05 / AUDIT TRAIL",
+          title: "Every run and override is recorded.",
+          summary: "See when evaluations ran, who reviewed them, and every manual adjustment made.",
+        },
+      ],
+      overviewMetrics: [
+        { label: "Total Scripts", value: "342", delta: "+48 today" },
+        { label: "Needs Review", value: "14", delta: "4.1% queue" },
+        { label: "Instructor Match", value: "94.2%", delta: "MAE 3.8 pts" },
+      ],
+      coursesList: [
+        { code: "IF204", name: "Database Systems · SQL Lab", rubric: "3-Point Partial", progress: "48 / 52 graded" },
+        { code: "IF208", name: "Algorithms & Data Structures", rubric: "Analytical Essay", progress: "64 / 64 complete" },
+        { code: "IF302", name: "Computer Networks · Subnetting", rubric: "Logic & Math", progress: "35 / 40 graded" },
+      ],
+      reviewQueue: [
+        { student: "230102004 · Budi Santoso", task: "INSERT & JOIN Query", aiScore: "85.0", flag: "Partial credit (-50 quotes)" },
+        { student: "230102019 · Siti Rahma", task: "3NF Normalization", aiScore: "72.5", flag: "Alternative approach" },
+        { student: "230102031 · Dimas Pratama", task: "Aggregate Subquery", aiScore: "60.0", flag: "Instructor check" },
+      ],
+      gradeLedger: [
+        { nim: "230102004", name: "Budi Santoso", score: "85.0", status: "Approved" },
+        { nim: "230102011", name: "Nadia Putri", score: "95.0", status: "Approved" },
+        { nim: "230102019", name: "Siti Rahma", score: "75.0", status: "Instructor Override" },
+      ],
+      activityLog: [
+        { time: "09:42 AM", actor: "Dr. Rina Kusuma", action: "Approved 48 final grades for Database Systems (IF204)" },
+        { time: "09:18 AM", actor: "Dr. Rina Kusuma", action: "Overrode #230102019 score from 72.5 → 75.0" },
+        { time: "08:55 AM", actor: "Evaliene Engine", action: "Completed batch evaluation for 52 SQL submissions" },
+      ],
+      closingLabel: "Educator experience",
+      closingStatement:
+        "One calm desk uniting rubrics, review queues, and grade ledgers without administrative friction.",
+      closingMark: "BUILT FOR EDUCATORS",
     },
   },
 };

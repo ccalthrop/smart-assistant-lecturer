@@ -10,12 +10,12 @@ interface FlooWorkspaceStageProps {
 
 const W = 1440;
 const H = 1036;
-const STORY = 2400;
+const STORY = 3200;
 
 const CSS = `
 .fld-s6{--ink:#141414;--btn:#1e1e1e;--olive:#8fa17f;--olive-d:#627e4a;--green:#7d8954;--red:#9b4a4a;--blue:#91ace9;--blue-bg:#e7f0fc;position:relative;width:100%;overflow:clip;border-radius:28px;background:#f6f4ee}
 .fld-s6 *{box-sizing:border-box;margin:0;padding:0}
-.fld-s6-body{width:1440px;font-family:var(--font-dm-sans),Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;margin:0 auto;position:relative;height:3436px}
+.fld-s6-body{width:1440px;font-family:var(--font-dm-sans),Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;margin:0 auto;position:relative;height:4236px}
 .fld-s6 .stage{position:sticky;top:var(--st,0px);width:1440px;height:1036px;overflow:hidden}
 .fld-s6 .serif{font-family:var(--font-playfair-display),Georgia,serif;font-weight:400;letter-spacing:-.04em}
 .fld-s6 .sky{position:absolute;left:-2px;top:0;width:1412px;height:1001px;background:url(https://cdn.21st.dev/assets/mirror/11/11c45a6d4420c8c16a29142d3752c02cb4036f56744dcbbbd028bbae1dbed0b1.jpg) no-repeat 0 0/1412px 1001px;pointer-events:none}
@@ -92,6 +92,26 @@ const CSS = `
 .fld-s6 .wire{position:absolute;left:347px;top:316px;width:1px;height:35px;background:linear-gradient(#c9d6ef,#e9d6c9);z-index:2;transform-origin:50% 0}
 .fld-s6 .ai{position:absolute;left:220px;top:351px;width:255px;height:53px;border-radius:11px;padding:2px;background:linear-gradient(90deg,#b9cdf5,#f3cdb4);z-index:2}
 .fld-s6 .ai div{height:100%;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:11.5px;font-weight:600;color:#151515}
+.fld-s6 .val-card{position:absolute;left:162px;top:76px;width:374px;border-radius:24px;background:rgba(246,248,248,.92);backdrop-filter:blur(14px);z-index:2;padding:22px;box-shadow:0 20px 50px -30px rgba(30,50,70,.35);border:1px solid rgba(255,255,255,.7);opacity:0;pointer-events:none}
+.fld-s6 .val-top{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#6e6e6a}
+.fld-s6 .val-tag{padding:4px 9px;border-radius:6px;background:#1b1b1b;color:#fff;font-size:10px;font-weight:600}
+.fld-s6 .val-scores{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-top:16px;padding:14px;border-radius:14px;background:#fff;border:1px solid #eceae3}
+.fld-s6 .val-score small{display:block;font-size:10px;color:#8a8a85}
+.fld-s6 .val-score strong{display:block;margin-top:4px;font-size:28px;font-weight:600;letter-spacing:-.04em;color:#141414}
+.fld-s6 .val-score.final strong{color:var(--olive-d)}
+.fld-s6 .val-arrow{font-size:12px;font-weight:600;color:var(--olive-d);background:#eff3ea;padding:4px 8px;border-radius:999px}
+.fld-s6 .val-note{margin-top:12px;padding:12px 14px;border-radius:12px;background:#fff;font-size:11.5px;line-height:1.45;color:#3d3d3a;border:1px solid #eceae3}
+.fld-s6 .val-ok{margin-top:14px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#eef3e8;color:var(--olive-d);font-size:11px;font-weight:600}
+.fld-s6 .exps{position:absolute;left:156px;top:90px;width:386px;display:flex;flex-direction:column;gap:10px;z-index:2;pointer-events:none}
+.fld-s6 .exp{height:66px;border-radius:12px;background:rgba(255,255,255,.94);display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 10px 26px -18px rgba(30,50,80,.3);opacity:0}
+.fld-s6 .exp-l{display:flex;align-items:center;gap:12px}
+.fld-s6 .exp-ic{width:38px;height:38px;border-radius:9px;background:#eef3e8;color:var(--olive-d);display:grid;place-items:center;font-size:11px;font-weight:700;font-family:var(--font-jetbrains-mono),monospace}
+.fld-s6 .exp b{display:block;font-size:13px;font-weight:600;color:#141414}
+.fld-s6 .exp small{display:block;font-size:11px;color:#82827c;margin-top:2px}
+.fld-s6 .exp-badge{font-size:10.5px;font-weight:600;color:var(--olive-d);background:#eef3e8;padding:4px 9px;border-radius:999px}
+.fld-s6 .exp-wire{position:absolute;left:349px;top:308px;width:1px;height:32px;background:linear-gradient(#c9d6ef,#d7e3cb);z-index:2;transform-origin:50% 0;opacity:0}
+.fld-s6 .exp-pill{position:absolute;left:212px;top:340px;width:274px;height:50px;border-radius:11px;padding:2px;background:linear-gradient(90deg,#c9d8be,#e9d6c9);z-index:2;opacity:0}
+.fld-s6 .exp-pill div{height:100%;border-radius:9px;background:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font-size:11.5px;font-weight:600;color:#151515}
 `;
 
 export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
@@ -134,12 +154,16 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
     const h2s = h2 ? (Array.from(h2.children) as HTMLElement[]) : [];
     const panel = $("s6-panel");
     const tabs = $("s6-tabs");
-    const tab0 = $("s6-tab0");
-    const tab1 = $("s6-tab1");
-    const bar0 = $("s6-bar0")?.firstElementChild as HTMLElement | null;
-    const bar1 = $("s6-bar1")?.firstElementChild as HTMLElement | null;
-    const copyA = $("s6-copyA");
-    const copyB = $("s6-copyB");
+    const tabEls = [0, 1, 2, 3].map((i) => $(`s6-tab${i}`));
+    const barEls = [0, 1, 2, 3].map(
+      (i) => $(`s6-bar${i}`)?.firstElementChild as HTMLElement | null
+    );
+    const copyEls = [
+      $("s6-copyA"),
+      $("s6-copyB"),
+      $("s6-copyC"),
+      $("s6-copyD"),
+    ];
     const pic = $("s6-pic");
     const rock = $("s6-rock");
     const rockfg = $("s6-rockfg");
@@ -152,8 +176,37 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
     const ints = all(".int");
     const wire = $("s6-wire");
     const ai = $("s6-ai");
+    const valCard = $("s6-val");
+    const exps = all(".exp");
+    const expWire = $("s6-exp-wire");
+    const expPill = $("s6-exp-pill");
 
-    if (!hero || !scene || !badge || !cta || !crm || !cur || !h2 || !panel || !tabs || !tab0 || !tab1 || !bar0 || !bar1 || !copyA || !copyB || !pic || !rock || !rockfg || !glass || !gmsg || !glook || !gfound || !wire || !ai) {
+    if (
+      !hero ||
+      !scene ||
+      !badge ||
+      !cta ||
+      !crm ||
+      !cur ||
+      !h2 ||
+      !panel ||
+      !tabs ||
+      tabEls.some((el) => !el) ||
+      barEls.some((el) => !el) ||
+      copyEls.some((el) => !el) ||
+      !pic ||
+      !rock ||
+      !rockfg ||
+      !glass ||
+      !gmsg ||
+      !glook ||
+      !gfound ||
+      !wire ||
+      !ai ||
+      !valCard ||
+      !expWire ||
+      !expPill
+    ) {
       return () => {
         ro.disconnect();
         window.removeEventListener("resize", fit);
@@ -177,7 +230,8 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
       el.style.filter = `blur(${((1 - k) * 4).toFixed(2)}px)`;
     };
 
-    const SPLIT = 0.74;
+    const BOUNDS = [0.36, 0.52, 0.68, 0.84, 1.0];
+    const TARGETS = [0.46, 0.62, 0.78, 0.96];
 
     const render = (s: number) => {
       const collapse = eio(p(s, 0.2, 0.32));
@@ -213,53 +267,79 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
       pic.style.opacity = pk.toFixed(3);
       pic.style.filter = `blur(${((1 - pk) * 10).toFixed(2)}px) brightness(${(1 + (1 - pk) * 0.25).toFixed(3)})`;
       panel.style.opacity = eo(p(s, 0.34, 0.4)).toFixed(3);
-      tabs.style.opacity = eo(p(s, 0.36, 0.42)).toFixed(3);
+      tabs.style.opacity = eo(p(s, 0.35, 0.41)).toFixed(3);
 
-      const sw = eio(p(s, SPLIT - 0.035, SPLIT + 0.035));
-      const ak = eo(p(s, 0.38, 0.44));
-      copyA.style.opacity = (ak * (1 - sw)).toFixed(3);
-      copyA.style.transform = `translateY(${((1 - ak) * 10 - sw * 14).toFixed(1)}px)`;
-      copyA.style.filter = `blur(${((1 - ak) * 6 + sw * 8).toFixed(2)}px)`;
-      copyB.style.opacity = sw.toFixed(3);
-      copyB.style.transform = `translateY(${((1 - sw) * 14).toFixed(1)}px)`;
-      copyB.style.filter = `blur(${((1 - sw) * 8).toFixed(2)}px)`;
-      tab0.classList.toggle("off", sw > 0.5);
-      tab1.classList.toggle("off", sw <= 0.5);
+      const sw01 = eio(p(s, BOUNDS[1] - 0.025, BOUNDS[1] + 0.025));
+      const sw12 = eio(p(s, BOUNDS[2] - 0.025, BOUNDS[2] + 0.025));
+      const sw23 = eio(p(s, BOUNDS[3] - 0.025, BOUNDS[3] + 0.025));
+      const ak = eo(p(s, 0.36, 0.42));
+      const vis = [ak * (1 - sw01), sw01 * (1 - sw12), sw12 * (1 - sw23), sw23];
+      const activeIdx = s < BOUNDS[1] ? 0 : s < BOUNDS[2] ? 1 : s < BOUNDS[3] ? 2 : 3;
 
-      const gk = eo(p(s, 0.4, 0.47));
-      const go = 1 - sw;
-      glass.style.opacity = (gk * go).toFixed(3);
-      glass.style.transform = `translateY(${((1 - gk) * 16).toFixed(1)}px) scale(${(0.97 + gk * 0.03 - sw * 0.03).toFixed(4)})`;
-      glass.style.filter = `blur(${((1 - gk) * 8 + sw * 8).toFixed(2)}px)`;
-      blur(gmsg, eo(p(s, 0.45, 0.49)), 6, -2);
-      blur(glook, eo(p(s, 0.5, 0.53)), 6, -4);
+      copyEls.forEach((el, i) => {
+        if (!el) return;
+        const v = vis[i];
+        el.style.opacity = v.toFixed(3);
+        el.style.transform = `translateY(${((1 - v) * 12).toFixed(1)}px)`;
+        el.style.filter = `blur(${((1 - v) * 7).toFixed(2)}px)`;
+        el.style.pointerEvents = v > 0.4 ? "auto" : "none";
+      });
 
-      const fk = eo(p(s, 0.54, 0.58));
+      tabEls.forEach((el, i) => el?.classList.toggle("off", i !== activeIdx));
+      barEls.forEach((el, i) => {
+        if (!el) return;
+        el.style.width = `${(p(s, BOUNDS[i], BOUNDS[i + 1]) * 100).toFixed(2)}%`;
+        el.style.background = i === activeIdx ? "var(--olive-d)" : "var(--olive)";
+      });
+
+      const gk = eo(p(s, 0.38, 0.44));
+      glass.style.opacity = (gk * (1 - sw01)).toFixed(3);
+      glass.style.transform = `translateY(${((1 - gk) * 16).toFixed(1)}px) scale(${(0.97 + gk * 0.03 - sw01 * 0.03).toFixed(4)})`;
+      glass.style.filter = `blur(${((1 - gk) * 8 + sw01 * 8).toFixed(2)}px)`;
+      blur(gmsg, eo(p(s, 0.4, 0.44)), 6, -2);
+      blur(glook, eo(p(s, 0.43, 0.46)), 6, -4);
+
+      const fk = eo(p(s, 0.45, 0.48));
       gfound.style.opacity = fk.toFixed(3);
       gfound.style.transform = `translateY(${((1 - fk) * 8).toFixed(1)}px)`;
-      reveal(gfs[1], eo(p(s, 0.59, 0.63)));
-      reveal(gfs[2], eo(p(s, 0.64, 0.68)));
+      reveal(gfs[1], eo(p(s, 0.46, 0.49)));
+      reveal(gfs[2], eo(p(s, 0.48, 0.51)));
       if (spin2) spin2.style.transform = `rotate(${(s * 2400).toFixed(0)}deg)`;
 
       ints.forEach((el, i) => {
-        const k = eo(p(s, SPLIT + 0.02 + i * 0.022, SPLIT + 0.09 + i * 0.022));
+        const k = eo(p(s, BOUNDS[1] + 0.01 + i * 0.012, BOUNDS[1] + 0.05 + i * 0.012)) * (1 - sw12);
         el.style.opacity = k.toFixed(3);
         el.style.transform = `translateY(${((1 - k) * 14).toFixed(1)}px) scale(${(0.96 + k * 0.04).toFixed(4)})`;
         el.style.filter = `blur(${((1 - k) * 6).toFixed(2)}px)`;
       });
-      const wk = eo(p(s, 0.9, 0.94));
+      const wk = eo(p(s, BOUNDS[1] + 0.07, BOUNDS[1] + 0.1)) * (1 - sw12);
       wire.style.opacity = wk.toFixed(3);
       wire.style.transform = `scaleY(${wk.toFixed(3)})`;
-      const mk = eo(p(s, 0.92, 0.98));
+      const mk = eo(p(s, BOUNDS[1] + 0.09, BOUNDS[1] + 0.13)) * (1 - sw12);
       ai.style.opacity = mk.toFixed(3);
       ai.style.transform = `translateY(${((1 - mk) * 10).toFixed(1)}px)`;
       ai.style.filter = `blur(${((1 - mk) * 6).toFixed(2)}px)`;
 
-      bar0.style.width = `${(p(s, 0.4, SPLIT) * 100).toFixed(2)}%`;
-      bar0.style.background = sw > 0.5 ? "var(--olive)" : "var(--olive-d)";
-      bar1.style.width = `${(p(s, SPLIT, 1) * 100).toFixed(2)}%`;
+      const vk = vis[2];
+      valCard.style.opacity = vk.toFixed(3);
+      valCard.style.transform = `translateY(${((1 - vk) * 16).toFixed(1)}px) scale(${(0.97 + vk * 0.03).toFixed(4)})`;
+      valCard.style.filter = `blur(${((1 - vk) * 7).toFixed(2)}px)`;
 
-      const rz = `scale(${(1 + 0.04 * p(s, 0.4, 1)).toFixed(4)})`;
+      exps.forEach((el, i) => {
+        const k = eo(p(s, BOUNDS[3] + 0.01 + i * 0.02, BOUNDS[3] + 0.055 + i * 0.02)) * sw23;
+        el.style.opacity = k.toFixed(3);
+        el.style.transform = `translateY(${((1 - k) * 14).toFixed(1)}px) scale(${(0.96 + k * 0.04).toFixed(4)})`;
+        el.style.filter = `blur(${((1 - k) * 6).toFixed(2)}px)`;
+      });
+      const ewk = eo(p(s, BOUNDS[3] + 0.07, BOUNDS[3] + 0.1)) * sw23;
+      expWire.style.opacity = ewk.toFixed(3);
+      expWire.style.transform = `scaleY(${ewk.toFixed(3)})`;
+      const epk = eo(p(s, BOUNDS[3] + 0.09, BOUNDS[3] + 0.13)) * sw23;
+      expPill.style.opacity = epk.toFixed(3);
+      expPill.style.transform = `translateY(${((1 - epk) * 10).toFixed(1)}px)`;
+      expPill.style.filter = `blur(${((1 - epk) * 6).toFixed(2)}px)`;
+
+      const rz = `scale(${(1 + 0.04 * p(s, 0.36, 1)).toFixed(4)})`;
       rock.style.transform = rz;
       rockfg.style.transform = rz;
     };
@@ -291,8 +371,9 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
       });
     };
 
-    tab0.onclick = () => goToStory(0.66);
-    tab1.onclick = () => goToStory(1);
+    tabEls.forEach((el, i) => {
+      if (el) el.onclick = () => goToStory(TARGETS[i]);
+    });
 
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", wake, { passive: true });
@@ -304,8 +385,9 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
       window.removeEventListener("resize", wake);
       ro.disconnect();
       window.removeEventListener("resize", fit);
-      tab0.onclick = null;
-      tab1.onclick = null;
+      tabEls.forEach((el) => {
+        if (el) el.onclick = null;
+      });
     };
   }, []);
 
@@ -457,11 +539,11 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                 <b>{isId ? "Ruang Kerja" : "Workspace"}</b>
                 <small>{isId ? "Review, Rekap, Audit" : "Review, Ledger, Audit"}</small>
               </div>
-              <div className="tab off" style={{ left: "396px" }}>
+              <div className="tab off" id="s6-tab2" style={{ left: "396px" }}>
                 <b>{isId ? "Validasi" : "Sign-off"}</b>
                 <small>{isId ? "Override dosen" : "Instructor override"}</small>
               </div>
-              <div className="tab off" style={{ left: "548px" }}>
+              <div className="tab off" id="s6-tab3" style={{ left: "548px" }}>
                 <b>{isId ? "Ekspor" : "Export"}</b>
                 <small>{isId ? "CSV, SIAKAD, PDF" : "CSV, LMS, PDF"}</small>
               </div>
@@ -471,10 +553,10 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               <div className="bar" id="s6-bar1" style={{ left: "198px", width: "182px" }}>
                 <i />
               </div>
-              <div className="bar" style={{ left: "380px", width: "152px" }}>
+              <div className="bar" id="s6-bar2" style={{ left: "380px", width: "152px" }}>
                 <i />
               </div>
-              <div className="bar" style={{ left: "532px", width: "165px" }}>
+              <div className="bar" id="s6-bar3" style={{ left: "532px", width: "165px" }}>
                 <i />
               </div>
             </div>
@@ -498,6 +580,30 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               </p>
               <Link href="/dosen" style={{ padding: "0 36px" }}>
                 {isId ? "Buka Dashboard" : "Open Dashboard"}
+              </Link>
+            </div>
+
+            <div className="copy" id="s6-copyC">
+              <h3 className="serif">{isId ? "Validasi" : "Sign-off"}</h3>
+              <p>
+                {isId
+                  ? "Tinjau kasus batas, sesuaikan bobot parsial, atau override skor mahasiswa dengan satu klik—lengkap dengan catatan alasan."
+                  : "Review edge cases, fine-tune partial credit, or override any student score in one click—with a logged rationale."}
+              </p>
+              <Link href="/dosen" style={{ padding: "0 36px" }}>
+                {isId ? "Validasi Nilai" : "Review Sign-off"}
+              </Link>
+            </div>
+
+            <div className="copy" id="s6-copyD">
+              <h3 className="serif">{isId ? "Ekspor" : "Export"}</h3>
+              <p>
+                {isId
+                  ? "Unduh rekap nilai kelas ke CSV, format siap-unggah SIAKAD, atau laporan PDF lengkap dengan umpan balik tiap mahasiswa."
+                  : "Download class ledgers as CSV, LMS-ready sheets, or PDF reports complete with per-student feedback."}
+              </p>
+              <Link href="/dosen" style={{ padding: "0 36px" }}>
+                {isId ? "Lihat Rekap" : "Export Ledger"}
               </Link>
             </div>
           </section>
@@ -601,6 +707,75 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                   <span>Evaliene Engine</span>
                   <span>·</span>
                   <span>{isId ? "Rubrik Dosen" : "Instructor Key"}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="val-card" id="s6-val">
+              <div className="val-top">
+                <span className="val-tag">{isId ? "Override Dosen" : "Instructor Sign-off"}</span>
+                <span>#230102004 · Basis Data</span>
+              </div>
+              <div className="val-scores">
+                <div className="val-score">
+                  <small>{isId ? "Draf AI" : "AI Draft"}</small>
+                  <strong>82</strong>
+                </div>
+                <span className="val-arrow">+6</span>
+                <div className="val-score final">
+                  <small>{isId ? "Final Dosen" : "Final Score"}</small>
+                  <strong>88</strong>
+                </div>
+              </div>
+              <div className="val-note">
+                {isId
+                  ? "Kueri JOIN & klausa WHERE benar; penalti kutip NIM dikurangi dari -18 menjadi -12."
+                  : "JOIN & WHERE clauses valid; minor ID-quote deduction adjusted from -18 to -12."}
+              </div>
+              <span className="val-ok">
+                ✓ {isId ? "Disetujui · Dr. Rina" : "Approved · Dr. Rina"}
+              </span>
+            </div>
+
+            <div id="s6-export">
+              <div className="exps">
+                <div className="exp">
+                  <div className="exp-l">
+                    <span className="exp-ic">CSV</span>
+                    <div>
+                      <b>{isId ? "Rekap Nilai Kelas" : "Class Grade Sheet"}</b>
+                      <small>{isId ? "342 baris · UTF-8" : "342 rows · UTF-8"}</small>
+                    </div>
+                  </div>
+                  <span className="exp-badge">{isId ? "Siap" : "Ready"}</span>
+                </div>
+                <div className="exp">
+                  <div className="exp-l">
+                    <span className="exp-ic">LMS</span>
+                    <div>
+                      <b>{isId ? "Template SIAKAD" : "LMS / SIAKAD Import"}</b>
+                      <small>{isId ? "NIM & bobot terpetakan" : "ID & weights mapped"}</small>
+                    </div>
+                  </div>
+                  <span className="exp-badge">{isId ? "Terformat" : "Mapped"}</span>
+                </div>
+                <div className="exp">
+                  <div className="exp-l">
+                    <span className="exp-ic">PDF</span>
+                    <div>
+                      <b>{isId ? "Laporan Umpan Balik" : "Feedback Dossier"}</b>
+                      <small>{isId ? "Alasan per aspek rubrik" : "Per-criterion notes"}</small>
+                    </div>
+                  </div>
+                  <span className="exp-badge">{isId ? "Siap unduh" : "Download"}</span>
+                </div>
+              </div>
+              <div className="exp-wire" id="s6-exp-wire" />
+              <div className="exp-pill" id="s6-exp-pill">
+                <div>
+                  <span>{isId ? "Siap Rilis" : "Ready to Publish"}</span>
+                  <span>·</span>
+                  <span>{isId ? "342 Dinilai" : "342 Graded"}</span>
                 </div>
               </div>
             </div>

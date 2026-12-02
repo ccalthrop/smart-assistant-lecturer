@@ -1,0 +1,218 @@
+.evaliene-section {
+  --paper: #f6f4ee;
+  --ink: #171715;
+  --muted: #77766f;
+  --line: #dedbd2;
+  --soft: #eeece5;
+  --accent: #777b62;
+  --clay: #c18b6b;
+  --serif: var(--font-playfair-display), Georgia, serif;
+  --sans: var(--font-dm-sans), var(--font-plus-jakarta-sans), Arial, sans-serif;
+  --mono: var(--font-jetbrains-mono), monospace;
+
+  position: relative;
+  overflow: hidden;
+  padding: clamp(72px, 9.5dvh, 112px) max(6vw, 24px) clamp(68px, 9dvh, 108px);
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.evaliene-section--orbit-right::before {
+  content: "";
+  position: absolute;
+  width: clamp(320px, 38vw, 540px);
+  height: clamp(320px, 38vw, 540px);
+  border: 1px solid rgba(119, 123, 98, 0.16);
+  border-radius: 50%;
+  right: -220px;
+  top: 76px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.evaliene-section--orbit-left::after {
+  content: "";
+  position: absolute;
+  width: clamp(300px, 34vw, 480px);
+  height: clamp(300px, 34vw, 480px);
+  border: 1px solid rgba(119, 123, 98, 0.16);
+  border-radius: 50%;
+  left: -240px;
+  bottom: -180px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.evaliene-section--stone-left::after {
+  content: "";
+  position: absolute;
+  width: clamp(280px, 30vw, 440px);
+  height: clamp(130px, 14vw, 190px);
+  left: -140px;
+  bottom: -36px;
+  background: linear-gradient(145deg, #595650, #191918 62%, #080808);
+  clip-path: polygon(0 100%, 24% 48%, 48% 22%, 72% 40%, 100% 100%);
+  opacity: 0.08;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.evaliene-section-inner {
+  width: min(1160px, 100%);
+  margin: 0 auto;
+  position: relative;
+}
+
+.evaliene-section-spark {
+  position: absolute;
+  right: 8px;
+  top: -6px;
+  font-family: Georgia, serif;
+  font-size: 38px;
+  color: rgba(119, 113, 107, 0.45);
+  line-height: 1;
+  user-select: none;
+  pointer-events: none;
+}
+
+.evaliene-section-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  color: #55554e;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.evaliene-section-eyebrow::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: 0 0 auto;
+}
+
+.evaliene-section-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(250px, 0.65fr);
+  gap: clamp(24px, 4.5vw, 64px);
+  align-items: end;
+  margin-top: clamp(20px, 2.5dvh, 28px);
+  padding-bottom: clamp(34px, 4.8dvh, 56px);
+}
+
+.evaliene-section-h2 {
+  max-width: 760px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(40px, 5.8vw, 82px);
+  line-height: 0.99;
+  font-weight: 400;
+  letter-spacing: -0.055em;
+  color: var(--ink);
+}
+
+.evaliene-section-h2 em {
+  color: #77776f;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.evaliene-section-intro-copy {
+  max-width: 375px;
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: clamp(14px, 1.15vw, 15px);
+  line-height: 1.85;
+}
+
+.evaliene-section-closing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  padding-top: 28px;
+}
+
+.evaliene-section-closing-label {
+  color: #77766f;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.evaliene-section-closing-statement {
+  max-width: 600px;
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.5vw, 30px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.evaliene-section-closing-mark {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #77766f;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.evaliene-section-closing-mark span {
+  display: block;
+  width: 34px;
+  height: 1px;
+  background: #aaa79c;
+}
+
+@media (max-width: 850px) {
+  .evaliene-section {
+    padding: 72px 24px 68px;
+  }
+  .evaliene-section-spark {
+    display: none;
+  }
+  .evaliene-section-intro {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    margin-top: 22px;
+    padding-bottom: 34px;
+  }
+  .evaliene-section-h2 {
+    font-size: clamp(40px, 11vw, 64px);
+  }
+  .evaliene-section-intro-copy {
+    max-width: 540px;
+    font-size: 14px;
+  }
+  .evaliene-section-closing {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .evaliene-section-inner {
+    animation: evalieneReveal 0.75s ease both;
+  }
+  @keyframes evalieneReveal {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}

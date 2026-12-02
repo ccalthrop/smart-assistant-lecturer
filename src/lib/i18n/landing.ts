@@ -83,6 +83,81 @@ export interface LandingHeroCopy {
     closingStatement: string;
     closingMark: string;
   };
+  solution: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    steps: [
+      {
+        label: string;
+        num: string;
+        title: string;
+        body: string;
+        miniLabel: string;
+        rows: { label: string; value: string; isPill?: boolean }[];
+      },
+      {
+        label: string;
+        num: string;
+        title: string;
+        body: string;
+        miniLabel: string;
+        rows: { label: string; value: string; isPill?: boolean }[];
+      },
+      {
+        label: string;
+        num: string;
+        title: string;
+        body: string;
+        miniLabel: string;
+        rows: { label: string; value: string; isPill?: boolean }[];
+      },
+    ];
+    principleLabel: string;
+    principleStatement: string;
+    principleNote: string;
+  };
+  howItWorks: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineLine3Prefix: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    stages: [
+      {
+        index: string;
+        num: string;
+        title: string;
+        body: string;
+        mockTitle: string;
+        rows: { label: string; value: string; isTag?: boolean }[];
+      },
+      {
+        index: string;
+        num: string;
+        title: string;
+        body: string;
+        mockTitle: string;
+        rows: { label: string; value: string; isTag?: boolean }[];
+        hasProgress?: boolean;
+      },
+      {
+        index: string;
+        num: string;
+        title: string;
+        body: string;
+        mockTitle: string;
+        scoreLabel: string;
+        scoreNote: string;
+      },
+    ];
+    bottomLabel: string;
+    bottomStatement: string;
+    bottomNote: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -184,6 +259,102 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         "Tantangannya bukan hanya menyelesaikan koreksi, tetapi menjaga agar setiap penilaian tetap punya dasar.",
       closingMark: "THE NEED FOR BETTER EVALUATION",
     },
+    solution: {
+      eyebrow: "Pendekatan Evaliene",
+      headlineLine1: "Standar penilaian",
+      headlineLine2: "tetap di tangan",
+      headlineEmphasis: "pengajar.",
+      introCopy:
+        "Evaliene membantu dosen menjalankan proses evaluasi berdasarkan kunci jawaban dan rubrik yang telah ditetapkan. Prosesnya lebih terstruktur, sementara kendali akademik tetap berada pada dosen.",
+      steps: [
+        {
+          label: "LANGKAH 01",
+          num: "01",
+          title: "Tetapkan standar penilaian.",
+          body: "Siapkan kunci jawaban dan rubrik sebagai acuan. Dosen menentukan dasar yang digunakan untuk mengevaluasi setiap jawaban.",
+          miniLabel: "Acuan evaluasi",
+          rows: [
+            { label: "Kunci jawaban", value: "Disiapkan" },
+            { label: "Rubrik penilaian", value: "Ditentukan dosen" },
+          ],
+        },
+        {
+          label: "LANGKAH 02",
+          num: "02",
+          title: "Evaluasi setiap jawaban.",
+          body: "Evaliene membantu menilai jawaban esai dan kode dengan mengacu pada standar yang telah disiapkan, termasuk penilaian parsial.",
+          miniLabel: "Proses evaluasi",
+          rows: [
+            { label: "Jawaban esai", value: "Mengacu rubrik", isPill: true },
+            { label: "Jawaban kode", value: "Mengacu rubrik", isPill: true },
+          ],
+        },
+        {
+          label: "LANGKAH 03",
+          num: "03",
+          title: "Tinjau hasil penilaian.",
+          body: "Periksa hasil evaluasi dan log penalaran yang menyertainya. Dosen tetap dapat meninjau hasil sebelum menggunakannya.",
+          miniLabel: "Hasil evaluasi",
+          rows: [
+            { label: "Hasil penilaian", value: "Tersedia" },
+            { label: "Log penalaran", value: "Dapat ditinjau", isPill: true },
+          ],
+        },
+      ],
+      principleLabel: "Prinsip Evaliene",
+      principleStatement:
+        "Teknologi membantu prosesnya. Pengajar tetap memegang kendali atas penilaiannya.",
+      principleNote:
+        "Evaluasi yang lebih terstruktur tidak berarti menghilangkan pertimbangan akademik dari pengajar.",
+    },
+    howItWorks: {
+      eyebrow: "Cara kerja Evaliene",
+      headlineLine1: "Dari tugas yang",
+      headlineLine2: "terkumpul hingga",
+      headlineLine3Prefix: "hasil yang",
+      headlineEmphasis: "terukur.",
+      introCopy:
+        "Proses evaluasi dimulai dari acuan yang disiapkan dosen. Evaliene membantu mengolah jawaban berdasarkan acuan tersebut, lalu menyajikan hasil yang dapat ditinjau kembali.",
+      stages: [
+        {
+          index: "01 / PERSIAPAN",
+          num: "01",
+          title: "Siapkan tugas dan rubrik.",
+          body: "Buat tugas, lalu tentukan kunci jawaban dan kriteria penilaian yang menjadi acuan evaluasi.",
+          mockTitle: "Pengaturan tugas",
+          rows: [
+            { label: "Tugas", value: "Esai / Koding" },
+            { label: "Acuan penilaian", value: "Rubrik dosen", isTag: true },
+          ],
+        },
+        {
+          index: "02 / EVALUASI",
+          num: "02",
+          title: "Jawaban dievaluasi.",
+          body: "Jawaban mahasiswa diperiksa dengan mengacu pada kunci jawaban dan rubrik yang telah ditentukan.",
+          mockTitle: "Evaluasi jawaban",
+          rows: [
+            { label: "Jawaban masuk", value: "Dalam proses" },
+            { label: "Kriteria penilaian", value: "Mengacu rubrik", isTag: true },
+          ],
+          hasProgress: true,
+        },
+        {
+          index: "03 / PENINJAUAN",
+          num: "03",
+          title: "Hasil siap ditinjau.",
+          body: "Dosen melihat hasil evaluasi beserta informasi pendukungnya sebelum menggunakan hasil penilaian.",
+          mockTitle: "Ringkasan hasil",
+          scoreLabel: "hasil evaluasi",
+          scoreNote: "Hasil dan log penalaran tersedia untuk ditinjau.",
+        },
+      ],
+      bottomLabel: "Alur evaluasi",
+      bottomStatement:
+        "Satu proses yang terstruktur, dengan acuan yang ditetapkan oleh pengajar.",
+      bottomNote:
+        "Detail proses dapat disesuaikan dengan jenis tugas dan konfigurasi evaluasi yang digunakan.",
+    },
   },
   en: {
     locale: "en",
@@ -282,6 +453,102 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       closingStatement:
         "The challenge is not just finishing the grading, but ensuring every score remains grounded.",
       closingMark: "THE NEED FOR BETTER EVALUATION",
+    },
+    solution: {
+      eyebrow: "The Evaliene approach",
+      headlineLine1: "Grading standards",
+      headlineLine2: "stay in the",
+      headlineEmphasis: "instructor's hands.",
+      introCopy:
+        "Evaliene helps instructors run evaluations grounded in their own answer keys and rubrics. The workflow becomes more structured while academic judgment remains yours.",
+      steps: [
+        {
+          label: "STEP 01",
+          num: "01",
+          title: "Define grading standards.",
+          body: "Prepare your answer key and rubric as the reference. Instructors set the exact criteria used to evaluate every submission.",
+          miniLabel: "Evaluation reference",
+          rows: [
+            { label: "Answer key", value: "Prepared" },
+            { label: "Grading rubric", value: "Instructor-set" },
+          ],
+        },
+        {
+          label: "STEP 02",
+          num: "02",
+          title: "Evaluate every answer.",
+          body: "Evaliene assesses essay and code submissions against your defined standards, including nuanced partial credit.",
+          miniLabel: "Evaluation process",
+          rows: [
+            { label: "Essay answers", value: "Rubric-grounded", isPill: true },
+            { label: "Code answers", value: "Rubric-grounded", isPill: true },
+          ],
+        },
+        {
+          label: "STEP 03",
+          num: "03",
+          title: "Review the results.",
+          body: "Inspect the evaluated scores alongside their reasoning logs. Instructors always review and sign off before publishing.",
+          miniLabel: "Evaluation output",
+          rows: [
+            { label: "Score breakdown", value: "Available" },
+            { label: "Reasoning log", value: "Reviewable", isPill: true },
+          ],
+        },
+      ],
+      principleLabel: "Evaliene Principle",
+      principleStatement:
+        "Technology assists the process. Educators keep full authority over the grade.",
+      principleNote:
+        "A more structured evaluation never means removing academic judgment from the instructor.",
+    },
+    howItWorks: {
+      eyebrow: "How Evaliene works",
+      headlineLine1: "From collected",
+      headlineLine2: "submissions to",
+      headlineLine3Prefix: "measurable",
+      headlineEmphasis: "results.",
+      introCopy:
+        "Evaluation starts from the reference prepared by the instructor. Evaliene processes answers against that standard and presents reviewable outcomes.",
+      stages: [
+        {
+          index: "01 / PREPARATION",
+          num: "01",
+          title: "Set up task and rubric.",
+          body: "Create an assignment, then define the answer key and grading criteria that anchor the evaluation.",
+          mockTitle: "Task setup",
+          rows: [
+            { label: "Assignment", value: "Essay / Code" },
+            { label: "Reference", value: "Instructor rubric", isTag: true },
+          ],
+        },
+        {
+          index: "02 / EVALUATION",
+          num: "02",
+          title: "Answers are evaluated.",
+          body: "Student submissions are checked against the answer key and rubric criteria you configured.",
+          mockTitle: "Answer evaluation",
+          rows: [
+            { label: "Submissions", value: "Processing" },
+            { label: "Criteria", value: "Rubric-grounded", isTag: true },
+          ],
+          hasProgress: true,
+        },
+        {
+          index: "03 / REVIEW",
+          num: "03",
+          title: "Results ready to review.",
+          body: "Instructors inspect the evaluation outcome and supporting reasoning before finalizing grades.",
+          mockTitle: "Result summary",
+          scoreLabel: "evaluation result",
+          scoreNote: "Scores and reasoning logs are ready for review.",
+        },
+      ],
+      bottomLabel: "Evaluation flow",
+      bottomStatement:
+        "One structured workflow, anchored by standards set by the educator.",
+      bottomNote:
+        "Workflow details can be tailored to each assignment type and evaluation setup.",
     },
   },
 };

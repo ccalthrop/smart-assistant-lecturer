@@ -1,5 +1,7 @@
 import { HeroSection } from "@/components/landing/hero-section";
 import { ProblemSection } from "@/components/landing/problem-section";
+import { SolutionSection } from "@/components/landing/solution-section";
+import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { LANDING_COPY } from "@/lib/i18n/landing";
 
 export default function HomePage() {
@@ -7,6 +9,8 @@ export default function HomePage() {
     <>
       <HeroSection copy={LANDING_COPY.id} />
       <ProblemSection copy={LANDING_COPY.id.problem} />
+      <SolutionSection copy={LANDING_COPY.id.solution} />
+      <HowItWorksSection copy={LANDING_COPY.id.howItWorks} />
     </>
   );
 }

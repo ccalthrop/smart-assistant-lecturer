@@ -22,7 +22,6 @@ const dmSans = DM_Sans({
 const bodoniModa = Bodoni_Moda({
   variable: "--font-bodoni-moda",
   subsets: ["latin"],
-  weight: ["400", "500"],
 });
 
 const playfairDisplay = Playfair_Display({

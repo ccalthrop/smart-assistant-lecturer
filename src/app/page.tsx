@@ -4,7 +4,6 @@ import { HeroProblemBridge } from "@/components/landing/hero-problem-bridge";
 import { StoryShowcaseSection } from "@/components/landing/story-showcase-section";
 import { WorkspaceSection } from "@/components/landing/workspace-section";
 import { TransparencySection } from "@/components/landing/transparency-section";
-import { StudentsSection } from "@/components/landing/students-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FinalCtaSection } from "@/components/landing/final-cta-section";
 import { LANDING_COPY } from "@/lib/i18n/landing";
@@ -22,8 +21,10 @@ export default function HomePage() {
         intelligence={LANDING_COPY.id.intelligence}
       />
       <WorkspaceSection copy={LANDING_COPY.id.workspace} />
-      <TransparencySection copy={LANDING_COPY.id.transparency} />
-      <StudentsSection copy={LANDING_COPY.id.students} />
+      <TransparencySection
+        copy={LANDING_COPY.id.transparency}
+        students={LANDING_COPY.id.students}
+      />
       <FaqSection copy={LANDING_COPY.id.faq} />
       <FinalCtaSection
         locale="id"

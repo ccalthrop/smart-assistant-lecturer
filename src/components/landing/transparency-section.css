@@ -9,6 +9,64 @@
   padding: 40px 0;
 }
 
+.evaliene-trust-split--compact {
+  align-items: center;
+  padding: 32px 0;
+}
+
+.evaliene-trust-left {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.evaliene-role-switch {
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.evaliene-role-switch button {
+  border: 0;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s;
+}
+
+.evaliene-role-switch button.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.evaliene-trust-pillars--compact .evaliene-trust-pillar {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 0;
+}
+
+.evaliene-trust-pillars--compact .evaliene-trust-pillar h3 {
+  margin: 0;
+  font-size: clamp(20px, 1.9vw, 25px);
+}
+
+.evaliene-trust-actions {
+  padding-top: 4px;
+}
+
 .evaliene-trust-pillars {
   min-width: 0;
   display: flex;

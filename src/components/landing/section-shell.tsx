@@ -15,6 +15,7 @@ interface EditorialSectionProps {
     label: string;
     statement: string;
     mark: string;
+    backgroundImage?: string;
   };
   backdrop?: ReactNode;
   children: ReactNode;
@@ -63,8 +64,19 @@ export function EditorialSection({
         {children}
 
         {closing && closing.statement && (
-          <div className="evaliene-section-closing">
-            <div>
+          <div
+            className={`evaliene-section-closing${
+              closing.backgroundImage ? " evaliene-section-closing--with-bg" : ""
+            }`}
+          >
+            {closing.backgroundImage && (
+              <div
+                className="evaliene-section-closing-bg"
+                aria-hidden="true"
+                style={{ backgroundImage: `url(${closing.backgroundImage})` }}
+              />
+            )}
+            <div className="evaliene-section-closing-content">
               {closing.label && (
                 <div className="evaliene-section-closing-label">
                   {closing.label}

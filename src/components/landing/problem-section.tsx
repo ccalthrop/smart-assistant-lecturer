@@ -41,6 +41,7 @@ export function ProblemSection({ copy }: ProblemSectionProps) {
         label: copy.closingLabel,
         statement: copy.closingStatement,
         mark: copy.closingMark,
+        backgroundImage: "/images/problem-closing-desk.jpg",
       }}
     >
       <div className="evaliene-problem-rule" />

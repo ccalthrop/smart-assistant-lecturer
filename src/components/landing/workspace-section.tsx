@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { LandingHeroCopy } from "@/lib/i18n/landing";
 import { EditorialSection } from "@/components/landing/section-shell";
 import "./workspace-section.css";
@@ -16,12 +17,13 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
 
   const activeTab =
     copy.tabs.find((t) => t.id === activeTabId) ?? copy.tabs[0];
+  const isId = copy.eyebrow.toLowerCase().includes("ruang");
 
   return (
     <EditorialSection
       id="workspace"
       titleId="workspace-title"
-      eyebrow={copy.eyebrow}
+      eyebrow=""
       ornament="stone-left"
       headline={
         <>
@@ -31,42 +33,49 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
         </>
       }
       introCopy={copy.introCopy}
-      closing={{
-        label: copy.closingLabel,
-        statement: copy.closingStatement,
-        mark: copy.closingMark,
-      }}
     >
-      <div className="evaliene-ws-stage">
-        <div className="evaliene-ws-tabs" role="tablist" aria-label="Workspace modules">
-          {copy.tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={tab.id === activeTabId}
-              className={`evaliene-ws-tab ${
-                tab.id === activeTabId ? "active" : ""
-              }`}
-              onClick={() => setActiveTabId(tab.id)}
-            >
-              <span className="evaliene-ws-tab-kicker">{tab.kicker}</span>
-              <span className="evaliene-ws-tab-label">{tab.label}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="evaliene-ws-preview-wrap" role="tabpanel">
-          <div className="evaliene-ws-preview-head">
-            <div>
-              <h3>{activeTab.title}</h3>
-              <p>{activeTab.summary}</p>
-            </div>
+      <div className="evaliene-floo-grid">
+        {/* Left Panel (#panel): Top Tabs + Underline + Clean Copy + CTA */}
+        <div className="evaliene-floo-panel">
+          <div
+            className="evaliene-floo-tabs"
+            role="tablist"
+            aria-label="Workspace modules"
+          >
+            {copy.tabs.map((tab) => {
+              const isActive = tab.id === activeTabId;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`evaliene-floo-tab ${isActive ? "active" : ""}`}
+                  onClick={() => setActiveTabId(tab.id)}
+                >
+                  <b>{tab.label}</b>
+                  <small>{tab.kicker.replace(/^\d+\s*\/\s*/, "")}</small>
+                  <span className="evaliene-floo-tab-bar" />
+                </button>
+              );
+            })}
           </div>
 
-          <div className="evaliene-ws-frame">
-            <div className="evaliene-ws-frame-bar">
-              <span className="evaliene-ws-frame-dots" aria-hidden="true">
+          <div className="evaliene-floo-copy" role="tabpanel">
+            <h3>{activeTab.title}</h3>
+            <p>{activeTab.summary}</p>
+            <Link href="/dosen" className="evaliene-floo-cta">
+              {isId ? "Buka Workspace Dosen" : "Open Lecturer Studio"}{" "}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Right Panel (#pic): Deep Architectural Backdrop + Frosted Glass Live Module */}
+        <div className="evaliene-floo-pic">
+          <div className="evaliene-floo-glass">
+            <div className="evaliene-floo-glass-head">
+              <span className="evaliene-floo-glass-dots" aria-hidden="true">
                 <i />
                 <i />
                 <i />
@@ -75,9 +84,9 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
             </div>
 
             {activeTabId === "overview" && (
-              <div className="evaliene-ws-metrics">
+              <div className="evaliene-floo-metrics">
                 {copy.overviewMetrics.map((m) => (
-                  <div key={m.label} className="evaliene-ws-metric-card">
+                  <div key={m.label} className="evaliene-floo-metric">
                     <span>{m.label}</span>
                     <b>{m.value}</b>
                     <small>{m.delta}</small>
@@ -87,32 +96,32 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
             )}
 
             {activeTabId === "courses" && (
-              <div className="evaliene-ws-list">
+              <div className="evaliene-floo-list">
                 {copy.coursesList.map((c) => (
-                  <div key={c.code} className="evaliene-ws-list-row">
+                  <div key={c.code} className="evaliene-floo-row">
                     <div>
                       <b>
                         {c.code} — {c.name}
                       </b>
                       <small>{c.rubric}</small>
                     </div>
-                    <span className="evaliene-ws-badge">{c.progress}</span>
+                    <span className="evaliene-floo-pill">{c.progress}</span>
                   </div>
                 ))}
               </div>
             )}
 
             {activeTabId === "queue" && (
-              <div className="evaliene-ws-list">
+              <div className="evaliene-floo-list">
                 {copy.reviewQueue.map((q) => (
-                  <div key={q.student} className="evaliene-ws-list-row">
+                  <div key={q.student} className="evaliene-floo-row">
                     <div>
                       <b>{q.student}</b>
                       <small>
                         {q.task} · {q.flag}
                       </small>
                     </div>
-                    <span className="evaliene-ws-badge clay">
+                    <span className="evaliene-floo-pill clay">
                       AI: {q.aiScore}
                     </span>
                   </div>
@@ -121,14 +130,14 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
             )}
 
             {activeTabId === "ledger" && (
-              <div className="evaliene-ws-list">
+              <div className="evaliene-floo-list">
                 {copy.gradeLedger.map((g) => (
-                  <div key={g.nim} className="evaliene-ws-list-row">
+                  <div key={g.nim} className="evaliene-floo-row">
                     <div>
                       <b>{g.name}</b>
                       <small>NIM {g.nim}</small>
                     </div>
-                    <span className="evaliene-ws-badge">
+                    <span className="evaliene-floo-pill">
                       {g.score} · {g.status}
                     </span>
                   </div>
@@ -137,14 +146,14 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
             )}
 
             {activeTabId === "activity" && (
-              <div className="evaliene-ws-list">
+              <div className="evaliene-floo-list">
                 {copy.activityLog.map((a) => (
-                  <div key={a.time + a.action} className="evaliene-ws-list-row">
+                  <div key={a.time + a.action} className="evaliene-floo-row">
                     <div>
                       <b>{a.action}</b>
                       <small>{a.actor}</small>
                     </div>
-                    <span className="evaliene-ws-badge">{a.time}</span>
+                    <span className="evaliene-floo-pill">{a.time}</span>
                   </div>
                 ))}
               </div>

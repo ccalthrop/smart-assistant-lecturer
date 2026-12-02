@@ -1,8 +1,8 @@
 "use client";
 
 import type { LandingHeroCopy } from "@/lib/i18n/landing";
-import { EditorialSection } from "@/components/landing/section-shell";
 import { FlooWorkspaceStage } from "@/components/landing/floo-workspace-stage";
+import "./landing-primitives.css";
 
 interface WorkspaceSectionProps {
   copy: LandingHeroCopy["workspace"];
@@ -12,21 +12,14 @@ export function WorkspaceSection({ copy }: WorkspaceSectionProps) {
   const isId = copy.eyebrow.toLowerCase().includes("ruang");
 
   return (
-    <EditorialSection
+    <section
       id="workspace"
-      titleId="workspace-title"
-      eyebrow=""
-      ornament="stone-left"
-      headline={
-        <>
-          {copy.headlineLine1}
-          <br />
-          {copy.headlineLine2} <em>{copy.headlineEmphasis}</em>
-        </>
-      }
-      introCopy={copy.introCopy}
+      aria-label={isId ? "Ruang Kerja Evaliene" : "Evaliene Workspace"}
+      className="evaliene-section evaliene-section--stone-left"
     >
-      <FlooWorkspaceStage isId={isId} />
-    </EditorialSection>
+      <div className="evaliene-section-inner">
+        <FlooWorkspaceStage isId={isId} />
+      </div>
+    </section>
   );
 }

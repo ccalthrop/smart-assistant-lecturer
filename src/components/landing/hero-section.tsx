@@ -57,14 +57,19 @@ export function HeroSection({ copy }: HeroSectionProps) {
         </nav>
 
         <div className="evaliene-nav-actions">
-          <div className="evaliene-lang-switch" aria-label="Language switcher">
-            <Link href="/" className={isIndonesian ? "active" : ""}>
-              ID
-            </Link>
-            <Link href="/en" className={!isIndonesian ? "active" : ""}>
-              EN
-            </Link>
-          </div>
+          <Link
+            href={isIndonesian ? "/en" : "/"}
+            className="evaliene-lang-toggle"
+            data-locale={isIndonesian ? "id" : "en"}
+            aria-label={
+              isIndonesian ? "Switch language to English" : "Ganti bahasa ke Indonesia"
+            }
+            title={isIndonesian ? "Switch to English" : "Ganti ke Bahasa Indonesia"}
+          >
+            <span className="evaliene-lang-thumb" aria-hidden="true" />
+            <span className={isIndonesian ? "active" : ""}>ID</span>
+            <span className={!isIndonesian ? "active" : ""}>EN</span>
+          </Link>
           <Link className="evaliene-pill" href="/dosen">
             {nav.startCta} <span className="evaliene-arrow">→</span>
           </Link>
@@ -96,22 +101,20 @@ export function HeroSection({ copy }: HeroSectionProps) {
           <a href="#pricing" onClick={() => setMobileOpen(false)}>
             {nav.links.pricing}
           </a>
-          <div className="evaliene-lang-switch" style={{ width: "fit-content" }}>
-            <Link
-              href="/"
-              className={isIndonesian ? "active" : ""}
-              onClick={() => setMobileOpen(false)}
-            >
-              ID
-            </Link>
-            <Link
-              href="/en"
-              className={!isIndonesian ? "active" : ""}
-              onClick={() => setMobileOpen(false)}
-            >
-              EN
-            </Link>
-          </div>
+          <Link
+            href={isIndonesian ? "/en" : "/"}
+            className="evaliene-lang-toggle"
+            data-locale={isIndonesian ? "id" : "en"}
+            style={{ width: "fit-content" }}
+            aria-label={
+              isIndonesian ? "Switch language to English" : "Ganti bahasa ke Indonesia"
+            }
+            onClick={() => setMobileOpen(false)}
+          >
+            <span className="evaliene-lang-thumb" aria-hidden="true" />
+            <span className={isIndonesian ? "active" : ""}>ID</span>
+            <span className={!isIndonesian ? "active" : ""}>EN</span>
+          </Link>
           <Link
             className="evaliene-pill"
             href="/dosen"

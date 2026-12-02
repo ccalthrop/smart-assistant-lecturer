@@ -98,27 +98,55 @@
   font-size: 14px;
 }
 
-.evaliene-lang-switch {
-  display: inline-flex;
+.evaliene-lang-toggle {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 2px;
-  background: rgba(255, 255, 255, 0.45);
+  padding: 3px;
+  background: rgba(255, 255, 255, 0.55);
+  font-family: var(--mono);
   font-size: 11px;
   font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  user-select: none;
+  transition: border-color 0.2s, background 0.2s;
 }
 
-.evaliene-lang-switch a {
-  padding: 4px 10px;
+.evaliene-lang-toggle:hover {
+  border-color: rgba(23, 23, 21, 0.28);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.evaliene-lang-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: calc(100% - 6px);
   border-radius: 999px;
-  color: var(--muted);
-  transition: background 0.15s, color 0.15s;
+  background: var(--ink);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.evaliene-lang-switch a.active {
-  background: var(--ink);
-  color: #fff;
+.evaliene-lang-toggle[data-locale="en"] .evaliene-lang-thumb {
+  transform: translateX(100%);
+}
+
+.evaliene-lang-toggle span:not(.evaliene-lang-thumb) {
+  position: relative;
+  z-index: 1;
+  padding: 5px 10px;
+  text-align: center;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+
+.evaliene-lang-toggle span.active {
+  color: #ffffff;
 }
 
 .evaliene-pill {

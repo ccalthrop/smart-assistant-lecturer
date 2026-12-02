@@ -18,7 +18,7 @@
     top: calc(max(100dvh, 620px) - min(23dvh, 215px));
     left: 0;
     width: 100%;
-    height: clamp(760px, 90dvh, 980px);
+    height: clamp(520px, 62dvh, 670px);
     z-index: 1;
     pointer-events: none;
   }

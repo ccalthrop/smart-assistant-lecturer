@@ -25,10 +25,10 @@ export function HeroProblemBridge({ children }: HeroProblemBridgeProps) {
           <path
             d="M 1440 15
                C 1290 48, 1140 96, 980 155
-               S 620 275, 430 375
-               S 195 570, 290 735
-               S 650 875, 960 835
-               S 1310 740, 1440 720
+               S 620 285, 430 390
+               S 210 595, 340 725
+               S 720 805, 1020 745
+               S 1320 620, 1440 595
                L 1440 15 Z"
             fill="url(#evalieneUnifiedStone)"
           />

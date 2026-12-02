@@ -7,6 +7,7 @@
 }
 
 .evaliene-intel-cell {
+  min-width: 0;
   padding: 36px 40px 38px 0;
   display: flex;
   flex-direction: column;
@@ -51,6 +52,8 @@
 
 /* Specimen Box */
 .evaliene-intel-specimen {
+  min-width: 0;
+  max-width: 100%;
   padding: 16px 18px;
   background: rgba(238, 236, 229, 0.72);
   border: 1px solid #e3e0d7;
@@ -61,6 +64,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 10px;
   margin-bottom: 12px;
   color: #85847b;
@@ -254,5 +258,16 @@
   }
   .evaliene-intel-cell + .evaliene-intel-cell {
     border-top: 1px solid var(--line);
+  }
+  .evaliene-intel-code {
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .evaliene-intel-score-row {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .evaliene-intel-row {
+    flex-wrap: wrap;
   }
 }

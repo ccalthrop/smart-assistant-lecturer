@@ -10,6 +10,7 @@
 }
 
 .evaliene-trust-pillars {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -55,6 +56,7 @@
 
 /* Elevated Audit Ledger Card */
 .evaliene-trust-ledger {
+  min-width: 0;
   background: #fbfaf8;
   border: 1px solid rgba(50, 45, 39, 0.14);
   border-radius: 14px;

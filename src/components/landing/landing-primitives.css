@@ -11,12 +11,30 @@
   --mono: var(--font-jetbrains-mono), monospace;
 
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
   padding: clamp(72px, 9.5dvh, 112px) max(6vw, 24px) clamp(68px, 9dvh, 108px);
   isolation: isolate;
   background: var(--paper);
   color: var(--ink);
   font-family: var(--sans);
+}
+
+.evaliene-section *,
+.evaliene-section *::before,
+.evaliene-section *::after {
+  box-sizing: border-box;
+}
+
+.evaliene-section-inner {
+  width: min(1160px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  position: relative;
+}
+
+.evaliene-section-intro > *,
+.evaliene-section-closing > * {
+  min-width: 0;
 }
 
 .evaliene-section--orbit-right::before {

@@ -49,30 +49,36 @@ export function EditorialSection({
           </span>
         )}
 
-        <div className="evaliene-section-eyebrow">{eyebrow}</div>
+        {eyebrow && <div className="evaliene-section-eyebrow">{eyebrow}</div>}
 
         <div className="evaliene-section-intro">
           <h2 id={titleId} className="evaliene-section-h2">
             {headline}
           </h2>
-          <p className="evaliene-section-intro-copy">{introCopy}</p>
+          {introCopy && (
+            <p className="evaliene-section-intro-copy">{introCopy}</p>
+          )}
         </div>
 
         {children}
 
-        {closing && (
+        {closing && closing.statement && (
           <div className="evaliene-section-closing">
             <div>
-              <div className="evaliene-section-closing-label">
-                {closing.label}
-              </div>
+              {closing.label && (
+                <div className="evaliene-section-closing-label">
+                  {closing.label}
+                </div>
+              )}
               <p className="evaliene-section-closing-statement">
                 {closing.statement}
               </p>
             </div>
-            <div className="evaliene-section-closing-mark">
-              <span /> {closing.mark}
-            </div>
+            {closing.mark && (
+              <div className="evaliene-section-closing-mark">
+                <span /> {closing.mark}
+              </div>
+            )}
           </div>
         )}
       </div>

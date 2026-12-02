@@ -158,9 +158,11 @@ export function HeroSection({ copy }: HeroSectionProps) {
             </div>
           </div>
 
-          <span className="evaliene-hero-index" aria-hidden="true">
-            {hero.indexLabel}
-          </span>
+          {hero.indexLabel && (
+            <span className="evaliene-hero-index" aria-hidden="true">
+              {hero.indexLabel}
+            </span>
+          )}
         </div>
 
         <div

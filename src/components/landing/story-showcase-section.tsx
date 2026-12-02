@@ -16,14 +16,12 @@ export function StoryShowcaseSection({
   howItWorks,
   intelligence,
 }: StoryShowcaseSectionProps) {
-  const isId = solution.eyebrow.toLowerCase().includes("pendekatan");
-
   return (
     <FlowArt aria-label="Evaliene story scroll">
       {/* 03 — Soft Warm Stone (#eeece5) */}
       <FlowSection
         id="solutions"
-        aria-label={solution.eyebrow}
+        aria-label={solution.headlineLine1}
         style={
           {
             backgroundColor: "#eeece5",
@@ -33,9 +31,6 @@ export function StoryShowcaseSection({
         }
       >
         <div className="evaliene-story-inner">
-          <p className="evaliene-story-eyebrow">
-            {isId ? "03 — Pendekatan" : "03 — The Approach"}
-          </p>
           <hr className="evaliene-story-hr" />
           <h2 className="evaliene-story-h2">
             {solution.headlineLine1}
@@ -51,7 +46,7 @@ export function StoryShowcaseSection({
                 <h3>
                   {step.num} · {step.title.replace(/\.$/, "")}
                 </h3>
-                <p>{step.body.split(".")[0]}.</p>
+                <p>{step.body}</p>
               </div>
             ))}
           </div>
@@ -65,7 +60,7 @@ export function StoryShowcaseSection({
       {/* 04 — Deep Ink Obsidian (#171715) */}
       <FlowSection
         id="resources"
-        aria-label={howItWorks.eyebrow}
+        aria-label={howItWorks.headlineLine1}
         style={
           {
             backgroundColor: "#171715",
@@ -75,9 +70,6 @@ export function StoryShowcaseSection({
         }
       >
         <div className="evaliene-story-inner">
-          <p className="evaliene-story-eyebrow">
-            {isId ? "04 — Cara Kerja" : "04 — How It Works"}
-          </p>
           <hr className="evaliene-story-hr" />
           <h2 className="evaliene-story-h2">
             {howItWorks.headlineLine1}
@@ -107,7 +99,7 @@ export function StoryShowcaseSection({
       {/* 05 — Academic Olive (#55594a) */}
       <FlowSection
         id="intelligence"
-        aria-label={intelligence.eyebrow}
+        aria-label={intelligence.headlineLine1}
         style={
           {
             backgroundColor: "#55594a",
@@ -117,9 +109,6 @@ export function StoryShowcaseSection({
         }
       >
         <div className="evaliene-story-inner">
-          <p className="evaliene-story-eyebrow">
-            {isId ? "05 — Intelegensi" : "05 — Intelligence"}
-          </p>
           <hr className="evaliene-story-hr" />
           <h2 className="evaliene-story-h2">
             {intelligence.headlineLine1}
@@ -131,20 +120,20 @@ export function StoryShowcaseSection({
           <hr className="evaliene-story-hr" />
           <div className="evaliene-story-pillars">
             <div className="evaliene-story-pillar">
-              <h3>Rubric-Based</h3>
-              <p>{intelligence.rubricCard.body.split(".")[0]}.</p>
+              <h3>{intelligence.rubricCard.title}</h3>
+              <p>{intelligence.rubricCard.body}</p>
             </div>
             <div className="evaliene-story-pillar">
-              <h3>Partial Credit</h3>
-              <p>{intelligence.partialCard.body.split(".")[0]}.</p>
+              <h3>{intelligence.partialCard.title}</h3>
+              <p>{intelligence.partialCard.body}</p>
             </div>
             <div className="evaliene-story-pillar">
-              <h3>Essay &amp; Code</h3>
-              <p>{intelligence.dualCard.body.split(".")[0]}.</p>
+              <h3>{intelligence.dualCard.title}</h3>
+              <p>{intelligence.dualCard.body}</p>
             </div>
             <div className="evaliene-story-pillar">
-              <h3>Reasoning Log</h3>
-              <p>{intelligence.logCard.body.split(".")[0]}.</p>
+              <h3>{intelligence.logCard.title}</h3>
+              <p>{intelligence.logCard.body}</p>
             </div>
           </div>
           <hr className="evaliene-story-hr" />

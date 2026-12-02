@@ -42,9 +42,11 @@ next-env.d.ts
 
 # Tesseract cached data
 eng.traineddata
+skripsi/catatan_dan_script_lama/eng.traineddata
 
 # Student submission documents
 /jawaban_mahasiswa/
+/skripsi/dataset_dan_grafik/jawaban_mahasiswa/
 # Python cache
 __pycache__/
 *.pyc

@@ -4,6 +4,7 @@ import { SolutionSection } from "@/components/landing/solution-section";
 import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { IntelligenceSection } from "@/components/landing/intelligence-section";
 import { WorkspaceSection } from "@/components/landing/workspace-section";
+import { TransparencySection } from "@/components/landing/transparency-section";
 import { LANDING_COPY } from "@/lib/i18n/landing";
 
 export default function EnglishHomePage() {
@@ -15,6 +16,7 @@ export default function EnglishHomePage() {
       <HowItWorksSection copy={LANDING_COPY.en.howItWorks} />
       <IntelligenceSection copy={LANDING_COPY.en.intelligence} />
       <WorkspaceSection copy={LANDING_COPY.en.workspace} />
+      <TransparencySection copy={LANDING_COPY.en.transparency} />
     </>
   );
 }

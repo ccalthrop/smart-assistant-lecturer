@@ -225,6 +225,34 @@ export interface LandingHeroCopy {
     closingStatement: string;
     closingMark: string;
   };
+  transparency: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    pillars: [
+      { index: string; title: string; body: string },
+      { index: string; title: string; body: string },
+      { index: string; title: string; body: string },
+    ];
+    ledger: {
+      headerTag: string;
+      studentMeta: string;
+      finalScore: string;
+      statusBadge: string;
+      aspects: {
+        name: string;
+        score: string;
+        reason: string;
+        isPartial?: boolean;
+      }[];
+      auditTrail: { time: string; event: string }[];
+    };
+    closingLabel: string;
+    closingStatement: string;
+    closingMark: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -561,6 +589,63 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         "Satu meja kerja yang menyatukan rubrik, antrean review, dan rekap nilai tanpa kerumitan administratif.",
       closingMark: "BUILT FOR EDUCATORS",
     },
+    transparency: {
+      eyebrow: "Transparansi & kepercayaan",
+      headlineLine1: "Setiap nilai",
+      headlineLine2: "memiliki dasar yang",
+      headlineEmphasis: "dapat ditinjau.",
+      introCopy:
+        "Kepercayaan lahir ketika hasil penilaian tidak datang dari kotak hitam. Evaliene mencatat alasan di balik setiap angka dan memberi dosen kendali penuh untuk memvalidasinya.",
+      pillars: [
+        {
+          index: "01 / TERJELASKAN",
+          title: "Alasan tertulis di setiap aspek.",
+          body: "Setiap komponen rubrik disertai ringkasan penalaran yang merujuk langsung pada bagian jawaban mahasiswa.",
+        },
+        {
+          index: "02 / DAPAT DITINJAU",
+          title: "Validasi dan override oleh dosen.",
+          body: "Pengajar dapat menyetujui hasil AI atau menyesuaikan nilai per aspek kapan saja sebelum nilai dipublikasikan.",
+        },
+        {
+          index: "03 / TERCATAT",
+          title: "Jejak audit evaluasi yang rapi.",
+          body: "Versi rubrik, waktu evaluasi, serta riwayat koreksi manual tersimpan terstruktur untuk kebutuhan akreditasi maupun banding nilai.",
+        },
+      ],
+      ledger: {
+        headerTag: "AUDIT NILAI · BASIS DATA (IF204)",
+        studentMeta: "Submisi #230102004 · Budi Santoso",
+        finalScore: "85.0",
+        statusBadge: "Terverifikasi Dosen",
+        aspects: [
+          {
+            name: "Struktur Query & Klausa JOIN",
+            score: "40 / 40",
+            reason: "Relasi tabel dan kondisi ON sesuai dengan kunci jawaban dosen.",
+          },
+          {
+            name: "Pengisian Data (INSERT INTO)",
+            score: "25 / 35",
+            reason: "Urutan kolom benar; penalti parsial pada literal string NIM tanpa kutip.",
+            isPartial: true,
+          },
+          {
+            name: "Kelengkapan Output & Alias",
+            score: "20 / 25",
+            reason: "Kolom proyeksi lengkap sesuai instruksi soal praktikum.",
+          },
+        ],
+        auditTrail: [
+          { time: "08:55 WIB", event: "Dinilai oleh Evaliene Engine (Rubrik v1.2)" },
+          { time: "09:42 WIB", event: "Disetujui tanpa perubahan oleh Dr. Rina Kusuma" },
+        ],
+      },
+      closingLabel: "Akuntabilitas akademik",
+      closingStatement:
+        "Ketika mahasiswa bertanya mengapa nilainya sekian, Anda selalu punya jawaban yang objektif.",
+      closingMark: "UNDERSTAND EVERY SCORE",
+    },
   },
   en: {
     locale: "en",
@@ -894,6 +979,63 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       closingStatement:
         "One calm desk uniting rubrics, review queues, and grade ledgers without administrative friction.",
       closingMark: "BUILT FOR EDUCATORS",
+    },
+    transparency: {
+      eyebrow: "Transparency & trust",
+      headlineLine1: "Every score has",
+      headlineLine2: "a basis you can",
+      headlineEmphasis: "verify.",
+      introCopy:
+        "Trust is earned when grading never comes from a black box. Evaliene records the reasoning behind every number and keeps instructors in full control of sign-off.",
+      pillars: [
+        {
+          index: "01 / EXPLAINED",
+          title: "Written reasoning per criterion.",
+          body: "Every rubric component includes a concise justification anchored directly to the student's submitted answer.",
+        },
+        {
+          index: "02 / VERIFIABLE",
+          title: "Instructor review and override.",
+          body: "Educators can approve AI scores or adjust any criterion at any time before grades are released to students.",
+        },
+        {
+          index: "03 / RECORDED",
+          title: "Permanent evaluation audit trail.",
+          body: "Rubric versions, timestamps, and manual adjustments remain logged for academic quality assurance and grade appeals.",
+        },
+      ],
+      ledger: {
+        headerTag: "GRADE AUDIT · DATABASE LAB (IF204)",
+        studentMeta: "Submission #230102004 · Budi Santoso",
+        finalScore: "85.0",
+        statusBadge: "Instructor Verified",
+        aspects: [
+          {
+            name: "Query Structure & JOIN Clause",
+            score: "40 / 40",
+            reason: "Table relations and ON predicates match the instructor answer key.",
+          },
+          {
+            name: "Data Insertion (INSERT INTO)",
+            score: "25 / 35",
+            reason: "Column order is valid; partial deduction for unquoted string ID.",
+            isPartial: true,
+          },
+          {
+            name: "Output Completeness & Aliases",
+            score: "20 / 25",
+            reason: "All requested projection columns match the lab specification.",
+          },
+        ],
+        auditTrail: [
+          { time: "08:55 AM", event: "Evaluated by Evaliene Engine (Rubric v1.2)" },
+          { time: "09:42 AM", event: "Approved as-is by Dr. Rina Kusuma" },
+        ],
+      },
+      closingLabel: "Academic accountability",
+      closingStatement:
+        "Whenever a student asks why they received a grade, you always have an objective answer.",
+      closingMark: "UNDERSTAND EVERY SCORE",
     },
   },
 };

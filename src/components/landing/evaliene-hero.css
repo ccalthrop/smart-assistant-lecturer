@@ -953,7 +953,8 @@
 
 @media (max-width: 1023px) {
   .evaliene-hero-shell {
-    min-height: auto;
+    min-height: 0;
+    height: auto;
   }
   .evaliene-nav {
     width: calc(100% - 40px);

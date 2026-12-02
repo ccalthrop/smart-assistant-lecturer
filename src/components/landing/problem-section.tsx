@@ -13,7 +13,27 @@ export function ProblemSection({ copy }: ProblemSectionProps) {
       titleId="problem-title"
       eyebrow={copy.eyebrow}
       ornament="orbit-right"
-      backdrop={<div className="evaliene-problem-shard" aria-hidden="true" />}
+      backdrop={
+        <div className="evaliene-problem-shard" aria-hidden="true">
+          <svg
+            viewBox="0 0 800 420"
+            preserveAspectRatio="none"
+            className="evaliene-problem-shard-svg"
+          >
+            <defs>
+              <linearGradient id="stoneBridgeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#1c1b19" />
+                <stop offset="55%" stopColor="#121211" />
+                <stop offset="100%" stopColor="#090908" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 160 0 L 800 0 L 800 110 C 660 118, 520 215, 360 285 C 210 350, 95 310, 45 235 C 12 185, 95 85, 160 0 Z"
+              fill="url(#stoneBridgeGrad)"
+            />
+          </svg>
+        </div>
+      }
       headline={
         <>
           {copy.headlineLine1}

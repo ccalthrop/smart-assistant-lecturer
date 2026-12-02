@@ -91,7 +91,7 @@ function StickyServiceCard({
   return (
     <div
       ref={cardRef}
-      className={cn(!isLast && "sticky top-0")}
+      className={cn(isLast ? "relative" : "sticky top-0")}
       style={{ zIndex: index + 1 }}
     >
       <motion.article

@@ -11,9 +11,11 @@
   z-index: auto;
 }
 
-/* Split-letter editorial inversion wherever text crosses the unified dark stone */
+/* Split-letter editorial inversion wherever any Section 02 typography crosses the large organic dark wave */
 #product .evaliene-section-eyebrow,
-#product .evaliene-section-h2 {
+#product .evaliene-section-h2,
+#product .evaliene-problem-issue h3,
+#product .evaliene-section-closing-statement {
   position: relative;
   z-index: 2;
   color: #f6f4ee;
@@ -21,24 +23,34 @@
 }
 
 #product .evaliene-section-h2 em {
-  color: #a5a39b;
+  color: #9e9b93;
 }
 
-#product .evaliene-section-intro-copy {
+#product .evaliene-section-intro-copy,
+#product .evaliene-problem-issue-number,
+#product .evaliene-problem-issue p,
+#product .evaliene-section-closing-label,
+#product .evaliene-section-closing-mark {
   position: relative;
   z-index: 2;
+  color: #9a978f;
+  mix-blend-mode: difference;
 }
 
 .evaliene-problem-rule {
+  position: relative;
+  z-index: 2;
   height: 1px;
-  background: var(--line);
+  background: rgba(130, 127, 119, 0.35);
   width: 100%;
 }
 
 .evaliene-problem-issues {
+  position: relative;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid rgba(130, 127, 119, 0.35);
 }
 
 .evaliene-problem-issue {
@@ -48,12 +60,11 @@
 }
 
 .evaliene-problem-issue + .evaliene-problem-issue {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid rgba(130, 127, 119, 0.35);
   padding-left: 34px;
 }
 
 .evaliene-problem-issue-number {
-  color: #8a897f;
   font-size: 11px;
   letter-spacing: 0.12em;
 }
@@ -66,13 +77,11 @@
   line-height: 1.12;
   font-weight: 400;
   letter-spacing: -0.035em;
-  color: var(--ink);
 }
 
 .evaliene-problem-issue p {
   max-width: 290px;
   margin: 0;
-  color: var(--muted);
   font-size: 13px;
   line-height: 1.8;
 }
@@ -87,7 +96,7 @@
   }
   .evaliene-problem-issue + .evaliene-problem-issue {
     border-left: 0;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgba(130, 127, 119, 0.35);
     padding-left: 0;
   }
   .evaliene-problem-issue h3 {

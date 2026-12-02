@@ -16,9 +16,9 @@
     display: block;
     position: absolute;
     top: calc(max(100dvh, 620px) - min(23dvh, 215px));
-    right: calc(max(5.3vw, 50vw - 725px) - 10vw);
-    width: calc(min(48vw, 640px) * 1.25);
-    height: clamp(460px, 50dvh, 610px);
+    left: 0;
+    width: 100%;
+    height: clamp(760px, 90dvh, 980px);
     z-index: 1;
     pointer-events: none;
   }
@@ -27,6 +27,6 @@
     width: 100%;
     height: 100%;
     display: block;
-    filter: drop-shadow(0 24px 28px rgba(0, 0, 0, 0.14));
+    filter: drop-shadow(0 28px 36px rgba(0, 0, 0, 0.14));
   }
 }

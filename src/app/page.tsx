@@ -5,6 +5,7 @@ import { HowItWorksSection } from "@/components/landing/how-it-works-section";
 import { IntelligenceSection } from "@/components/landing/intelligence-section";
 import { WorkspaceSection } from "@/components/landing/workspace-section";
 import { TransparencySection } from "@/components/landing/transparency-section";
+import { StudentsSection } from "@/components/landing/students-section";
 import { LANDING_COPY } from "@/lib/i18n/landing";
 
 export default function HomePage() {
@@ -17,6 +18,7 @@ export default function HomePage() {
       <IntelligenceSection copy={LANDING_COPY.id.intelligence} />
       <WorkspaceSection copy={LANDING_COPY.id.workspace} />
       <TransparencySection copy={LANDING_COPY.id.transparency} />
+      <StudentsSection copy={LANDING_COPY.id.students} />
     </>
   );
 }

@@ -253,6 +253,35 @@ export interface LandingHeroCopy {
     closingStatement: string;
     closingMark: string;
   };
+  students: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    portalCard: {
+      urlLabel: string;
+      courseTitle: string;
+      submittedAt: string;
+      scoreLabel: string;
+      scoreValue: string;
+      feedbackItems: {
+        aspect: string;
+        badge: string;
+        note: string;
+        isImprove?: boolean;
+      }[];
+      portalCta: string;
+    };
+    highlights: [
+      { index: string; title: string; body: string },
+      { index: string; title: string; body: string },
+      { index: string; title: string; body: string },
+    ];
+    closingLabel: string;
+    closingStatement: string;
+    closingMark: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -646,6 +675,56 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         "Ketika mahasiswa bertanya mengapa nilainya sekian, Anda selalu punya jawaban yang objektif.",
       closingMark: "UNDERSTAND EVERY SCORE",
     },
+    students: {
+      eyebrow: "Untuk mahasiswa",
+      headlineLine1: "Bukan hanya",
+      headlineLine2: "tahu nilai, tapi",
+      headlineEmphasis: "memahami hasilnya.",
+      introCopy:
+        "Evaluasi yang baik seharusnya membantu mahasiswa belajar, bukan membuat mereka menebak-nebak letak kesalahannya. Portal Mahasiswa menyajikan umpan balik yang jelas dan terstruktur.",
+      portalCard: {
+        urlLabel: "evaliene.id / mahasiswa / hasil",
+        courseTitle: "Praktikum Basis Data · Pertemuan 4",
+        submittedAt: "Dikumpulkan 2 Des 2026 · Terverifikasi",
+        scoreLabel: "Nilai Akhir",
+        scoreValue: "85.0",
+        feedbackItems: [
+          {
+            aspect: "Struktur JOIN & Proyeksi",
+            badge: "Tepat",
+            note: "Pemilihan tabel dan relasi kunci asing sudah akurat sesuai kebutuhan query.",
+          },
+          {
+            aspect: "Penulisan Literal String (INSERT)",
+            badge: "Perlu Perbaikan",
+            note: "Gunakan tanda kutip tunggal untuk tipe VARCHAR pada kolom NIM agar query valid di SQL.",
+            isImprove: true,
+          },
+        ],
+        portalCta: "Buka Portal Mahasiswa",
+      },
+      highlights: [
+        {
+          index: "01 / UMPAN BALIK JELAS",
+          title: "Tahu bagian mana yang sudah tepat.",
+          body: "Mahasiswa melihat poin yang sudah benar sekaligus catatan perbaikan spesifik pada aspek yang masih kurang.",
+        },
+        {
+          index: "02 / PENILAIAN ADIL",
+          title: "Usaha yang benar tetap dihargai.",
+          body: "Berkat skema kredit parsial, satu kesalahan kecil tidak menghapus seluruh pemahaman yang sudah ditunjukkan.",
+        },
+        {
+          index: "03 / SIKLUS BELAJAR",
+          title: "Evaluasi menjadi bahan belajar.",
+          body: "Penjelasan terstruktur membantu mahasiswa memperbaiki pola pikir sebelum menghadapi ujian berikutnya.",
+        },
+      ],
+      closingLabel: "Pengalaman penerima nilai",
+      closingStatement:
+        "Ketika proses penilaian terasa adil dan jelas, umpan balik benar-benar mendorong proses belajar.",
+      closingMark: "FOR STUDENTS & LEARNERS",
+    },
   },
   en: {
     locale: "en",
@@ -1036,6 +1115,56 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       closingStatement:
         "Whenever a student asks why they received a grade, you always have an objective answer.",
       closingMark: "UNDERSTAND EVERY SCORE",
+    },
+    students: {
+      eyebrow: "For students",
+      headlineLine1: "Not just knowing",
+      headlineLine2: "the grade, but",
+      headlineEmphasis: "understanding it.",
+      introCopy:
+        "Meaningful evaluation helps students learn rather than leaving them guessing what went wrong. The Student Portal presents clear, structured feedback on every submission.",
+      portalCard: {
+        urlLabel: "evaliene.id / mahasiswa / hasil",
+        courseTitle: "Database Systems Lab · Module 4",
+        submittedAt: "Submitted Dec 2, 2026 · Verified",
+        scoreLabel: "Final Score",
+        scoreValue: "85.0",
+        feedbackItems: [
+          {
+            aspect: "JOIN Structure & Projection",
+            badge: "Accurate",
+            note: "Table selection and foreign-key predicates match the expected query design.",
+          },
+          {
+            aspect: "String Literal Syntax (INSERT)",
+            badge: "Needs Polish",
+            note: "Wrap VARCHAR student IDs in single quotes so the statement executes cleanly in SQL.",
+            isImprove: true,
+          },
+        ],
+        portalCta: "Open Student Portal",
+      },
+      highlights: [
+        {
+          index: "01 / CLEAR FEEDBACK",
+          title: "See what worked and what to fix.",
+          body: "Students see both the concepts they nailed and targeted notes on the exact criterion that needs improvement.",
+        },
+        {
+          index: "02 / FAIR CREDIT",
+          title: "Sound reasoning is still rewarded.",
+          body: "With partial credit rubrics, a minor slip never erases the valid understanding demonstrated in the answer.",
+        },
+        {
+          index: "03 / LEARNING LOOP",
+          title: "Grades turn into study guidance.",
+          body: "Structured explanations help students refine their approach well before the next exam.",
+        },
+      ],
+      closingLabel: "Learner experience",
+      closingStatement:
+        "When grading feels fair and transparent, feedback becomes a real catalyst for learning.",
+      closingMark: "FOR STUDENTS & LEARNERS",
     },
   },
 };

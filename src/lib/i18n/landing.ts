@@ -282,6 +282,18 @@ export interface LandingHeroCopy {
     closingStatement: string;
     closingMark: string;
   };
+  faq: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    items: {
+      num: string;
+      question: string;
+      answer: string;
+    }[];
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -725,6 +737,46 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         "Ketika proses penilaian terasa adil dan jelas, umpan balik benar-benar mendorong proses belajar.",
       closingMark: "FOR STUDENTS & LEARNERS",
     },
+    faq: {
+      eyebrow: "Pertanyaan umum",
+      headlineLine1: "Hal yang sering",
+      headlineLine2: "ditanyakan",
+      headlineEmphasis: "pengajar.",
+      introCopy:
+        "Semua hal mendasar mengenai kendali rubrik, keadilan penilaian parsial, hingga jenis tugas yang didukung Evaliene.",
+      items: [
+        {
+          num: "01",
+          question: "Apakah dosen tetap menentukan standar penilaian?",
+          answer:
+            "Ya, sepenuhnya. Evaliene tidak mengarang standar nilai sendiri. Setiap evaluasi berpedoman langsung pada kunci jawaban dan bobot rubrik yang Anda tetapkan di awal.",
+        },
+        {
+          num: "02",
+          question: "Apakah jawaban dengan pendekatan berbeda bisa dinilai?",
+          answer:
+            "Bisa. Karena Evaliene mengevaluasi makna semantik dan alur logika—bukan sekadar pencocokan teks persis—jawaban mahasiswa yang benar dengan redaksi atau struktur query berbeda tetap mendapat nilai proporsional.",
+        },
+        {
+          num: "03",
+          question: "Bagaimana penilaian parsial bekerja?",
+          answer:
+            "Setiap aspek rubrik menggunakan skala kredit parsial 3-poin (Penuh, Parsial, atau Kurang). Jika logika inti jawaban sudah tepat namun ada kesalahan minor seperti tanda kutip atau detail kecil, mahasiswa tetap memperoleh poin parsial yang adil.",
+        },
+        {
+          num: "04",
+          question: "Apakah hasil evaluasi bisa ditinjau ulang?",
+          answer:
+            "Selalu bisa. Setiap skor dilengkapi log penalaran tertulis per aspek. Dosen dapat memeriksa, menyetujui, atau melakukan override nilai secara manual sebelum hasil akhir dirilis ke mahasiswa.",
+        },
+        {
+          num: "05",
+          question: "Jenis tugas apa yang didukung?",
+          answer:
+            "Evaliene dirancang untuk tugas esai analitis, jawaban singkat konseptual, serta tugas praktikum teknis seperti query SQL, algoritma, dan potongan kode pemrograman.",
+        },
+      ],
+    },
   },
   en: {
     locale: "en",
@@ -1165,6 +1217,46 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
       closingStatement:
         "When grading feels fair and transparent, feedback becomes a real catalyst for learning.",
       closingMark: "FOR STUDENTS & LEARNERS",
+    },
+    faq: {
+      eyebrow: "Common questions",
+      headlineLine1: "Questions",
+      headlineLine2: "educators ask",
+      headlineEmphasis: "most.",
+      introCopy:
+        "Everything you need to know about rubric authority, partial credit fairness, and supported assignment formats.",
+      items: [
+        {
+          num: "01",
+          question: "Do instructors still set the grading standards?",
+          answer:
+            "Yes, completely. Evaliene never invents its own grading criteria. Every evaluation is grounded directly in the answer key and rubric weights you configure.",
+        },
+        {
+          num: "02",
+          question: "Can answers with a different valid approach still earn credit?",
+          answer:
+            "Yes. Because Evaliene evaluates semantic meaning and logical structure rather than rigid string matching, valid answers phrased or structured differently still receive fair credit.",
+        },
+        {
+          num: "03",
+          question: "How does partial credit work?",
+          answer:
+            "Each rubric criterion uses a 3-point partial credit scale (Full, Partial, or Insufficient). When core reasoning is sound despite a minor slip like a missing quote, students keep proportional credit.",
+        },
+        {
+          num: "04",
+          question: "Can evaluation results be reviewed and adjusted?",
+          answer:
+            "Always. Every score includes a written reasoning log per criterion. Instructors can inspect, approve, or manually override any score before releasing grades to students.",
+        },
+        {
+          num: "05",
+          question: "What types of assignments are supported?",
+          answer:
+            "Evaliene supports analytical essays, conceptual short-answer questions, and technical lab assignments including SQL queries, algorithms, and code snippets.",
+        },
+      ],
     },
   },
 };

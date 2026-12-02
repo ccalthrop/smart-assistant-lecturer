@@ -67,6 +67,22 @@ export interface LandingHeroCopy {
       { title: string; time: string },
     ];
   };
+  problem: {
+    eyebrow: string;
+    headlineLine1: string;
+    headlineLine2: string;
+    headlineLine3Prefix: string;
+    headlineEmphasis: string;
+    introCopy: string;
+    issues: [
+      { number: string; title: string; body: string },
+      { number: string; title: string; body: string },
+      { number: string; title: string; body: string },
+    ];
+    closingLabel: string;
+    closingStatement: string;
+    closingMark: string;
+  };
 }
 
 export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
@@ -138,6 +154,36 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         { title: "Kalibrasi Rubrik Asdos", time: "13:00 – 14:00 WIB" },
       ],
     },
+    problem: {
+      eyebrow: "Tantangan dalam evaluasi akademik",
+      headlineLine1: "Koreksi yang baik",
+      headlineLine2: "membutuhkan lebih dari",
+      headlineLine3Prefix: "sekadar",
+      headlineEmphasis: "memberi nilai.",
+      introCopy:
+        "Di balik setiap tugas, ada jawaban yang perlu dipahami, standar yang perlu dijaga, dan pertimbangan yang tidak selalu sederhana. Ketika jumlah pekerjaan bertambah, proses itu semakin menantang.",
+      issues: [
+        {
+          number: "01 / WAKTU",
+          title: "Banyak jawaban. Waktu tetap terbatas.",
+          body: "Tugas terus berdatangan, sementara setiap jawaban membutuhkan perhatian. Memeriksa semuanya dengan saksama bukan pekerjaan yang bisa selalu diselesaikan dengan cepat.",
+        },
+        {
+          number: "02 / KONSISTENSI",
+          title: "Standar yang sama, tidak selalu mudah dijaga.",
+          body: "Perbedaan cara menjawab, tingkat kesulitan, dan banyaknya pekerjaan dapat membuat penerapan kriteria penilaian menjadi semakin menantang.",
+        },
+        {
+          number: "03 / PERTIMBANGAN",
+          title: "Nilai akhir tidak selalu menceritakan semuanya.",
+          body: "Ada jawaban yang belum sepenuhnya tepat, tetapi menunjukkan pemahaman. Menentukan bagian yang layak mendapat kredit membutuhkan pertimbangan yang jelas.",
+        },
+      ],
+      closingLabel: "Inti persoalannya",
+      closingStatement:
+        "Tantangannya bukan hanya menyelesaikan koreksi, tetapi menjaga agar setiap penilaian tetap punya dasar.",
+      closingMark: "THE NEED FOR BETTER EVALUATION",
+    },
   },
   en: {
     locale: "en",
@@ -206,6 +252,36 @@ export const LANDING_COPY: Record<Locale, LandingHeroCopy> = {
         { title: "Midterm Grade Sign-off", time: "09:30 – 10:30 AM" },
         { title: "TA Rubric Calibration", time: "1:00 – 2:00 PM" },
       ],
+    },
+    problem: {
+      eyebrow: "Challenges in academic evaluation",
+      headlineLine1: "Good grading",
+      headlineLine2: "requires more than",
+      headlineLine3Prefix: "just",
+      headlineEmphasis: "assigning scores.",
+      introCopy:
+        "Behind every assignment is an answer that needs to be understood, standards to uphold, and judgment that is rarely simple. As volume grows, that process becomes harder to sustain.",
+      issues: [
+        {
+          number: "01 / TIME",
+          title: "Many submissions. Limited time.",
+          body: "Assignments keep arriving while every answer deserves careful attention. Reviewing them thoroughly is rarely something that can be rushed.",
+        },
+        {
+          number: "02 / CONSISTENCY",
+          title: "The same standard, not always easy to keep.",
+          body: "Different ways of answering, varying difficulty, and sheer workload make applying grading criteria uniformly much harder over time.",
+        },
+        {
+          number: "03 / JUDGMENT",
+          title: "A final score never tells the whole story.",
+          body: "Some answers are not fully right yet still show real understanding. Deciding which parts deserve partial credit requires clear reasoning.",
+        },
+      ],
+      closingLabel: "The core issue",
+      closingStatement:
+        "The challenge is not just finishing the grading, but ensuring every score remains grounded.",
+      closingMark: "THE NEED FOR BETTER EVALUATION",
     },
   },
 };

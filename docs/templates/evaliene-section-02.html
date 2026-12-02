@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Section problem Evaliene — memahami tantangan dalam proses evaluasi akademik." />
+  <title>Evaliene — The Reality</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper: #f6f4ee;
+      --ink: #171715;
+      --muted: #77766f;
+      --line: #dedbd2;
+      --soft: #eeece5;
+      --accent: #777b62;
+      --serif: "Playfair Display", Georgia, serif;
+      --sans: "DM Sans", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .problem-section {
+      position: relative;
+      overflow: hidden;
+      padding: 112px max(6vw, 28px) 108px;
+      isolation: isolate;
+    }
+
+    .problem-section::before {
+      content: "";
+      position: absolute;
+      width: 520px;
+      height: 520px;
+      border: 1px solid rgba(119, 123, 98, .17);
+      border-radius: 50%;
+      right: -220px;
+      top: 80px;
+      z-index: -1;
+    }
+
+    .section-inner {
+      width: min(1160px, 100%);
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: #55554e;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(250px, .65fr);
+      gap: 64px;
+      align-items: end;
+      margin-top: 28px;
+      padding-bottom: 58px;
+    }
+
+    h2 {
+      max-width: 760px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(48px, 6.3vw, 82px);
+      line-height: .99;
+      font-weight: 400;
+      letter-spacing: -.055em;
+    }
+
+    h2 em {
+      color: #77776f;
+      font-weight: 400;
+    }
+
+    .intro-copy {
+      max-width: 355px;
+      margin: 0 0 7px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .rule {
+      height: 1px;
+      background: var(--line);
+      width: 100%;
+    }
+
+    .issues {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .issue {
+      min-height: 245px;
+      padding: 30px 34px 34px 0;
+      position: relative;
+    }
+
+    .issue + .issue {
+      border-left: 1px solid var(--line);
+      padding-left: 34px;
+    }
+
+    .issue-number {
+      color: #8a897f;
+      font-size: 11px;
+      letter-spacing: .12em;
+    }
+
+    .issue h3 {
+      max-width: 260px;
+      margin: 42px 0 13px;
+      font-family: var(--serif);
+      font-size: clamp(24px, 2.4vw, 31px);
+      line-height: 1.12;
+      font-weight: 400;
+      letter-spacing: -.035em;
+    }
+
+    .issue p {
+      max-width: 290px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .closing {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 30px;
+      padding-top: 28px;
+    }
+
+    .closing-label {
+      color: #77766f;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .closing-statement {
+      max-width: 580px;
+      margin: 0;
+      font-family: var(--serif);
+      font-size: clamp(21px, 2.6vw, 30px);
+      line-height: 1.25;
+      letter-spacing: -.025em;
+    }
+
+    .closing-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #77766f;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .closing-mark span {
+      display: block;
+      width: 34px;
+      height: 1px;
+      background: #aaa79c;
+    }
+
+    @media (max-width: 760px) {
+      .problem-section { padding: 76px 24px 72px; }
+      .intro {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        margin-top: 24px;
+        padding-bottom: 38px;
+      }
+      h2 { font-size: clamp(46px, 12vw, 68px); }
+      .intro-copy { max-width: 520px; font-size: 14px; }
+      .issues { grid-template-columns: 1fr; }
+      .issue {
+        min-height: auto;
+        padding: 24px 0 28px;
+      }
+      .issue + .issue {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        padding-left: 0;
+      }
+      .issue h3 { margin-top: 22px; max-width: 420px; }
+      .issue p { max-width: 500px; }
+      .closing { align-items: flex-start; flex-direction: column; gap: 18px; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .section-inner {
+        animation: reveal .75s ease both;
+      }
+      @keyframes reveal {
+        from { opacity: 0; transform: translateY(14px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="problem-section" aria-labelledby="problem-title">
+      <div class="section-inner">
+        <div class="eyebrow">Tantangan dalam evaluasi akademik</div>
+
+        <div class="intro">
+          <h2 id="problem-title">
+            Koreksi yang baik<br />
+            membutuhkan lebih dari<br />
+            sekadar <em>memberi nilai.</em>
+          </h2>
+          <p class="intro-copy">
+            Di balik setiap tugas, ada jawaban yang perlu dipahami, standar
+            yang perlu dijaga, dan pertimbangan yang tidak selalu sederhana.
+            Ketika jumlah pekerjaan bertambah, proses itu semakin menantang.
+          </p>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="issues">
+          <article class="issue">
+            <div class="issue-number">01 / WAKTU</div>
+            <h3>Banyak jawaban. Waktu tetap terbatas.</h3>
+            <p>
+              Tugas terus berdatangan, sementara setiap jawaban membutuhkan
+              perhatian. Memeriksa semuanya dengan saksama bukan pekerjaan
+              yang bisa selalu diselesaikan dengan cepat.
+            </p>
+          </article>
+
+          <article class="issue">
+            <div class="issue-number">02 / KONSISTENSI</div>
+            <h3>Standar yang sama, tidak selalu mudah dijaga.</h3>
+            <p>
+              Perbedaan cara menjawab, tingkat kesulitan, dan banyaknya
+              pekerjaan dapat membuat penerapan kriteria penilaian menjadi
+              semakin menantang.
+            </p>
+          </article>
+
+          <article class="issue">
+            <div class="issue-number">03 / PERTIMBANGAN</div>
+            <h3>Nilai akhir tidak selalu menceritakan semuanya.</h3>
+            <p>
+              Ada jawaban yang belum sepenuhnya tepat, tetapi menunjukkan
+              pemahaman. Menentukan bagian yang layak mendapat kredit
+              membutuhkan pertimbangan yang jelas.
+            </p>
+          </article>
+        </div>
+
+        <div class="closing">
+          <div>
+            <div class="closing-label">Inti persoalannya</div>
+            <p class="closing-statement">
+              Tantangannya bukan hanya menyelesaikan koreksi, tetapi menjaga
+              agar setiap penilaian tetap punya dasar.
+            </p>
+          </div>
+          <div class="closing-mark"><span></span> THE NEED FOR BETTER EVALUATION</div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

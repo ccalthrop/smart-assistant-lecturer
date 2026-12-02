@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono, DM_Sans, Bodoni_Moda } from "next/font/google";
+import { Plus_Jakarta_Sans, JetBrains_Mono, DM_Sans, Bodoni_Moda, Playfair_Display } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
 
@@ -25,6 +25,12 @@ const bodoniModa = Bodoni_Moda({
   weight: ["400", "500"],
 });
 
+const playfairDisplay = Playfair_Display({
+  variable: "--font-playfair-display",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+});
+
 export const metadata: Metadata = {
   title: "Evaliene — Asisten Koreksi Esai & Praktikum Berbasis AI",
   description:
@@ -39,7 +45,7 @@ export default function RootLayout({
   return (
     <html
       lang="id"
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${dmSans.variable} ${bodoniModa.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} ${dmSans.variable} ${bodoniModa.variable} ${playfairDisplay.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col bg-background text-foreground transition-colors duration-300">

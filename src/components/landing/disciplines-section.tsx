@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   Atom,
   BookOpenText,
@@ -10,6 +10,10 @@ import {
   Function as FunctionIcon,
 } from "@phosphor-icons/react";
 import { EditorialSection } from "@/components/landing/section-shell";
+import {
+  SpatialCardCarousel,
+  type SpatialCardItem,
+} from "@/components/ui/spatial-card-carousel";
 import type { Locale } from "@/lib/i18n/landing";
 import "./disciplines-section.css";
 
@@ -20,7 +24,6 @@ interface DisciplinesSectionProps {
 interface DisciplineItem {
   id: string;
   name: string;
-  sub: string;
   tag: string;
   topic: string;
   score: string;
@@ -35,97 +38,91 @@ const DATA: Record<Locale, DisciplineItem[]> = {
     {
       id: "math",
       name: "Matematika",
-      sub: "Kalkulus, aljabar, pembuktian langkah",
-      tag: "RUBRIK · MATEMATIKA",
+      tag: "Matematika",
       topic: "Integral Tentu & Substitusi",
       score: "88",
       scoreNote: "Kredit Parsial",
-      snippetLabel: "Cuplikan jawaban pelajar",
-      snippet: "Substitusi u = x² + 1 sudah tepat (du = 2x dx), namun batas atas integral belum ikut disubstitusi ke u.",
+      snippetLabel: "Cuplikan jawaban",
+      snippet: "Substitusi u = x² + 1 tepat (du = 2x dx), namun batas atas integral belum disubstitusi ke u.",
       aspects: [
-        { name: "Pemilihan Substitusi & Turunan", pts: "40 / 40", reason: "Transformasi variabel u dan diferensial du/dx akurat." },
-        { name: "Penyesuaian Batas Integrasi", pts: "23 / 35", reason: "Alur integrasi benar; penalti parsial karena batas lama tetap dipakai.", partial: true },
-        { name: "Penyederhanaan Hasil Akhir", pts: "25 / 25", reason: "Evaluasi numerik konsisten dengan langkah sebelumnya." },
+        { name: "Substitusi & Turunan", pts: "40/40", reason: "Transformasi variabel u dan du/dx akurat." },
+        { name: "Batas Integrasi", pts: "23/35", reason: "Alur benar; penalti parsial pada batas lama.", partial: true },
+        { name: "Hasil Akhir", pts: "25/25", reason: "Evaluasi numerik konsisten." },
       ],
     },
     {
       id: "physics",
       name: "Fisika",
-      sub: "Mekanika, termodinamika, penurunan rumus",
-      tag: "RUBRIK · FISIKA",
-      topic: "Hukum Kekekalan Momentum",
+      tag: "Fisika",
+      topic: "Kekekalan Momentum",
       score: "90",
       scoreNote: "Terverifikasi",
-      snippetLabel: "Cuplikan jawaban pelajar",
-      snippet: "Persamaan m₁v₁ + m₂v₂ = (m₁ + m₂)v' diturunkan benar, dengan konversi satuan kecepatan cm/s ke m/s.",
+      snippetLabel: "Cuplikan jawaban",
+      snippet: "Persamaan m₁v₁ + m₂v₂ = (m₁ + m₂)v' diturunkan benar, dengan konversi satuan cm/s ke m/s.",
       aspects: [
-        { name: "Model Hukum Kekekalan", pts: "45 / 45", reason: "Pemodelan tumbukan tak lenting sempurna sesuai kunci." },
-        { name: "Konversi Satuan & Arah Vektor", pts: "25 / 30", reason: "Tanda arah berlawanan konsisten; pembulatan dua desimal diterima.", partial: true },
-        { name: "Interpretasi Fisis Hasil", pts: "20 / 25", reason: "Kesimpulan energi kinetik hilang sudah tepat." },
+        { name: "Model Tumbukan", pts: "45/45", reason: "Persamaan tak lenting sesuai kunci." },
+        { name: "Satuan & Arah", pts: "25/30", reason: "Arah vektor tepat; pembulatan diterima.", partial: true },
+        { name: "Interpretasi Fisis", pts: "20/25", reason: "Simpulan energi hilang akurat." },
       ],
     },
     {
       id: "chemistry",
       name: "Kimia",
-      sub: "Stoikiometri, reaksi, analisis senyawa",
-      tag: "RUBRIK · KIMIA",
-      topic: "Stoikiometri & Pereaksi Pembatas",
+      tag: "Kimia",
+      topic: "Stoikiometri Reaksi",
       score: "85",
       scoreNote: "Kredit Parsial",
-      snippetLabel: "Cuplikan jawaban pelajar",
-      snippet: "Koefisien reaksi setara (2H₂ + O₂ → 2H₂O), mol H₂ dihitung benar, namun massa produk memakai mol berlebih.",
+      snippetLabel: "Cuplikan jawaban",
+      snippet: "Reaksi setara (2H₂ + O₂ → 2H₂O), mol H₂ dihitung benar, namun massa produk memakai mol berlebih.",
       aspects: [
-        { name: "Penyetaraan Persamaan Reaksi", pts: "35 / 35", reason: "Koefisien stoikiometri seimbang di kedua sisi." },
-        { name: "Penentuan Pereaksi Pembatas", pts: "25 / 35", reason: "Perhitungan mol awal tepat; keliru memilih pereaksi pembatas.", partial: true },
-        { name: "Konversi Massa & Satuan", pts: "25 / 30", reason: "Penggunaan Mr dan satuan gram konsisten." },
+        { name: "Penyetaraan Reaksi", pts: "35/35", reason: "Koefisien kedua sisi seimbang." },
+        { name: "Pereaksi Pembatas", pts: "25/35", reason: "Mol awal benar; keliru memilih pembatas.", partial: true },
+        { name: "Konversi Massa", pts: "25/30", reason: "Mr dan satuan gram konsisten." },
       ],
     },
     {
       id: "language",
       name: "Bahasa & Sastra",
-      sub: "Esai argumentatif, ringkasan, telaah teks",
-      tag: "RUBRIK · BAHASA & SASTRA",
-      topic: "Analisis Retorika & Tesis Esai",
+      tag: "Bahasa & Sastra",
+      topic: "Analisis Retorika & Tesis",
       score: "92",
       scoreNote: "Terverifikasi",
-      snippetLabel: "Cuplikan jawaban pelajar",
-      snippet: "Tesis utama langsung menjawab topik pada paragraf pembuka dengan dua kutipan pembanding yang relevan.",
+      snippetLabel: "Cuplikan jawaban",
+      snippet: "Tesis langsung menjawab topik di paragraf pembuka dengan dua kutipan pembanding yang relevan.",
       aspects: [
-        { name: "Kejelasan Tesis & Posisi", pts: "35 / 35", reason: "Argumen utama terfokus dan konsisten hingga simpulan." },
-        { name: "Bukti Tekstual & Konteks", pts: "32 / 35", reason: "Kutipan relevan; transisi antarparagraf bisa diperhalus.", partial: true },
-        { name: "Diksi & Struktur Kalimat", pts: "25 / 30", reason: "Penggunaan ejaan baku dan kalimat efektif terjaga." },
+        { name: "Kejelasan Tesis", pts: "35/35", reason: "Argumen fokus hingga simpulan." },
+        { name: "Bukti Tekstual", pts: "32/35", reason: "Kutipan tepat; transisi bisa diperhalus.", partial: true },
+        { name: "Diksi & Ejaan", pts: "25/30", reason: "Kalimat efektif dan baku." },
       ],
     },
     {
       id: "economics",
       name: "Ekonomi & Sosial",
-      sub: "Studi kasus, kebijakan publik, analisis data",
-      tag: "RUBRIK · EKONOMI",
-      topic: "Elastisitas & Kebijakan Subsidi",
+      tag: "Ekonomi",
+      topic: "Elastisitas & Subsidi",
       score: "86",
       scoreNote: "Kredit Parsial",
-      snippetLabel: "Cuplikan jawaban pelajar",
-      snippet: "Dampak pergeseran kurva penawaran dijelaskan logis, namun asumsi ceteris paribus belum dituliskan eksplisit.",
+      snippetLabel: "Cuplikan jawaban",
+      snippet: "Pergeseran kurva penawaran dijelaskan logis, namun asumsi ceteris paribus belum tertulis eksplisit.",
       aspects: [
-        { name: "Logika Kausalitas Kebijakan", pts: "40 / 40", reason: "Hubungan insentif produsen dan harga pasar tepat." },
-        { name: "Asumsi & Batasan Model", pts: "21 / 30", reason: "Indikator utama lengkap; asumsi variabel kontrol kurang rinci.", partial: true },
-        { name: "Rekomendasi Kebijakan", pts: "25 / 30", reason: "Simpulan ditopang data studi kasus." },
+        { name: "Logika Kausalitas", pts: "40/40", reason: "Hubungan insentif dan harga tepat." },
+        { name: "Asumsi Model", pts: "21/30", reason: "Indikator lengkap; batasan perlu rinci.", partial: true },
+        { name: "Rekomendasi", pts: "25/30", reason: "Ditopang data studi kasus." },
       ],
     },
     {
       id: "coding",
       name: "Informatika & Koding",
-      sub: "Algoritma, struktur data, SQL, logika program",
-      tag: "RUBRIK · INFORMATIKA",
-      topic: "Kueri Relasional & Kompleksitas",
+      tag: "Informatika",
+      topic: "Kueri Relasional & Logika",
       score: "88",
       scoreNote: "Kredit Parsial",
-      snippetLabel: "Cuplikan jawaban pelajar",
-      snippet: "Logika JOIN dan agregasi GROUP BY akurat; terdapat kekeliruan minor tanda kutip pada literal string.",
+      snippetLabel: "Cuplikan jawaban",
+      snippet: "Logika JOIN dan agregasi GROUP BY akurat; kekeliruan minor tanda kutip pada literal string.",
       aspects: [
-        { name: "Struktur Logika & Relasi", pts: "45 / 45", reason: "Klausa JOIN dan kondisi agregasi sesuai kunci." },
-        { name: "Sintaks & Detail Penulisan", pts: "23 / 35", reason: "Struktur valid; penalti parsial pada literal tanpa kutip.", partial: true },
-        { name: "Kesesuaian Output", pts: "20 / 20", reason: "Kolom keluaran lengkap sesuai spesifikasi." },
+        { name: "Struktur & Relasi", pts: "45/45", reason: "JOIN dan agregasi sesuai kunci." },
+        { name: "Sintaks & Detail", pts: "23/35", reason: "Struktur valid; penalti kutip minor.", partial: true },
+        { name: "Kesesuaian Output", pts: "20/20", reason: "Kolom keluaran lengkap." },
       ],
     },
   ],
@@ -133,97 +130,91 @@ const DATA: Record<Locale, DisciplineItem[]> = {
     {
       id: "math",
       name: "Mathematics",
-      sub: "Calculus, algebra, step-by-step proofs",
-      tag: "RUBRIC · MATHEMATICS",
-      topic: "Definite Integrals & Substitution",
+      tag: "Mathematics",
+      topic: "Definite Integrals",
       score: "88",
       scoreNote: "Partial Credit",
-      snippetLabel: "Student response excerpt",
-      snippet: "Substitution u = x² + 1 is valid (du = 2x dx), though upper integration bounds were not transformed to u.",
+      snippetLabel: "Response excerpt",
+      snippet: "Substitution u = x² + 1 is valid (du = 2x dx), though upper integration bounds were not transformed.",
       aspects: [
-        { name: "Substitution Choice & Derivative", pts: "40 / 40", reason: "Variable transform and du/dx match the key." },
-        { name: "Integration Bounds Adjustment", pts: "23 / 35", reason: "Core integration valid; partial deduction for unscaled bounds.", partial: true },
-        { name: "Final Simplification", pts: "25 / 25", reason: "Numerical evaluation follows consistently." },
+        { name: "Substitution & du/dx", pts: "40/40", reason: "Variable transform matches key." },
+        { name: "Integration Bounds", pts: "23/35", reason: "Core integration valid; bounds unscaled.", partial: true },
+        { name: "Simplification", pts: "25/25", reason: "Numerical result consistent." },
       ],
     },
     {
       id: "physics",
       name: "Physics",
-      sub: "Mechanics, thermodynamics, derivations",
-      tag: "RUBRIC · PHYSICS",
+      tag: "Physics",
       topic: "Conservation of Momentum",
       score: "90",
       scoreNote: "Verified",
-      snippetLabel: "Student response excerpt",
-      snippet: "Inelastic collision equation m₁v₁ + m₂v₂ = (m₁ + m₂)v' derived cleanly with cm/s converted to m/s.",
+      snippetLabel: "Response excerpt",
+      snippet: "Equation m₁v₁ + m₂v₂ = (m₁ + m₂)v' derived cleanly with cm/s converted to m/s.",
       aspects: [
-        { name: "Conservation Model Setup", pts: "45 / 45", reason: "Collision model matches the instructor key." },
-        { name: "Units & Vector Sign", pts: "25 / 30", reason: "Directional signs consistent; minor rounding variance accepted.", partial: true },
-        { name: "Physical Interpretation", pts: "20 / 25", reason: "Kinetic energy loss conclusion is accurate." },
+        { name: "Collision Model", pts: "45/45", reason: "Inelastic setup matches key." },
+        { name: "Units & Vector Sign", pts: "25/30", reason: "Directions consistent; rounding accepted.", partial: true },
+        { name: "Interpretation", pts: "20/25", reason: "Energy loss conclusion accurate." },
       ],
     },
     {
       id: "chemistry",
       name: "Chemistry",
-      sub: "Stoichiometry, reactions, lab analysis",
-      tag: "RUBRIC · CHEMISTRY",
-      topic: "Stoichiometry & Limiting Reagent",
+      tag: "Chemistry",
+      topic: "Stoichiometry & Yield",
       score: "85",
       scoreNote: "Partial Credit",
-      snippetLabel: "Student response excerpt",
-      snippet: "Reaction balanced (2H₂ + O₂ → 2H₂O) and initial moles computed, but product mass used excess reagent.",
+      snippetLabel: "Response excerpt",
+      snippet: "Reaction balanced (2H₂ + O₂ → 2H₂O) and moles computed, but mass used excess reagent.",
       aspects: [
-        { name: "Reaction Balancing", pts: "35 / 35", reason: "Stoichiometric coefficients balanced on both sides." },
-        { name: "Limiting Reagent Identification", pts: "25 / 35", reason: "Mole setup valid; wrong reagent chosen as limiting.", partial: true },
-        { name: "Mass & Unit Conversion", pts: "25 / 30", reason: "Molar mass and gram units applied consistently." },
+        { name: "Reaction Balancing", pts: "35/35", reason: "Coefficients balanced on both sides." },
+        { name: "Limiting Reagent", pts: "25/35", reason: "Mole setup valid; wrong limiting pick.", partial: true },
+        { name: "Mass Conversion", pts: "25/30", reason: "Molar mass applied consistently." },
       ],
     },
     {
       id: "language",
       name: "Language & Literature",
-      sub: "Argumentative essays, close reading, synthesis",
-      tag: "RUBRIC · LANGUAGE & LITERATURE",
-      topic: "Rhetorical Analysis & Thesis",
+      tag: "Literature",
+      topic: "Rhetorical Analysis",
       score: "92",
       scoreNote: "Verified",
-      snippetLabel: "Student response excerpt",
-      snippet: "Central thesis addresses the prompt directly in paragraph one, backed by two relevant textual citations.",
+      snippetLabel: "Response excerpt",
+      snippet: "Central thesis addresses the prompt in paragraph one, backed by two relevant citations.",
       aspects: [
-        { name: "Thesis Clarity & Stance", pts: "35 / 35", reason: "Core claim remains focused through the conclusion." },
-        { name: "Textual Evidence & Context", pts: "32 / 35", reason: "Citations fit; paragraph transitions can be tighter.", partial: true },
-        { name: "Diction & Mechanics", pts: "25 / 30", reason: "Clear syntax and consistent academic register." },
+        { name: "Thesis Clarity", pts: "35/35", reason: "Claim focused through conclusion." },
+        { name: "Textual Evidence", pts: "32/35", reason: "Citations fit; transitions slightly abrupt.", partial: true },
+        { name: "Diction & Mechanics", pts: "25/30", reason: "Clear academic register." },
       ],
     },
     {
       id: "economics",
       name: "Economics & Social",
-      sub: "Case studies, policy analysis, data reasoning",
-      tag: "RUBRIC · ECONOMICS",
-      topic: "Elasticity & Subsidy Policy",
+      tag: "Economics",
+      topic: "Elasticity & Policy",
       score: "86",
       scoreNote: "Partial Credit",
-      snippetLabel: "Student response excerpt",
+      snippetLabel: "Response excerpt",
       snippet: "Supply-curve shift explained logically, though ceteris paribus bounds were left implicit.",
       aspects: [
-        { name: "Causal Policy Reasoning", pts: "40 / 40", reason: "Producer incentive and market price link is accurate." },
-        { name: "Model Assumptions", pts: "21 / 30", reason: "Key indicators present; control variables need explicit bounds.", partial: true },
-        { name: "Policy Recommendation", pts: "25 / 30", reason: "Conclusion grounded in case figures." },
+        { name: "Causal Reasoning", pts: "40/40", reason: "Incentive and price link accurate." },
+        { name: "Model Assumptions", pts: "21/30", reason: "Indicators present; bounds implicit.", partial: true },
+        { name: "Recommendation", pts: "25/30", reason: "Grounded in case figures." },
       ],
     },
     {
       id: "coding",
       name: "Computer Science",
-      sub: "Algorithms, data structures, SQL, code logic",
-      tag: "RUBRIC · COMPUTER SCIENCE",
-      topic: "Relational Queries & Complexity",
+      tag: "Comp. Science",
+      topic: "Relational Queries",
       score: "88",
       scoreNote: "Partial Credit",
-      snippetLabel: "Student response excerpt",
+      snippetLabel: "Response excerpt",
       snippet: "JOIN logic and GROUP BY aggregation are sound; minor missing quotes around a string literal.",
       aspects: [
-        { name: "Core Logic & Relations", pts: "45 / 45", reason: "Join predicates and grouping match the answer key." },
-        { name: "Syntax & Notation", pts: "23 / 35", reason: "Structure valid; partial deduction for unquoted literal.", partial: true },
-        { name: "Output Completeness", pts: "20 / 20", reason: "All required fields match the specification." },
+        { name: "Logic & Relations", pts: "45/45", reason: "Join predicates match answer key." },
+        { name: "Syntax & Notation", pts: "23/35", reason: "Structure valid; unquoted literal.", partial: true },
+        { name: "Output Match", pts: "20/20", reason: "All required fields present." },
       ],
     },
   ],
@@ -240,9 +231,63 @@ const ICONS: Record<string, typeof Atom> = {
 
 export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
   const items = DATA[locale];
-  const [activeId, setActiveId] = useState(items[0].id);
-  const active = items.find((item) => item.id === activeId) ?? items[0];
+  const [activeIndex, setActiveIndex] = useState(0);
   const isId = locale === "id";
+
+  const spatialItems: SpatialCardItem[] = useMemo(
+    () =>
+      items.map((item) => {
+        const Icon = ICONS[item.id] ?? Atom;
+        return {
+          id: item.id,
+          title: item.topic,
+          subtitle: item.name,
+          renderContent: () => (
+            <div className="evaliene-spatial-card-top-wrap">
+              <div className="evaliene-spatial-card-top">
+                <div>
+                  <div className="evaliene-spatial-tag-row">
+                    <Icon size={15} weight="duotone" aria-hidden="true" />
+                    <span>{item.tag}</span>
+                  </div>
+                  <div className="evaliene-spatial-topic">{item.topic}</div>
+                </div>
+                <div className="evaliene-spatial-score">
+                  <strong>{item.score}</strong>
+                  <span>{item.scoreNote}</span>
+                </div>
+              </div>
+
+              <div className="evaliene-spatial-snippet">
+                <div className="evaliene-spatial-snippet-label">
+                  {item.snippetLabel}
+                </div>
+                <p>{item.snippet}</p>
+              </div>
+
+              <div className="evaliene-spatial-aspects">
+                {item.aspects.map((aspect) => (
+                  <div key={aspect.name} className="evaliene-spatial-aspect">
+                    <div className="evaliene-spatial-aspect-top">
+                      <b>{aspect.name}</b>
+                      <span
+                        className={`evaliene-spatial-aspect-pts ${
+                          aspect.partial ? "partial" : ""
+                        }`}
+                      >
+                        {aspect.pts}
+                      </span>
+                    </div>
+                    <p>{aspect.reason}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ),
+        };
+      }),
+    [items]
+  );
 
   return (
     <EditorialSection
@@ -267,87 +312,45 @@ export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
       }
       introCopy=""
     >
-      <div className="evaliene-disciplines-grid">
-        <div
-          className="evaliene-disciplines-list"
-          role="tablist"
-          aria-label={isId ? "Pilih bidang pelajaran" : "Select subject discipline"}
-        >
-          {items.map((item) => {
-            const Icon = ICONS[item.id] ?? Atom;
-            const isActive = item.id === active.id;
+      <div
+        className="evaliene-disciplines-pills"
+        role="tablist"
+        aria-label={isId ? "Pilih bidang pelajaran" : "Select subject discipline"}
+      >
+        {items.map((item, idx) => {
+          const Icon = ICONS[item.id] ?? Atom;
+          const isActive = idx === activeIndex;
 
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isActive}
-                className={`evaliene-discipline-btn ${isActive ? "active" : ""}`}
-                onClick={() => setActiveId(item.id)}
-              >
-                <span className="evaliene-discipline-btn-left">
-                  <Icon
-                    size={22}
-                    weight={isActive ? "duotone" : "light"}
-                    className="evaliene-discipline-icon"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    <span className="evaliene-discipline-name">{item.name}</span>
-                    <span className="evaliene-discipline-sub">{item.sub}</span>
-                  </span>
-                </span>
-                <span className="evaliene-discipline-arrow" aria-hidden="true">
-                  →
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <aside
-          className="evaliene-discipline-card"
-          aria-live="polite"
-          aria-label={active.topic}
-        >
-          <div className="evaliene-discipline-card-head">
-            <div>
-              <div className="evaliene-discipline-tag">{active.tag}</div>
-              <div className="evaliene-discipline-topic">{active.topic}</div>
-            </div>
-            <div className="evaliene-discipline-score">
-              <strong>{active.score}</strong>
-              <span>{active.scoreNote}</span>
-            </div>
-          </div>
-
-          <div className="evaliene-discipline-snippet">
-            <div className="evaliene-discipline-snippet-label">
-              {active.snippetLabel}
-            </div>
-            <p>{active.snippet}</p>
-          </div>
-
-          <div className="evaliene-discipline-aspects">
-            {active.aspects.map((aspect) => (
-              <div key={aspect.name} className="evaliene-discipline-aspect">
-                <div className="evaliene-discipline-aspect-top">
-                  <b>{aspect.name}</b>
-                  <span
-                    className={`evaliene-discipline-aspect-pts ${
-                      aspect.partial ? "partial" : ""
-                    }`}
-                  >
-                    {aspect.pts}
-                  </span>
-                </div>
-                <p>{aspect.reason}</p>
-              </div>
-            ))}
-          </div>
-        </aside>
+          return (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              className={`evaliene-discipline-pill ${isActive ? "active" : ""}`}
+              onClick={() => setActiveIndex(idx)}
+            >
+              <Icon
+                size={16}
+                weight={isActive ? "duotone" : "light"}
+                aria-hidden="true"
+              />
+              <span>{item.name}</span>
+            </button>
+          );
+        })}
       </div>
+
+      <SpatialCardCarousel
+        items={spatialItems}
+        activeIndex={activeIndex}
+        onActiveChange={(idx) => setActiveIndex(idx)}
+        ariaLabel={
+          isId
+            ? "Pratinjau rubrik lintas mata pelajaran"
+            : "Cross-discipline rubric showcase"
+        }
+      />
     </EditorialSection>
   );
 }

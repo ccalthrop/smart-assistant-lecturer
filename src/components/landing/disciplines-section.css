@@ -1,243 +1,249 @@
-.evaliene-disciplines-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-  gap: clamp(28px, 4.5vw, 56px);
-  align-items: start;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 36px 0;
-}
-
-.evaliene-disciplines-list {
+.evaliene-disciplines-pills {
   display: flex;
-  flex-direction: column;
-  min-width: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
 }
 
-.evaliene-discipline-btn {
-  width: 100%;
+.evaliene-discipline-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.evaliene-discipline-pill:hover {
+  border-color: rgba(23, 23, 21, 0.28);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.evaliene-discipline-pill.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+/* Spatial Orbital Stage */
+.evaliene-spatial-stage {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 15px 14px;
-  border: 0;
-  border-top: 1px solid var(--line);
-  background: transparent;
+  justify-content: center;
+  width: 100%;
+  height: clamp(490px, 58vw, 600px);
+  overflow: hidden;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  background: radial-gradient(
+      circle at 50% 50%,
+      rgba(119, 123, 98, 0.09) 0%,
+      rgba(238, 236, 229, 0.72) 48%,
+      var(--soft) 100%
+    );
+  cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.evaliene-spatial-stage:active {
+  cursor: grabbing;
+}
+
+.evaliene-spatial-stage:focus-visible {
+  outline: 2px solid #55594a;
+  outline-offset: 2px;
+}
+
+.evaliene-spatial-orbit {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.evaliene-spatial-card {
+  position: absolute;
+  width: clamp(276px, 31vw, 356px);
+  aspect-ratio: 4 / 4.7;
+  border-radius: 16px;
+  border: 1px solid rgba(50, 45, 39, 0.14);
+  background: #fbfaf8;
+  box-shadow: 0 22px 55px rgba(39, 34, 28, 0.1), 0 4px 12px rgba(39, 34, 28, 0.05);
+  overflow: hidden;
   text-align: left;
   cursor: pointer;
-  transition: background 0.18s ease, padding-left 0.18s ease;
+  padding: 0;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
 }
 
-.evaliene-discipline-btn:first-child {
-  border-top: 0;
+.evaliene-spatial-card.is-hero {
+  border-color: rgba(23, 23, 21, 0.2);
+  box-shadow: 0 30px 75px rgba(23, 23, 21, 0.14), 0 6px 18px rgba(23, 23, 21, 0.06);
 }
 
-.evaliene-discipline-btn:hover {
-  background: rgba(238, 236, 229, 0.55);
-}
-
-.evaliene-discipline-btn.active {
-  background: var(--soft);
-  border-radius: 10px;
-  border-top-color: transparent;
-  padding-left: 18px;
-}
-
-.evaliene-discipline-btn.active + .evaliene-discipline-btn {
-  border-top-color: transparent;
-}
-
-.evaliene-discipline-btn-left {
+.evaliene-spatial-card-inner {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-
-.evaliene-discipline-icon {
-  color: var(--muted);
-  flex-shrink: 0;
-  transition: color 0.18s ease;
-}
-
-.evaliene-discipline-btn.active .evaliene-discipline-icon {
-  color: #55594a;
-}
-
-.evaliene-discipline-name {
-  display: block;
-  font-family: var(--serif);
-  font-size: clamp(20px, 2vw, 25px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
-  color: var(--ink);
-}
-
-.evaliene-discipline-sub {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-  color: var(--muted);
-}
-
-.evaliene-discipline-arrow {
-  font-family: var(--mono);
-  font-size: 13px;
-  color: var(--muted);
-  opacity: 0.45;
-  transition: opacity 0.18s ease, transform 0.18s ease;
-}
-
-.evaliene-discipline-btn.active .evaliene-discipline-arrow {
-  opacity: 1;
-  color: var(--ink);
-  transform: translateX(3px);
-}
-
-/* Right Live Rubric Card */
-.evaliene-discipline-card {
-  min-width: 0;
+  flex-direction: column;
+  justify-content: space-between;
   background: #fbfaf8;
-  border: 1px solid rgba(50, 45, 39, 0.14);
-  border-radius: 16px;
-  padding: 24px;
-  box-shadow: 0 22px 55px rgba(39, 34, 28, 0.08), 0 3px 10px rgba(39, 34, 28, 0.04);
 }
 
-.evaliene-discipline-card-head {
+.evaliene-spatial-card-top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
-  padding-bottom: 16px;
+  gap: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid #efede9;
 }
 
-.evaliene-discipline-tag {
-  font-family: var(--mono);
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.evaliene-spatial-tag-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: #55594a;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.evaliene-discipline-topic {
+.evaliene-spatial-topic {
   margin-top: 6px;
   font-family: var(--serif);
-  font-size: clamp(22px, 2.2vw, 27px);
+  font-size: clamp(18px, 1.8vw, 22px);
   line-height: 1.15;
   letter-spacing: -0.025em;
   color: var(--ink);
 }
 
-.evaliene-discipline-score {
+.evaliene-spatial-score {
   text-align: right;
   flex-shrink: 0;
 }
 
-.evaliene-discipline-score strong {
+.evaliene-spatial-score strong {
   display: block;
   font-family: var(--serif);
-  font-size: 34px;
+  font-size: 30px;
   line-height: 1;
   font-weight: 400;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
-.evaliene-discipline-score span {
+.evaliene-spatial-score span {
   display: inline-block;
-  margin-top: 4px;
+  margin-top: 3px;
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 9px;
   font-weight: 600;
   color: #55594a;
 }
 
-.evaliene-discipline-snippet {
-  margin-top: 16px;
-  padding: 13px 15px;
+.evaliene-spatial-snippet {
+  margin-top: 12px;
+  padding: 10px 12px;
   border-radius: 10px;
   background: #f3f1eb;
   border: 1px solid #e6e3da;
 }
 
-.evaliene-discipline-snippet-label {
+.evaliene-spatial-snippet-label {
   font-family: var(--mono);
-  font-size: 9.5px;
+  font-size: 8.5px;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #77766f;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
-.evaliene-discipline-snippet p {
+.evaliene-spatial-snippet p {
   margin: 0;
-  font-size: 12.5px;
-  line-height: 1.55;
+  font-size: 11px;
+  line-height: 1.48;
   color: #2c2b28;
 }
 
-.evaliene-discipline-aspects {
-  margin-top: 10px;
+.evaliene-spatial-aspects {
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
 }
 
-.evaliene-discipline-aspect {
-  padding: 13px 0;
+.evaliene-spatial-aspect {
+  padding: 8px 0;
   border-bottom: 1px solid #f0ede8;
 }
 
-.evaliene-discipline-aspect:last-child {
+.evaliene-spatial-aspect:last-child {
   border-bottom: 0;
-  padding-bottom: 2px;
+  padding-bottom: 0;
 }
 
-.evaliene-discipline-aspect-top {
+.evaliene-spatial-aspect-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 4px;
+  gap: 8px;
+  margin-bottom: 2px;
 }
 
-.evaliene-discipline-aspect-top b {
-  font-size: 12.5px;
+.evaliene-spatial-aspect-top b {
+  font-size: 11px;
   font-weight: 600;
   color: #252320;
 }
 
-.evaliene-discipline-aspect-pts {
+.evaliene-spatial-aspect-pts {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 9.5px;
   font-weight: 600;
-  padding: 2px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: #e2e3d9;
   color: #55594a;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.evaliene-discipline-aspect-pts.partial {
+.evaliene-spatial-aspect-pts.partial {
   background: #efe3d8;
   color: #8a5b3e;
 }
 
-.evaliene-discipline-aspect p {
+.evaliene-spatial-aspect p {
   margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
+  font-size: 10.5px;
+  line-height: 1.45;
   color: #6b6a63;
 }
 
-@media (max-width: 850px) {
-  .evaliene-disciplines-grid {
-    grid-template-columns: 1fr;
-    gap: 24px;
-    padding: 26px 0;
+@media (max-width: 640px) {
+  .evaliene-spatial-stage {
+    height: 470px;
+  }
+  .evaliene-spatial-card {
+    width: 268px;
+  }
+  .evaliene-spatial-card-inner {
+    padding: 16px;
   }
 }

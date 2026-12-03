@@ -31,9 +31,79 @@ interface DisciplineItem {
   cluster: string;
   name: string;
   line: string;
+  bg: string;
+  ink: string;
+  muted: string;
+  border: string;
 }
 
-const DATA: Record<Locale, DisciplineItem[]> = {
+const PALETTE: Record<
+  string,
+  { bg: string; ink: string; muted: string; border: string }
+> = {
+  math: {
+    bg: "#ebe5d8",
+    ink: "#171715",
+    muted: "#5f5c54",
+    border: "rgba(23, 23, 21, 0.14)",
+  },
+  physics: {
+    bg: "#1b1b18",
+    ink: "#f6f4ee",
+    muted: "#b5b0a5",
+    border: "rgba(246, 244, 238, 0.16)",
+  },
+  chemistry: {
+    bg: "#dce2d5",
+    ink: "#171715",
+    muted: "#4d5644",
+    border: "rgba(23, 23, 21, 0.14)",
+  },
+  biology: {
+    bg: "#5f6750",
+    ink: "#f6f4ee",
+    muted: "#dce2d4",
+    border: "rgba(246, 244, 238, 0.18)",
+  },
+  language: {
+    bg: "#fbfaf8",
+    ink: "#171715",
+    muted: "#77766f",
+    border: "rgba(50, 45, 39, 0.15)",
+  },
+  history: {
+    bg: "#d29d7f",
+    ink: "#1c1612",
+    muted: "#4f3628",
+    border: "rgba(28, 22, 18, 0.16)",
+  },
+  economics: {
+    bg: "#e5dfd0",
+    ink: "#171715",
+    muted: "#5e5b52",
+    border: "rgba(23, 23, 21, 0.14)",
+  },
+  law: {
+    bg: "#2b2723",
+    ink: "#f6f4ee",
+    muted: "#c8bfb4",
+    border: "rgba(246, 244, 238, 0.16)",
+  },
+  psychology: {
+    bg: "#eadad0",
+    ink: "#171715",
+    muted: "#6b5042",
+    border: "rgba(23, 23, 21, 0.14)",
+  },
+  coding: {
+    bg: "#3f4638",
+    ink: "#f6f4ee",
+    muted: "#ccd4c3",
+    border: "rgba(246, 244, 238, 0.16)",
+  },
+};
+
+const DATA: Record<Locale, Omit<DisciplineItem, "bg" | "ink" | "muted" | "border">[]> = {
   id: [
     {
       id: "math",
@@ -240,18 +310,33 @@ export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
     () =>
       items.map((item) => {
         const Icon = ICONS[item.id] ?? Atom;
+        const theme = PALETTE[item.id] ?? PALETTE.language;
         return {
           id: item.id,
           title: item.name,
           subtitle: item.cluster,
           renderContent: () => (
-            <div className="evaliene-discipline-minimal">
-              <div className="evaliene-discipline-minimal-kicker">
+            <div
+              className="evaliene-discipline-minimal"
+              style={{
+                background: theme.bg,
+                color: theme.ink,
+                boxShadow: `inset 0 0 0 1px ${theme.border}`,
+              }}
+            >
+              <div
+                className="evaliene-discipline-minimal-kicker"
+                style={{ color: theme.muted }}
+              >
                 <span>{item.cluster}</span>
                 <span>{item.code}</span>
               </div>
 
-              <div className="evaliene-discipline-minimal-emblem" aria-hidden="true">
+              <div
+                className="evaliene-discipline-minimal-emblem"
+                style={{ color: theme.ink }}
+                aria-hidden="true"
+              >
                 <Icon
                   weight="duotone"
                   className="evaliene-discipline-minimal-icon"
@@ -259,8 +344,18 @@ export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
               </div>
 
               <div>
-                <h3 className="evaliene-discipline-minimal-title">{item.name}</h3>
-                <p className="evaliene-discipline-minimal-line">{item.line}</p>
+                <h3
+                  className="evaliene-discipline-minimal-title"
+                  style={{ color: theme.ink }}
+                >
+                  {item.name}
+                </h3>
+                <p
+                  className="evaliene-discipline-minimal-line"
+                  style={{ color: theme.muted }}
+                >
+                  {item.line}
+                </p>
               </div>
             </div>
           ),

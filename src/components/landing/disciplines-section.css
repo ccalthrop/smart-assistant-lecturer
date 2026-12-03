@@ -70,6 +70,7 @@
 .evaliene-discipline-minimal {
   height: 100%;
   padding: 22px 24px 24px;
+  border-radius: 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;

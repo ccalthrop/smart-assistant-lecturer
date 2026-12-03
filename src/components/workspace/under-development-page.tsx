@@ -64,10 +64,22 @@ export function UnderDevelopmentPage({ role }: UnderDevelopmentPageProps) {
   return (
     <div className="evaliene-dev-shell">
       <header className="evaliene-dev-header">
-        <Link href="/" className="evaliene-dev-brand">
-          <span className="evaliene-dev-brand-mark" aria-hidden="true">
-            E
-          </span>
+        <Link href="/" className="evaliene-dev-brand" aria-label="Evaliene home">
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 28 28"
+            fill="none"
+            aria-hidden="true"
+          >
+            <rect width="28" height="28" rx="7" fill="#f6f4ee" />
+            <path
+              d="M8.5 9.5H19.5M8.5 14H16M8.5 18.5H19.5"
+              stroke="#141412"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
           <span>Evaliene</span>
         </Link>
 

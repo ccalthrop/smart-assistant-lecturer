@@ -230,10 +230,33 @@
 
 @media (max-width: 960px) {
   .evaliene-pricing-grid {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    display: grid;
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(300px, 44vw);
+    gap: 14px;
+    margin-inline: calc(50% - 50vw);
+    padding: 4px max(6vw, 24px) 14px;
+    overflow-x: auto;
+    overflow-y: visible;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: max(6vw, 24px);
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .evaliene-pricing-grid::-webkit-scrollbar {
+    display: none;
+  }
+  .evaliene-pricing-card {
+    scroll-snap-align: start;
   }
   .evaliene-pricing-desc {
-    min-height: auto;
+    min-height: 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .evaliene-pricing-grid {
+    grid-auto-columns: 80vw;
   }
 }

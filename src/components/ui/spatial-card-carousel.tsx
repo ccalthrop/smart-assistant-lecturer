@@ -137,6 +137,58 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
     zIndex: 14,
     blur: 0.4,
   },
+  // Slot 6: Lower-right satellite
+  {
+    xPct: 72,
+    yPct: 50,
+    zPx: -115,
+    scale: 0.38,
+    rotateX: -7,
+    rotateY: -13,
+    rotateZ: -3,
+    opacity: 0.9,
+    zIndex: 20,
+    blur: 0.2,
+  },
+  // Slot 7: Deep upper-center-left
+  {
+    xPct: -22,
+    yPct: -58,
+    zPx: -240,
+    scale: 0.28,
+    rotateX: 11,
+    rotateY: 8,
+    rotateZ: -2,
+    opacity: 0.72,
+    zIndex: 10,
+    blur: 0.7,
+  },
+  // Slot 8: Deep lower-center
+  {
+    xPct: 16,
+    yPct: 58,
+    zPx: -220,
+    scale: 0.28,
+    rotateX: -9,
+    rotateY: -8,
+    rotateZ: 3,
+    opacity: 0.75,
+    zIndex: 12,
+    blur: 0.55,
+  },
+  // Slot 9: Deep right-back
+  {
+    xPct: 112,
+    yPct: -16,
+    zPx: -270,
+    scale: 0.26,
+    rotateX: 6,
+    rotateY: -20,
+    rotateZ: 7,
+    opacity: 0.68,
+    zIndex: 8,
+    blur: 0.85,
+  },
 ];
 
 function getOrbitalSlot(offset: number, total: number): OrbitalSlot {

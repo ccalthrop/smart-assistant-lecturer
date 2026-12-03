@@ -3,6 +3,7 @@ import { ProblemSection } from "@/components/landing/problem-section";
 import { HeroProblemBridge } from "@/components/landing/hero-problem-bridge";
 import { StoryShowcaseSection } from "@/components/landing/story-showcase-section";
 import { WorkspaceSection } from "@/components/landing/workspace-section";
+import { DisciplinesSection } from "@/components/landing/disciplines-section";
 import { TransparencySection } from "@/components/landing/transparency-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FinalCtaSection } from "@/components/landing/final-cta-section";
@@ -21,6 +22,7 @@ export default function EnglishHomePage() {
         intelligence={LANDING_COPY.en.intelligence}
       />
       <WorkspaceSection copy={LANDING_COPY.en.workspace} />
+      <DisciplinesSection locale="en" />
       <TransparencySection
         copy={LANDING_COPY.en.transparency}
         students={LANDING_COPY.en.students}

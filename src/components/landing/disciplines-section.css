@@ -1,0 +1,243 @@
+.evaliene-disciplines-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: start;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 36px 0;
+}
+
+.evaliene-disciplines-list {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.evaliene-discipline-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 14px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, padding-left 0.18s ease;
+}
+
+.evaliene-discipline-btn:first-child {
+  border-top: 0;
+}
+
+.evaliene-discipline-btn:hover {
+  background: rgba(238, 236, 229, 0.55);
+}
+
+.evaliene-discipline-btn.active {
+  background: var(--soft);
+  border-radius: 10px;
+  border-top-color: transparent;
+  padding-left: 18px;
+}
+
+.evaliene-discipline-btn.active + .evaliene-discipline-btn {
+  border-top-color: transparent;
+}
+
+.evaliene-discipline-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.evaliene-discipline-icon {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: color 0.18s ease;
+}
+
+.evaliene-discipline-btn.active .evaliene-discipline-icon {
+  color: #55594a;
+}
+
+.evaliene-discipline-name {
+  display: block;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.evaliene-discipline-sub {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.evaliene-discipline-arrow {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  opacity: 0.45;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.evaliene-discipline-btn.active .evaliene-discipline-arrow {
+  opacity: 1;
+  color: var(--ink);
+  transform: translateX(3px);
+}
+
+/* Right Live Rubric Card */
+.evaliene-discipline-card {
+  min-width: 0;
+  background: #fbfaf8;
+  border: 1px solid rgba(50, 45, 39, 0.14);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 22px 55px rgba(39, 34, 28, 0.08), 0 3px 10px rgba(39, 34, 28, 0.04);
+}
+
+.evaliene-discipline-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #efede9;
+}
+
+.evaliene-discipline-tag {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #55594a;
+}
+
+.evaliene-discipline-topic {
+  margin-top: 6px;
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.2vw, 27px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+.evaliene-discipline-score {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.evaliene-discipline-score strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 400;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.evaliene-discipline-score span {
+  display: inline-block;
+  margin-top: 4px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: #55594a;
+}
+
+.evaliene-discipline-snippet {
+  margin-top: 16px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f3f1eb;
+  border: 1px solid #e6e3da;
+}
+
+.evaliene-discipline-snippet-label {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #77766f;
+  margin-bottom: 5px;
+}
+
+.evaliene-discipline-snippet p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #2c2b28;
+}
+
+.evaliene-discipline-aspects {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.evaliene-discipline-aspect {
+  padding: 13px 0;
+  border-bottom: 1px solid #f0ede8;
+}
+
+.evaliene-discipline-aspect:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.evaliene-discipline-aspect-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.evaliene-discipline-aspect-top b {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #252320;
+}
+
+.evaliene-discipline-aspect-pts {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #e2e3d9;
+  color: #55594a;
+  font-variant-numeric: tabular-nums;
+}
+
+.evaliene-discipline-aspect-pts.partial {
+  background: #efe3d8;
+  color: #8a5b3e;
+}
+
+.evaliene-discipline-aspect p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #6b6a63;
+}
+
+@media (max-width: 850px) {
+  .evaliene-disciplines-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 26px 0;
+  }
+}

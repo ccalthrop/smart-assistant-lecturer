@@ -45,32 +45,15 @@ const PLANS: Record<Locale, PlanItem[]> = {
       ctaHref: "/dosen",
     },
     {
-      id: "payg",
-      tier: "02 · Pay-As-You-Go",
-      monthlyPrice: "Rp 39rb",
-      annualPrice: "Rp 39rb",
-      periodMonthly: "/ 250 submisi",
-      periodAnnual: "/ 250 submisi",
-      desc: "Tanpa langganan bulanan. Pas untuk pekan UTS/UAS atau top-up kuota.",
-      features: [
-        "250 kuota submisi per paket",
-        "Berlaku 12 bulan (tidak hangus)",
-        "Semua fitur rubrik & override",
-        "Ekspor CSV, LMS, SIAKAD, & PDF",
-      ],
-      ctaLabel: "Beli Kredit",
-      ctaHref: "/dosen",
-    },
-    {
       id: "pro",
-      tier: "03 · Pengajar Pro",
+      tier: "02 · Pengajar",
       badge: "Paling Populer",
       featured: true,
       monthlyPrice: "Rp 79rb",
       annualPrice: "Rp 63rb",
       periodMonthly: "/ bulan",
       periodAnnual: "/ bulan (tahunan)",
-      desc: "Untuk guru & dosen aktif dengan beban koreksi rutin.",
+      desc: "Untuk 1 guru atau dosen aktif dengan beban koreksi rutin.",
       features: [
         "500 submisi / bulan",
         "Kelas & templat rubrik tanpa batas",
@@ -83,20 +66,37 @@ const PLANS: Record<Locale, PlanItem[]> = {
     },
     {
       id: "team",
-      tier: "04 · Tim & Institusi",
+      tier: "03 · Tim & Prodi",
       monthlyPrice: "Rp 249rb",
       annualPrice: "Rp 199rb",
       periodMonthly: "/ bulan",
       periodAnnual: "/ bulan (tahunan)",
-      desc: "Untuk koordinator + asisten, MGMP, sekolah, atau fakultas.",
+      desc: "Untuk koordinator + asisten, MGMP, atau tim rumpun mapel.",
       features: [
-        "2.500+ submisi / bulan (bisa kustom)",
-        "5+ kursi pengajar & kalibrasi rubrik",
-        "Rekap lintas kelas & audit permanen",
-        "Opsi SSO & integrasi LMS / SIAKAD",
+        "2.500 submisi / bulan",
+        "Hingga 5 kursi pengajar & asisten",
+        "Kalibrasi rubrik bersama",
+        "Rekap & validasi lintas kelas",
+      ],
+      ctaLabel: "Pilih Paket Tim",
+      ctaHref: "/dosen",
+    },
+    {
+      id: "institution",
+      tier: "04 · Institusi",
+      monthlyPrice: "Kustom",
+      annualPrice: "Kustom",
+      periodMonthly: "/ lisensi tahunan",
+      periodAnnual: "/ lisensi tahunan",
+      desc: "Untuk sekolah, fakultas, atau lembaga kursus skala penuh.",
+      features: [
+        "Kuota sesuai jumlah siswa/mhs",
+        "Integrasi SSO, LMS, & SIAKAD kampus",
+        "Jejak audit permanen akreditasi",
+        "Onboarding & SLA khusus",
       ],
       ctaLabel: "Hubungi Tim",
-      ctaHref: "mailto:halo@evaliene.id?subject=Evaliene%20Tim%20%26%20Institusi",
+      ctaHref: "mailto:halo@evaliene.id?subject=Evaliene%20Institusi",
     },
   ],
   en: [
@@ -118,25 +118,8 @@ const PLANS: Record<Locale, PlanItem[]> = {
       ctaHref: "/dosen",
     },
     {
-      id: "payg",
-      tier: "02 · Pay-As-You-Go",
-      monthlyPrice: "$5",
-      annualPrice: "$5",
-      periodMonthly: "/ 250 submissions",
-      periodAnnual: "/ 250 submissions",
-      desc: "No monthly commitment. Ideal for exam weeks or instant top-ups.",
-      features: [
-        "250 submission credits per pack",
-        "Valid for 12 months (rollover)",
-        "Full rubric & override controls",
-        "CSV, LMS, SIS, & PDF export",
-      ],
-      ctaLabel: "Buy Credit Pack",
-      ctaHref: "/dosen",
-    },
-    {
       id: "pro",
-      tier: "03 · Educator Pro",
+      tier: "02 · Educator",
       badge: "Most Popular",
       featured: true,
       monthlyPrice: "$14",
@@ -156,20 +139,37 @@ const PLANS: Record<Locale, PlanItem[]> = {
     },
     {
       id: "team",
-      tier: "04 · Team & School",
+      tier: "03 · Team & Dept",
       monthlyPrice: "$34",
       annualPrice: "$27",
       periodMonthly: "/ month",
       periodAnnual: "/ month (billed annually)",
-      desc: "For lead educators + TAs, departments, schools, or campuses.",
+      desc: "For lead educators + TAs or subject-area teaching teams.",
       features: [
-        "2,500+ submissions / mo (customizable)",
-        "5+ educator seats & shared calibration",
-        "Cross-class ledger & audit trail",
-        "SSO & campus LMS / SIS options",
+        "2,500 submissions / month",
+        "Up to 5 educator & TA seats",
+        "Shared rubric calibration",
+        "Cross-class review & grade ledger",
+      ],
+      ctaLabel: "Choose Team Plan",
+      ctaHref: "/dosen",
+    },
+    {
+      id: "institution",
+      tier: "04 · Institution",
+      monthlyPrice: "Custom",
+      annualPrice: "Custom",
+      periodMonthly: "/ annual license",
+      periodAnnual: "/ annual license",
+      desc: "For schools, university faculties, and multi-cohort programs.",
+      features: [
+        "Headcount-based unlimited quota",
+        "SSO & campus LMS / SIS integration",
+        "Permanent accreditation audit trail",
+        "Dedicated onboarding & SLA",
       ],
       ctaLabel: "Contact Team",
-      ctaHref: "mailto:halo@evaliene.id?subject=Evaliene%20Team%20%26%20Institution",
+      ctaHref: "mailto:halo@evaliene.id?subject=Evaliene%20Institution",
     },
   ],
 };
@@ -289,6 +289,31 @@ export function PricingSection({ locale }: PricingSectionProps) {
             </article>
           );
         })}
+      </div>
+
+      <div className="evaliene-payg-bar">
+        <div className="evaliene-payg-copy">
+          <span className="evaliene-payg-kicker">
+            {isId ? "PAY-AS-YOU-GO · KREDIT MUSIMAN" : "PAY-AS-YOU-GO · FLEXIBLE CREDITS"}
+          </span>
+          <p>
+            {isId ? (
+              <>
+                Hanya butuh saat pekan UTS/UAS atau perlu top-up kuota?{" "}
+                <strong>Rp 39rb / 250 submisi</strong> · berlaku 12 bulan tanpa langganan bulanan.
+              </>
+            ) : (
+              <>
+                Only grading during midterms/finals or need extra volume?{" "}
+                <strong>$5 / 250 submissions</strong> · valid 12 months with zero monthly lock-in.
+              </>
+            )}
+          </p>
+        </div>
+        <Link href="/dosen" className="evaliene-payg-cta">
+          {isId ? "Beli Paket Kredit" : "Buy Credit Pack"}{" "}
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </EditorialSection>
   );

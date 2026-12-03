@@ -1,19 +1,21 @@
 .evaliene-dev-shell {
-  --paper: #f6f4ee;
-  --ink: #171715;
-  --muted: #77766f;
-  --line: #dedbd2;
-  --soft: #eeece5;
-  --card: #fbfaf8;
-  --olive: #777b62;
-  --olive-deep: #55594a;
-  --clay: #c18b6b;
+  --bg: #141412;
+  --surface: #1c1b18;
+  --surface-soft: #24231f;
+  --ink: #f6f4ee;
+  --muted: #a4a096;
+  --line: rgba(246, 244, 238, 0.12);
+  --line-soft: rgba(246, 244, 238, 0.08);
+  --olive: #a4b692;
+  --olive-bg: rgba(164, 182, 146, 0.14);
+  --clay: #d49e7e;
+  --clay-bg: rgba(212, 158, 126, 0.14);
   --serif: var(--font-playfair-display), Georgia, serif;
   --sans: var(--font-dm-sans), var(--font-plus-jakarta-sans), Arial, sans-serif;
   --mono: var(--font-jetbrains-mono), monospace;
 
   min-height: 100dvh;
-  background: var(--paper);
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--sans);
   position: relative;
@@ -28,7 +30,7 @@
   width: clamp(360px, 42vw, 620px);
   height: clamp(360px, 42vw, 620px);
   border-radius: 50%;
-  border: 1px solid rgba(119, 123, 98, 0.16);
+  border: 1px solid rgba(164, 182, 146, 0.14);
   right: -220px;
   top: -120px;
   pointer-events: none;
@@ -37,10 +39,10 @@
 .evaliene-dev-shell::after {
   content: "";
   position: absolute;
-  width: clamp(280px, 30vw, 440px);
-  height: clamp(280px, 30vw, 440px);
+  width: clamp(300px, 34vw, 480px);
+  height: clamp(300px, 34vw, 480px);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(193, 139, 107, 0.11) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(212, 158, 126, 0.1) 0%, transparent 70%);
   left: -140px;
   bottom: -120px;
   pointer-events: none;
@@ -74,7 +76,7 @@
   height: 26px;
   border-radius: 7px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
   display: grid;
   place-items: center;
   font-family: var(--sans);
@@ -89,12 +91,12 @@
   padding: 7px 14px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.65);
+  background: var(--surface);
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--olive-deep);
+  color: var(--olive);
 }
 
 .evaliene-dev-pill-dot {
@@ -123,7 +125,7 @@
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--olive-deep);
+  color: var(--olive);
   margin-bottom: 16px;
 }
 
@@ -175,7 +177,7 @@
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 600;
-  color: #85847b;
+  color: #7c7870;
 }
 
 .evaliene-dev-step-title {
@@ -190,13 +192,15 @@
   font-size: 10px;
   padding: 3px 9px;
   border-radius: 999px;
-  background: var(--soft);
+  background: var(--surface-soft);
   color: var(--muted);
+  border: 1px solid var(--line-soft);
 }
 
 .evaliene-dev-step-badge.active {
-  background: #e2e3d9;
-  color: var(--olive-deep);
+  background: var(--olive-bg);
+  color: var(--olive);
+  border-color: rgba(164, 182, 146, 0.28);
 }
 
 .evaliene-dev-actions {
@@ -214,16 +218,16 @@
   padding: 13px 22px;
   border-radius: 999px;
   background: var(--ink);
-  color: #ffffff;
+  color: var(--bg);
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
   transition: transform 0.2s, background 0.2s;
 }
 
 .evaliene-dev-btn-primary:hover {
   transform: translateY(-1px);
-  background: #2c2b28;
+  background: #e9e6dc;
 }
 
 .evaliene-dev-btn-secondary {
@@ -233,7 +237,7 @@
   padding: 12px 18px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--surface);
   color: var(--ink);
   font-size: 13px;
   font-weight: 500;
@@ -242,17 +246,17 @@
 }
 
 .evaliene-dev-btn-secondary:hover {
-  border-color: rgba(23, 23, 21, 0.3);
-  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(246, 244, 238, 0.3);
+  background: var(--surface-soft);
 }
 
 /* Preview Mockup Card */
 .evaliene-dev-preview {
-  background: var(--card);
-  border: 1px solid rgba(50, 45, 39, 0.14);
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 24px;
-  box-shadow: 0 24px 60px rgba(39, 34, 28, 0.08), 0 4px 12px rgba(39, 34, 28, 0.04);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
   position: relative;
 }
 
@@ -261,10 +265,10 @@
   align-items: center;
   justify-content: space-between;
   padding-bottom: 14px;
-  border-bottom: 1px solid #efede9;
+  border-bottom: 1px solid var(--line-soft);
   font-family: var(--mono);
   font-size: 10.5px;
-  color: #85847b;
+  color: #7c7870;
 }
 
 .evaliene-dev-dots {
@@ -277,7 +281,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #dedbd2;
+  background: rgba(246, 244, 238, 0.2);
 }
 
 .evaliene-dev-preview-head {
@@ -308,8 +312,9 @@
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 999px;
-  background: #efe3d8;
-  color: #8a5b3e;
+  background: var(--clay-bg);
+  color: var(--clay);
+  border: 1px solid rgba(212, 158, 126, 0.25);
   white-space: nowrap;
 }
 
@@ -323,8 +328,8 @@
 .evaliene-dev-skeleton-row {
   padding: 13px 14px;
   border-radius: 11px;
-  background: #f4f2ec;
-  border: 1px solid #e9e6dd;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-soft);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -348,8 +353,8 @@
 .evaliene-dev-skeleton-tag {
   font-family: var(--mono);
   font-size: 10px;
-  color: var(--olive-deep);
-  background: #e2e3d9;
+  color: var(--olive);
+  background: var(--olive-bg);
   padding: 3px 8px;
   border-radius: 999px;
   white-space: nowrap;
@@ -364,7 +369,7 @@
   justify-content: space-between;
   font-family: var(--mono);
   font-size: 10.5px;
-  color: var(--muted);
+  color: #7c7870;
 }
 
 @media (max-width: 850px) {

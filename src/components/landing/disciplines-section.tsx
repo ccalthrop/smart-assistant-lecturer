@@ -252,7 +252,10 @@ export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
               </div>
 
               <div className="evaliene-discipline-minimal-emblem" aria-hidden="true">
-                <Icon size={88} weight="duotone" />
+                <Icon
+                  weight="duotone"
+                  className="evaliene-discipline-minimal-icon"
+                />
               </div>
 
               <div>
@@ -302,6 +305,30 @@ export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
                 : "Supported academic disciplines"
             }
           />
+          <div className="evaliene-disciplines-mobile-nav">
+            <button
+              type="button"
+              className="evaliene-disciplines-mobile-btn"
+              aria-label={isId ? "Bidang sebelumnya" : "Previous discipline"}
+              onClick={() =>
+                selectWithScroll((activeIndex - 1 + items.length) % items.length)
+              }
+            >
+              ←
+            </button>
+            <span className="evaliene-disciplines-mobile-count">
+              {String(activeIndex + 1).padStart(2, "0")} /{" "}
+              {String(items.length).padStart(2, "0")}
+            </span>
+            <button
+              type="button"
+              className="evaliene-disciplines-mobile-btn"
+              aria-label={isId ? "Bidang berikutnya" : "Next discipline"}
+              onClick={() => selectWithScroll((activeIndex + 1) % items.length)}
+            >
+              →
+            </button>
+          </div>
         </div>
       </div>
     </EditorialSection>

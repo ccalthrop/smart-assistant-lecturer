@@ -1,8 +1,19 @@
+.evaliene-disciplines-track {
+  position: relative;
+  min-height: 220vh;
+}
+
+.evaliene-disciplines-sticky {
+  position: sticky;
+  top: clamp(24px, 6vh, 64px);
+  padding-top: 8px;
+}
+
 .evaliene-disciplines-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 .evaliene-discipline-pill {
@@ -33,23 +44,16 @@
   color: #ffffff;
 }
 
-/* Spatial Orbital Stage */
+/* Naked Spatial Orbital Stage (directly on #f6f4ee, zero extra canvas box) */
 .evaliene-spatial-stage {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: clamp(490px, 58vw, 600px);
-  overflow: hidden;
-  border-radius: 22px;
-  border: 1px solid var(--line);
-  background: radial-gradient(
-      circle at 50% 50%,
-      rgba(119, 123, 98, 0.09) 0%,
-      rgba(238, 236, 229, 0.72) 48%,
-      var(--soft) 100%
-    );
+  height: clamp(480px, 58vh, 590px);
+  overflow: visible;
+  background: transparent;
   cursor: grab;
   user-select: none;
   touch-action: pan-y;
@@ -236,9 +240,20 @@
   color: #6b6a63;
 }
 
+@media (max-width: 850px) {
+  .evaliene-disciplines-track {
+    min-height: auto;
+  }
+  .evaliene-disciplines-sticky {
+    position: relative;
+    top: 0;
+  }
+}
+
 @media (max-width: 640px) {
   .evaliene-spatial-stage {
-    height: 470px;
+    height: 460px;
+    overflow: hidden;
   }
   .evaliene-spatial-card {
     width: 268px;

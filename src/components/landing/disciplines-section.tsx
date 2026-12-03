@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Atom,
   BookOpenText,
@@ -232,7 +232,45 @@ const ICONS: Record<string, typeof Atom> = {
 export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
   const items = DATA[locale];
   const [activeIndex, setActiveIndex] = useState(0);
+  const trackRef = useRef<HTMLDivElement>(null);
   const isId = locale === "id";
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const onScroll = () => {
+      if (window.innerWidth <= 850) return;
+      const rect = track.getBoundingClientRect();
+      const maxScroll = track.offsetHeight - window.innerHeight;
+      if (maxScroll <= 0) return;
+
+      const progress = Math.min(1, Math.max(0, -rect.top / maxScroll));
+      const nextIdx = Math.min(
+        items.length - 1,
+        Math.floor(progress * items.length)
+      );
+      setActiveIndex((prev) => (prev === nextIdx ? prev : nextIdx));
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [items.length]);
+
+  const selectWithScroll = (idx: number) => {
+    setActiveIndex(idx);
+    const track = trackRef.current;
+    if (!track || window.innerWidth <= 850) return;
+    const maxScroll = track.offsetHeight - window.innerHeight;
+    if (maxScroll <= 0) return;
+    const targetProgress = (idx + 0.35) / items.length;
+    const top = track.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({
+      top: top + targetProgress * maxScroll,
+      behavior: "smooth",
+    });
+  };
 
   const spatialItems: SpatialCardItem[] = useMemo(
     () =>
@@ -312,45 +350,52 @@ export function DisciplinesSection({ locale }: DisciplinesSectionProps) {
       }
       introCopy=""
     >
-      <div
-        className="evaliene-disciplines-pills"
-        role="tablist"
-        aria-label={isId ? "Pilih bidang pelajaran" : "Select subject discipline"}
-      >
-        {items.map((item, idx) => {
-          const Icon = ICONS[item.id] ?? Atom;
-          const isActive = idx === activeIndex;
+      <div ref={trackRef} className="evaliene-disciplines-track">
+        <div className="evaliene-disciplines-sticky">
+          <div
+            className="evaliene-disciplines-pills"
+            role="tablist"
+            aria-label={
+              isId ? "Pilih bidang pelajaran" : "Select subject discipline"
+            }
+          >
+            {items.map((item, idx) => {
+              const Icon = ICONS[item.id] ?? Atom;
+              const isActive = idx === activeIndex;
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              className={`evaliene-discipline-pill ${isActive ? "active" : ""}`}
-              onClick={() => setActiveIndex(idx)}
-            >
-              <Icon
-                size={16}
-                weight={isActive ? "duotone" : "light"}
-                aria-hidden="true"
-              />
-              <span>{item.name}</span>
-            </button>
-          );
-        })}
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  className={`evaliene-discipline-pill ${isActive ? "active" : ""}`}
+                  onClick={() => selectWithScroll(idx)}
+                >
+                  <Icon
+                    size={16}
+                    weight={isActive ? "duotone" : "light"}
+                    aria-hidden="true"
+                  />
+                  <span>{item.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <SpatialCardCarousel
+            items={spatialItems}
+            activeIndex={activeIndex}
+            autoPlay={false}
+            onActiveChange={(idx) => selectWithScroll(idx)}
+            ariaLabel={
+              isId
+                ? "Pratinjau rubrik lintas mata pelajaran"
+                : "Cross-discipline rubric showcase"
+            }
+          />
+        </div>
       </div>
-
-      <SpatialCardCarousel
-        items={spatialItems}
-        activeIndex={activeIndex}
-        onActiveChange={(idx) => setActiveIndex(idx)}
-        ariaLabel={
-          isId
-            ? "Pratinjau rubrik lintas mata pelajaran"
-            : "Cross-discipline rubric showcase"
-        }
-      />
     </EditorialSection>
   );
 }

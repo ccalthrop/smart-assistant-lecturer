@@ -59,7 +59,7 @@ const ORBITAL_SPRING = {
 };
 
 const ORBITAL_SLOTS: OrbitalSlot[] = [
-  // Slot 0: Hero focal center
+  // Slot 0: Hero focal center (z: 0 for razor-sharp 1:1 rendering)
   {
     xPct: 0,
     yPct: 0,
@@ -75,9 +75,9 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
   // Slot 1: Upper-left mid-ground
   {
     xPct: -78,
-    yPct: -40,
+    yPct: -44,
     zPx: -80,
-    scale: 0.44,
+    scale: 0.42,
     rotateX: 7,
     rotateY: 15,
     rotateZ: -4,
@@ -88,9 +88,9 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
   // Slot 2: Lower-left satellite
   {
     xPct: -68,
-    yPct: 44,
+    yPct: 48,
     zPx: -60,
-    scale: 0.46,
+    scale: 0.44,
     rotateX: -6,
     rotateY: 13,
     rotateZ: 4,
@@ -100,10 +100,10 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
   },
   // Slot 3: Mid-right satellite
   {
-    xPct: 86,
-    yPct: 6,
+    xPct: 92,
+    yPct: 8,
     zPx: -95,
-    scale: 0.44,
+    scale: 0.42,
     rotateX: 4,
     rotateY: -16,
     rotateZ: 3,
@@ -113,10 +113,10 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
   },
   // Slot 4: Upper-right satellite
   {
-    xPct: 76,
-    yPct: -44,
+    xPct: 82,
+    yPct: -46,
     zPx: -140,
-    scale: 0.38,
+    scale: 0.36,
     rotateX: 9,
     rotateY: -14,
     rotateZ: 5,
@@ -124,18 +124,18 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
     zIndex: 18,
     blur: 0.25,
   },
-  // Slot 5: Lower-right satellite
+  // Slot 5: Far-left middle
   {
-    xPct: 68,
-    yPct: 46,
-    zPx: -115,
-    scale: 0.4,
-    rotateX: -7,
-    rotateY: -13,
-    rotateZ: -3,
-    opacity: 0.9,
-    zIndex: 20,
-    blur: 0.2,
+    xPct: -108,
+    yPct: 6,
+    zPx: -180,
+    scale: 0.34,
+    rotateX: -5,
+    rotateY: 20,
+    rotateZ: -5,
+    opacity: 0.82,
+    zIndex: 14,
+    blur: 0.4,
   },
 ];
 

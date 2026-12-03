@@ -35,15 +35,15 @@ export function TransparencySection({
       headline={
         isId ? (
           <>
-            Transparan untuk dosen.
+            Transparan untuk pengajar.
             <br />
-            Jelas untuk <em>mahasiswa.</em>
+            Jelas untuk <em>siswa &amp; mahasiswa.</em>
           </>
         ) : (
           <>
-            Transparent for lecturers.
+            Transparent for educators.
             <br />
-            Clear for <em>students.</em>
+            Clear for <em>every student.</em>
           </>
         )
       }
@@ -63,7 +63,7 @@ export function TransparencySection({
               className={view === "lecturer" ? "active" : ""}
               onClick={() => setView("lecturer")}
             >
-              {isId ? "Dosen · Audit" : "Lecturer · Audit"}
+              {isId ? "Pengajar · Audit" : "Educator · Audit"}
             </button>
             <button
               type="button"
@@ -72,7 +72,7 @@ export function TransparencySection({
               className={view === "student" ? "active" : ""}
               onClick={() => setView("student")}
             >
-              {isId ? "Mahasiswa · Umpan Balik" : "Student · Feedback"}
+              {isId ? "Pelajar · Umpan Balik" : "Student · Feedback"}
             </button>
           </div>
 
@@ -92,8 +92,8 @@ export function TransparencySection({
             >
               {view === "lecturer"
                 ? isId
-                  ? "Buka Workspace Dosen"
-                  : "Open Lecturer Studio"
+                  ? "Buka Workspace Pengajar"
+                  : "Open Educator Studio"
                 : portalCard.portalCta}{" "}
               <span aria-hidden="true">→</span>
             </Link>

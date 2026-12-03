@@ -411,13 +411,13 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                     />
                   </svg>
                   <div>
-                    <b>{isId ? "Lab Informatika" : "CS Department"}</b>
-                    <small>{isId ? "Workspace Dosen" : "Lecturer Studio"}</small>
+                    <b>{isId ? "Studio Evaluasi" : "Evaluation Studio"}</b>
+                    <small>{isId ? "Workspace Pengajar" : "Educator Studio"}</small>
                   </div>
                 </div>
                 <div className="board">
-                  <em>{isId ? "Kelas:" : "Course:"}</em>
-                  {isId ? "Basis Data" : "Database Lab"}
+                  <em>{isId ? "Kelas:" : "Class:"}</em>
+                  {isId ? "Ekonomi & Data" : "Case & Logic"}
                 </div>
                 <div className="sc s1">
                   <span className="lb">{isId ? "Submisi" : "Scripts"}</span>
@@ -458,13 +458,13 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                 <div className="chat">
                   <div className="msg" style={{ left: "14px", top: "15px", width: "268px" }}>
                     <div className="t">
-                      Dr. Rina <span>#if204-uts</span>
+                      Rina K. <span>#evaluasi-uts</span>
                     </div>
                     <p>
                       <b>@evaliene</b>{" "}
                       {isId
-                        ? "cek query dengan salah kutip NIM."
-                        : "check queries with unquoted ID."}
+                        ? "cek langkah logika yang benar tapi salah notasi."
+                        : "check valid reasoning with minor notation slips."}
                     </p>
                   </div>
                   <div className="lookup" style={{ right: "17px", top: "72px" }}>
@@ -509,7 +509,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               {isId ? "Ruang Kerja" : "Workspace"}{" "}
               <span className="mk">E</span>
               <span className="mono">
-                {isId ? "Dosen & Asdos" : "Educators"}
+                {isId ? "Guru & Dosen" : "Educators"}
               </span>
             </div>
 
@@ -520,7 +520,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
             </h3>
 
             <Link className="cta" id="s6-cta" href="/dosen">
-              {isId ? "Buka Workspace Dosen" : "Open Lecturer Studio"}
+              {isId ? "Buka Workspace Pengajar" : "Open Educator Studio"}
             </Link>
 
             <h3 className="h2 serif" id="s6-h2">
@@ -533,7 +533,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
             <div className="tabs" id="s6-tabs">
               <div className="tab" id="s6-tab0" style={{ left: "33px" }}>
                 <b>{isId ? "Rubrik & Kredit" : "Rubric & Credit"}</b>
-                <small>{isId ? "Esai, SQL, Koding" : "Essays, SQL, Code"}</small>
+                <small>{isId ? "Esai, Sains, Koding" : "Essays, STEM, Code"}</small>
               </div>
               <div className="tab off" id="s6-tab1" style={{ left: "215px" }}>
                 <b>{isId ? "Ruang Kerja" : "Workspace"}</b>
@@ -541,11 +541,11 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               </div>
               <div className="tab off" id="s6-tab2" style={{ left: "396px" }}>
                 <b>{isId ? "Validasi" : "Sign-off"}</b>
-                <small>{isId ? "Override dosen" : "Instructor override"}</small>
+                <small>{isId ? "Override pengajar" : "Educator override"}</small>
               </div>
               <div className="tab off" id="s6-tab3" style={{ left: "548px" }}>
                 <b>{isId ? "Ekspor" : "Export"}</b>
-                <small>{isId ? "CSV, SIAKAD, PDF" : "CSV, LMS, PDF"}</small>
+                <small>{isId ? "CSV, LMS, PDF" : "CSV, LMS, PDF"}</small>
               </div>
               <div className="bar" id="s6-bar0" style={{ left: 0, width: "198px" }}>
                 <i />
@@ -565,8 +565,8 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               <h3 className="serif">{isId ? "Rubrik & Kredit" : "Rubric & Credit"}</h3>
               <p>
                 {isId
-                  ? "Nilai ratusan esai dan kodingan mahasiswa sesuai kunci jawaban Anda. Logika yang benar tetap mendapat kredit parsial yang adil."
-                  : "Assess hundreds of essays and scripts against your answer key. Sound reasoning still earns fair partial credit."}
+                  ? "Nilai ratusan esai, uraian, dan koding sesuai kunci jawaban Anda. Logika yang benar tetap mendapat kredit parsial."
+                  : "Assess hundreds of essays, derivations, and scripts against your answer key. Sound reasoning still earns fair partial credit."}
               </p>
               <Link href="/dosen">{isId ? "Coba Sekarang" : "Try Studio"}</Link>
             </div>
@@ -575,7 +575,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               <h3 className="serif">{isId ? "Ruang Kerja" : "Workspace"}</h3>
               <p>
                 {isId
-                  ? "Pantau antrean review, periksa log penalaran tiap aspek, dan setujui nilai akhir kelas sebelum dirilis ke mahasiswa."
+                  ? "Pantau antrean review, periksa log penalaran tiap aspek, dan setujui nilai akhir kelas sebelum dirilis."
                   : "Monitor your review queue, inspect per-criterion reasoning logs, and approve final grades before release."}
               </p>
               <Link href="/dosen" style={{ padding: "0 36px" }}>
@@ -587,8 +587,8 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               <h3 className="serif">{isId ? "Validasi" : "Sign-off"}</h3>
               <p>
                 {isId
-                  ? "Tinjau kasus batas, sesuaikan bobot parsial, atau override skor mahasiswa dengan satu klik—lengkap dengan catatan alasan."
-                  : "Review edge cases, fine-tune partial credit, or override any student score in one click—with a logged rationale."}
+                  ? "Tinjau kasus batas, sesuaikan bobot parsial, atau override skor dengan satu klik—lengkap dengan catatan alasan."
+                  : "Review edge cases, fine-tune partial credit, or override any score in one click—with a logged rationale."}
               </p>
               <Link href="/dosen" style={{ padding: "0 36px" }}>
                 {isId ? "Validasi Nilai" : "Review Sign-off"}
@@ -599,7 +599,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               <h3 className="serif">{isId ? "Ekspor" : "Export"}</h3>
               <p>
                 {isId
-                  ? "Unduh rekap nilai kelas ke CSV, format siap-unggah SIAKAD, atau laporan PDF lengkap dengan umpan balik tiap mahasiswa."
+                  ? "Unduh rekap nilai kelas ke CSV, format siap-unggah LMS & SIAKAD, atau laporan PDF beserta umpan balik tiap pelajar."
                   : "Download class ledgers as CSV, LMS-ready sheets, or PDF reports complete with per-student feedback."}
               </p>
               <Link href="/dosen" style={{ padding: "0 36px" }}>
@@ -613,9 +613,9 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
             <div className="glass" id="s6-glass">
               <div className="ch">
                 <span className="on">Rubrik</span>
-                <span>SQL</span>
                 <span>Esai</span>
-                <span>Log</span>
+                <span>Sains</span>
+                <span>Kode</span>
               </div>
               <span
                 className="gav"
@@ -630,11 +630,11 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                 style={{ left: "58px", top: "89px", width: "269px", background: "#fff" }}
               >
                 <div className="t">
-                  Dr. Rina <span>#basis-data</span>
+                  Rina K. <span>#evaluasi-kelas</span>
                 </div>
                 <p>
                   <b>@evaliene</b>{" "}
-                  {isId ? "cek aspek INSERT NIM #230102004." : "check INSERT criterion #230102004."}
+                  {isId ? "cek aspek penalaran submisi #24081." : "check reasoning criterion #24081."}
                 </p>
               </div>
               <div className="lookup" id="s6-glook" style={{ right: "24px", top: "145px" }}>
@@ -649,10 +649,10 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                 <p>{isId ? "Selesai ✅" : "Done ✅"}</p>
                 <p>
                   {isId
-                    ? "Struktur JOIN tepat (40/40). Penalti parsial (-50) pada kutip NIM."
-                    : "JOIN structure valid (40/40). Partial deduction (-50) on ID quotes."}
+                    ? "Alur argumen tepat (40/40). Penalti parsial pada ketepatan istilah."
+                    : "Core reasoning valid (40/40). Partial deduction on terminology slip."}
                 </p>
-                <p>{isId ? "Siap disetujui dosen." : "Ready for instructor sign-off."}</p>
+                <p>{isId ? "Siap disetujui pengajar." : "Ready for educator sign-off."}</p>
               </div>
             </div>
 
@@ -706,15 +706,15 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                 <div>
                   <span>Evaliene Engine</span>
                   <span>·</span>
-                  <span>{isId ? "Rubrik Dosen" : "Instructor Key"}</span>
+                  <span>{isId ? "Rubrik Pengajar" : "Educator Key"}</span>
                 </div>
               </div>
             </div>
 
             <div className="val-card" id="s6-val">
               <div className="val-top">
-                <span className="val-tag">{isId ? "Override Dosen" : "Instructor Sign-off"}</span>
-                <span>#230102004 · Basis Data</span>
+                <span className="val-tag">{isId ? "Override Pengajar" : "Educator Sign-off"}</span>
+                <span>#24081 · Ekonomi</span>
               </div>
               <div className="val-scores">
                 <div className="val-score">
@@ -723,17 +723,17 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                 </div>
                 <span className="val-arrow">+6</span>
                 <div className="val-score final">
-                  <small>{isId ? "Final Dosen" : "Final Score"}</small>
+                  <small>{isId ? "Final Pengajar" : "Final Score"}</small>
                   <strong>88</strong>
                 </div>
               </div>
               <div className="val-note">
                 {isId
-                  ? "Kueri JOIN & klausa WHERE benar; penalti kutip NIM dikurangi dari -18 menjadi -12."
-                  : "JOIN & WHERE clauses valid; minor ID-quote deduction adjusted from -18 to -12."}
+                  ? "Alur argumen & data benar; pengurangan terminologi disesuaikan dari -18 menjadi -12."
+                  : "Core reasoning & data valid; minor terminology deduction adjusted from -18 to -12."}
               </div>
               <span className="val-ok">
-                ✓ {isId ? "Disetujui · Dr. Rina" : "Approved · Dr. Rina"}
+                ✓ {isId ? "Disetujui · Rina K." : "Approved · Rina K."}
               </span>
             </div>
 
@@ -753,8 +753,8 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                   <div className="exp-l">
                     <span className="exp-ic">LMS</span>
                     <div>
-                      <b>{isId ? "Template SIAKAD" : "LMS / SIAKAD Import"}</b>
-                      <small>{isId ? "NIM & bobot terpetakan" : "ID & weights mapped"}</small>
+                      <b>{isId ? "Template LMS & SIAKAD" : "LMS / SIS Import"}</b>
+                      <small>{isId ? "ID & bobot terpetakan" : "ID & weights mapped"}</small>
                     </div>
                   </div>
                   <span className="exp-badge">{isId ? "Terformat" : "Mapped"}</span>

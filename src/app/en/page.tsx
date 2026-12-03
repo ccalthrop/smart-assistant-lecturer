@@ -5,6 +5,7 @@ import { StoryShowcaseSection } from "@/components/landing/story-showcase-sectio
 import { WorkspaceSection } from "@/components/landing/workspace-section";
 import { DisciplinesSection } from "@/components/landing/disciplines-section";
 import { TransparencySection } from "@/components/landing/transparency-section";
+import { PricingSection } from "@/components/landing/pricing-section";
 import { FaqSection } from "@/components/landing/faq-section";
 import { FinalCtaSection } from "@/components/landing/final-cta-section";
 import { LANDING_COPY } from "@/lib/i18n/landing";
@@ -27,6 +28,7 @@ export default function EnglishHomePage() {
         copy={LANDING_COPY.en.transparency}
         students={LANDING_COPY.en.students}
       />
+      <PricingSection locale="en" />
       <FaqSection copy={LANDING_COPY.en.faq} />
       <FinalCtaSection
         locale="en"

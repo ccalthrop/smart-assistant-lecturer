@@ -1,0 +1,239 @@
+.evaliene-pricing-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.evaliene-pricing-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+}
+
+.evaliene-pricing-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.evaliene-pricing-toggle button.active {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.evaliene-pricing-save {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #e2e3d9;
+  color: #55594a;
+}
+
+.evaliene-pricing-toggle button.active .evaliene-pricing-save {
+  background: rgba(164, 182, 146, 0.24);
+  color: #dce6d1;
+}
+
+.evaliene-pricing-note {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.evaliene-pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.evaliene-pricing-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 26px 24px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(50, 45, 39, 0.14);
+  background: #fbfaf8;
+  box-shadow: 0 18px 45px rgba(39, 34, 28, 0.06), 0 2px 8px rgba(39, 34, 28, 0.03);
+}
+
+.evaliene-pricing-card.featured {
+  background: #171715;
+  color: #f6f4ee;
+  border-color: rgba(23, 23, 21, 0.9);
+  box-shadow: 0 28px 65px rgba(23, 23, 21, 0.22);
+}
+
+.evaliene-pricing-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.evaliene-pricing-tier {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #77766f;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-tier {
+  color: #b5b0a5;
+}
+
+.evaliene-pricing-badge {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(164, 182, 146, 0.18);
+  color: #c5d6b4;
+}
+
+.evaliene-pricing-price-row {
+  margin-top: 18px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.evaliene-pricing-price {
+  font-family: var(--serif);
+  font-size: clamp(34px, 3.2vw, 44px);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-price {
+  color: #f6f4ee;
+}
+
+.evaliene-pricing-period {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-period {
+  color: #a4a096;
+}
+
+.evaliene-pricing-desc {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  min-height: 40px;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-desc {
+  color: #c7c2b7;
+}
+
+.evaliene-pricing-list {
+  list-style: none;
+  margin: 20px 0 24px;
+  padding: 18px 0 0;
+  border-top: 1px solid #efede9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-list {
+  border-top-color: rgba(246, 244, 238, 0.12);
+}
+
+.evaliene-pricing-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #2c2b28;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-list li {
+  color: #ece9e0;
+}
+
+.evaliene-pricing-check {
+  color: #55594a;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-check {
+  color: #a4b692;
+}
+
+.evaliene-pricing-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  color: var(--ink);
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+
+.evaliene-pricing-cta:hover {
+  transform: translateY(-1px);
+  background: #e6e3da;
+  border-color: rgba(23, 23, 21, 0.25);
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-cta {
+  background: #f6f4ee;
+  color: #171715;
+  border-color: #f6f4ee;
+}
+
+.evaliene-pricing-card.featured .evaliene-pricing-cta:hover {
+  background: #eae6da;
+}
+
+@media (max-width: 960px) {
+  .evaliene-pricing-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .evaliene-pricing-desc {
+    min-height: auto;
+  }
+}

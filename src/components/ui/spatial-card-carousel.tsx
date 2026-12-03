@@ -150,14 +150,14 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
     zIndex: 20,
     blur: 0.2,
   },
-  // Slot 7: Deep upper-center-left
+  // Slot 7: Deep upper-center
   {
-    xPct: -22,
-    yPct: -58,
+    xPct: -4,
+    yPct: -60,
     zPx: -240,
     scale: 0.28,
     rotateX: 11,
-    rotateY: 8,
+    rotateY: 4,
     rotateZ: -2,
     opacity: 0.72,
     zIndex: 10,
@@ -165,29 +165,29 @@ const ORBITAL_SLOTS: OrbitalSlot[] = [
   },
   // Slot 8: Deep lower-center
   {
-    xPct: 16,
-    yPct: 58,
+    xPct: 6,
+    yPct: 60,
     zPx: -220,
     scale: 0.28,
     rotateX: -9,
-    rotateY: -8,
+    rotateY: -4,
     rotateZ: 3,
     opacity: 0.75,
     zIndex: 12,
     blur: 0.55,
   },
-  // Slot 9: Deep right-back
+  // Slot 9: Deep right-back (balanced against Slot 5 -108)
   {
-    xPct: 112,
-    yPct: -16,
+    xPct: 106,
+    yPct: -12,
     zPx: -270,
-    scale: 0.26,
+    scale: 0.28,
     rotateX: 6,
     rotateY: -20,
-    rotateZ: 7,
-    opacity: 0.68,
+    rotateZ: 6,
+    opacity: 0.7,
     zIndex: 8,
-    blur: 0.85,
+    blur: 0.75,
   },
 ];
 
@@ -238,10 +238,29 @@ export const SpatialCardCarousel = React.forwardRef<
 
     const [isHovered, setIsHovered] = useState(false);
     const [interactionTick, setInteractionTick] = useState(0);
+    const [spreadScale, setSpreadScale] = useState(1);
 
     const stageRef = useRef<HTMLDivElement | null>(null);
     const dragStartRef = useRef<{ x: number; y: number } | null>(null);
     const didDragRef = useRef(false);
+
+    useEffect(() => {
+      const el = stageRef.current;
+      if (!el) return;
+
+      const updateSpread = () => {
+        const w = el.clientWidth;
+        if (!w) return;
+        // Scale orbital spread down smoothly on narrow tablet/mobile viewports so satellites stay unclipped
+        const next = w >= 860 ? 1 : Math.max(0.42, Math.min(1, w / 860));
+        setSpreadScale(next);
+      };
+
+      updateSpread();
+      const ro = new ResizeObserver(updateSpread);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }, []);
 
     const rawPointerX = useMotionValue(0);
     const rawPointerY = useMotionValue(0);
@@ -388,6 +407,10 @@ export const SpatialCardCarousel = React.forwardRef<
             const offset = (idx - activeIndex + total) % total;
             const isHero = offset === 0;
             const slot = getOrbitalSlot(offset, total);
+            const xPct = isHero ? 0 : slot.xPct * spreadScale;
+            const yPct = isHero
+              ? 0
+              : slot.yPct * (spreadScale < 1 ? 0.82 : 1);
 
             return (
               <motion.button
@@ -411,14 +434,14 @@ export const SpatialCardCarousel = React.forwardRef<
                 animate={
                   shouldReduceMotion
                     ? {
-                        x: `${slot.xPct}%`,
-                        y: `${slot.yPct}%`,
+                        x: `${xPct}%`,
+                        y: `${yPct}%`,
                         scale: slot.scale,
                         opacity: isHero ? 1 : slot.opacity * 0.85,
                       }
                     : {
-                        x: `${slot.xPct}%`,
-                        y: `${slot.yPct}%`,
+                        x: `${xPct}%`,
+                        y: `${yPct}%`,
                         z: slot.zPx,
                         scale: slot.scale,
                         rotateX: slot.rotateX,

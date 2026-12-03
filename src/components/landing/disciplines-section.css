@@ -130,8 +130,10 @@
     top: 0;
   }
   .evaliene-spatial-stage {
-    height: 520px;
-    overflow: hidden;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    height: 480px;
+    overflow: visible;
   }
   .evaliene-spatial-card {
     width: 230px;
@@ -170,10 +172,10 @@
 
 @media (max-width: 640px) {
   .evaliene-spatial-stage {
-    height: 460px;
+    height: 420px;
   }
   .evaliene-spatial-card {
-    width: 204px;
+    width: 196px;
   }
   .evaliene-discipline-minimal {
     padding: 15px 16px 16px;

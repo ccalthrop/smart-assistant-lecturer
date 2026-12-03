@@ -251,8 +251,8 @@ export const SpatialCardCarousel = React.forwardRef<
       const updateSpread = () => {
         const w = el.clientWidth;
         if (!w) return;
-        // Scale orbital spread down smoothly on narrow tablet/mobile viewports so satellites stay unclipped
-        const next = w >= 860 ? 1 : Math.max(0.42, Math.min(1, w / 860));
+        // Keep satellites orbiting clearly outside the center card on narrow viewports
+        const next = w >= 860 ? 1 : Math.max(0.74, Math.min(1, w / 860 + 0.28));
         setSpreadScale(next);
       };
 
@@ -408,9 +408,7 @@ export const SpatialCardCarousel = React.forwardRef<
             const isHero = offset === 0;
             const slot = getOrbitalSlot(offset, total);
             const xPct = isHero ? 0 : slot.xPct * spreadScale;
-            const yPct = isHero
-              ? 0
-              : slot.yPct * (spreadScale < 1 ? 0.82 : 1);
+            const yPct = isHero ? 0 : slot.yPct;
 
             return (
               <motion.button

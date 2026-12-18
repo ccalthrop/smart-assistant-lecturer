@@ -11,6 +11,15 @@ interface DokuCheckoutRequest {
   institution?: string;
 }
 
+function sanitizeDokuText(value: string, fallback = "Evaliene"): string {
+  const cleaned = value
+    .replace(/&/g, "dan")
+    .replace(/[^a-zA-Z0-9 .\-/+,=_:'@%()]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return cleaned || fallback;
+}
+
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as DokuCheckoutRequest;
@@ -53,7 +62,7 @@ export async function POST(req: Request) {
         callback_url_cancel: `${origin}/checkout?status=cancelled&invoice=${invoiceNumber}`,
         line_items: [
           {
-            name: `Evaliene - ${body.planName}`,
+            name: sanitizeDokuText(`Evaliene - ${body.planName}`, "Evaliene Plan").slice(0, 64),
             price: Math.round(body.amount),
             quantity: 1,
           },
@@ -64,8 +73,8 @@ export async function POST(req: Request) {
       },
       customer: {
         id: body.email.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 32) || "customer",
-        name: body.name.slice(0, 50),
-        email: body.email,
+        name: sanitizeDokuText(body.name, "Customer").slice(0, 50),
+        email: body.email.trim(),
       },
     };
 

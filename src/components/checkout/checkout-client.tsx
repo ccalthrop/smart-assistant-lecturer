@@ -1,9 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { useSearchParams } from "next/navigation";
 import "./checkout.css";
+
+declare global {
+  interface Window {
+    loadJokulCheckout?: (checkoutUrl: string) => void;
+  }
+}
 
 interface CheckoutPlan {
   id: "free" | "pro" | "team" | "payg";
@@ -71,6 +78,20 @@ export function CheckoutClient() {
   const [institution, setInstitution] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("qris");
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [jokulScriptUrl, setJokulScriptUrl] = useState(
+    "https://jokul.doku.com/jokul-checkout-js/v1/jokul-checkout-1.0.0.js"
+  );
+
+  const callbackStatus = searchParams.get("status");
+  const callbackInvoice = searchParams.get("invoice");
+
+  useEffect(() => {
+    if (callbackStatus === "success" && callbackInvoice) {
+      setOrderId(callbackInvoice);
+    }
+  }, [callbackStatus, callbackInvoice]);
 
   const selectedPlan = PLANS.find((p) => p.id === planId) ?? PLANS[0];
   const isPayg = selectedPlan.id === "payg";
@@ -81,14 +102,61 @@ export function CheckoutClient() {
   const totalIdr =
     !isPayg && !isFree && billing === "annual" ? unitPrice * 12 : unitPrice;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const code = `EVL-${Date.now().toString().slice(-6)}`;
-    setOrderId(code);
+    setErrorMsg(null);
+
+    if (isFree) {
+      setOrderId(`EVL-${Date.now().toString().slice(-6)}`);
+      return;
+    }
+
+    try {
+      setIsSubmitting(true);
+      const res = await fetch("/api/doku/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          planId: selectedPlan.id,
+          planName: selectedPlan.name,
+          amount: totalIdr,
+          name,
+          email,
+          institution,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data?.error || "Gagal memproses sesi pembayaran.");
+        return;
+      }
+
+      if (data.isSandbox) {
+        setJokulScriptUrl(
+          "https://sandbox.doku.com/jokul-checkout-js/v1/jokul-checkout-1.0.0.js"
+        );
+      }
+
+      if (data.configured && data.paymentUrl) {
+        if (typeof window.loadJokulCheckout === "function") {
+          window.loadJokulCheckout(data.paymentUrl);
+          setOrderId(data.invoiceNumber);
+          return;
+        }
+      }
+
+      setOrderId(data.invoiceNumber || `EVL-${Date.now().toString().slice(-6)}`);
+    } catch {
+      setErrorMsg("Koneksi ke server pembayaran terputus. Coba lagi.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="evaliene-checkout-shell">
+      <Script src={jokulScriptUrl} strategy="afterInteractive" />
       <header className="evaliene-checkout-header">
         <Link href="/" className="evaliene-checkout-brand" aria-label="Evaliene home">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
@@ -225,12 +293,32 @@ export function CheckoutClient() {
               </div>
             )}
 
-            <button type="submit" className="evaliene-checkout-submit">
-              {isFree
-                ? "Buat Permintaan Akses Rintisan (Rp 0)"
-                : `Buat Pesanan · ${formatIdr(totalIdr)}`}
+            <button
+              type="submit"
+              className="evaliene-checkout-submit"
+              disabled={isSubmitting}
+            >
+              {isSubmitting
+                ? "Menyiapkan Pembayaran..."
+                : isFree
+                  ? "Buat Permintaan Akses Rintisan (Rp 0)"
+                  : `Bayar Sekarang · ${formatIdr(totalIdr)}`}
             </button>
           </form>
+
+          {errorMsg && (
+            <div
+              className="evaliene-checkout-note"
+              style={{
+                background: "#f8e8e6",
+                color: "#7a271a",
+                border: "1px solid rgba(122, 39, 26, 0.2)",
+              }}
+              role="alert"
+            >
+              {errorMsg}
+            </div>
+          )}
 
           {orderId && (
             <div className="evaliene-checkout-confirmed" role="status">

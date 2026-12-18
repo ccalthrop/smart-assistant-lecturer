@@ -76,7 +76,6 @@ export function CheckoutClient() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [institution, setInstitution] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("qris");
   const [orderId, setOrderId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -277,22 +276,6 @@ export function CheckoutClient() {
               />
             </div>
 
-            {!isFree && (
-              <div className="evaliene-checkout-field">
-                <label htmlFor="payment-method">Metode Pembayaran (IDR)</label>
-                <select
-                  id="payment-method"
-                  value={paymentMethod}
-                  onChange={(e) => setPaymentMethod(e.target.value)}
-                >
-                  <option value="qris">QRIS (Semua E-Wallet &amp; Mobile Banking)</option>
-                  <option value="va">Virtual Account (BCA / Mandiri / BNI / BRI)</option>
-                  <option value="ewallet">GoPay / ShopeePay / DANA</option>
-                  <option value="card">Kartu Kredit / Debit (Visa / Mastercard)</option>
-                </select>
-              </div>
-            )}
-
             <button
               type="submit"
               className="evaliene-checkout-submit"
@@ -353,6 +336,10 @@ export function CheckoutClient() {
             <div className="evaliene-checkout-summary-row">
               <span>Mata Uang</span>
               <span>Rupiah (IDR)</span>
+            </div>
+            <div className="evaliene-checkout-summary-row">
+              <span>Pembayaran</span>
+              <span>Dipilih di pop-up DOKU</span>
             </div>
             <div className="evaliene-checkout-summary-row total">
               <span>Total Tagihan</span>

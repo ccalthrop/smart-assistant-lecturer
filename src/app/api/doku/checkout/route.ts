@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { createAdminClient } from "@/utils/supabase/admin";
 
 interface DokuCheckoutRequest {
   planId: "pro" | "team" | "payg";
@@ -122,6 +123,25 @@ export async function POST(req: Request) {
         { error: "URL pembayaran DOKU tidak ditemukan pada respons." },
         { status: 502 }
       );
+    }
+
+    if (
+      process.env.SUPABASE_SERVICE_ROLE_KEY &&
+      process.env.NEXT_PUBLIC_SUPABASE_URL
+    ) {
+      const supabase = createAdminClient();
+      await supabase.from("payment_orders").insert({
+        invoice_number: invoiceNumber,
+        buyer_name: body.name,
+        buyer_email: body.email,
+        institution: body.institution ?? null,
+        plan_id: body.planId,
+        billing_cycle: body.planId === "payg" ? "one_time" : "monthly",
+        amount_idr: Math.round(body.amount),
+        provider: "doku",
+        payment_url: paymentUrl,
+        status: "pending",
+      });
     }
 
     return NextResponse.json({

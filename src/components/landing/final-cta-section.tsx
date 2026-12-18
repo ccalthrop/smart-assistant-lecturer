@@ -66,6 +66,13 @@ export function FinalCtaSection({
             <span>Evaliene</span>
           </Link>
           <p className="evaliene-footer-tagline">{footer.tagline}</p>
+          <p
+            className="evaliene-footer-tagline"
+            style={{ marginTop: "10px", fontSize: "12.5px" }}
+          >
+            {isIndonesian ? "Kontak Bisnis:" : "Business Contact:"}{" "}
+            <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a>
+          </p>
         </div>
 
         <div className="evaliene-footer-col">
@@ -73,15 +80,24 @@ export function FinalCtaSection({
           <div className="evaliene-footer-links">
             <a href="#product">{footer.links.problem}</a>
             <a href="#solutions">{footer.links.solution}</a>
-            <a href="#resources">{footer.links.workflow}</a>
-            <a href="#intelligence">{footer.links.intelligence}</a>
-            <a href="#workspace">{footer.links.workspace}</a>
+            <a href="#disciplines">
+              {isIndonesian ? "Bidang Ilmu" : "Disciplines"}
+            </a>
+            <a href="#pricing">{isIndonesian ? "Harga" : "Pricing"}</a>
+            <Link href="/syarat-ketentuan">
+              {isIndonesian
+                ? "Syarat, Ketentuan & Refund"
+                : "Terms & Refund Policy"}
+            </Link>
           </div>
         </div>
 
         <div className="evaliene-footer-col">
           <h4>{footer.portalLabel}</h4>
           <div className="evaliene-footer-links">
+            <Link href="/checkout">
+              {isIndonesian ? "Pesan Paket (IDR)" : "Order Plan (IDR)"}
+            </Link>
             <Link href="/dosen">{footer.links.lecturer}</Link>
             <Link href="/mahasiswa">{footer.links.student}</Link>
             <Link href={isIndonesian ? "/en" : "/"}>

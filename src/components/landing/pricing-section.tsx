@@ -42,16 +42,16 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Log penalaran & ekspor CSV",
       ],
       ctaLabel: "Mulai Gratis",
-      ctaHref: "/dosen",
+      ctaHref: "/checkout?plan=free",
     },
     {
       id: "pro",
       tier: "02 · Pengajar",
       badge: "Paling Populer",
       featured: true,
-      monthlyPrice: "Rp 79rb",
-      annualPrice: "Rp 63rb",
-      periodMonthly: "/ bulan",
+      monthlyPrice: "Rp 79.000",
+      annualPrice: "Rp 63.000",
+      periodMonthly: "/ bulan (IDR)",
       periodAnnual: "/ bulan (tahunan)",
       desc: "Untuk 1 guru atau dosen aktif dengan beban koreksi rutin.",
       features: [
@@ -61,15 +61,15 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Ekspor LMS, SIAKAD, & PDF umpan balik",
         "Akses penuh Portal Pelajar",
       ],
-      ctaLabel: "Buka Workspace Pengajar",
-      ctaHref: "/dosen",
+      ctaLabel: "Pesan Paket Pengajar",
+      ctaHref: "/checkout?plan=pro",
     },
     {
       id: "team",
       tier: "03 · Tim & Prodi",
-      monthlyPrice: "Rp 249rb",
-      annualPrice: "Rp 199rb",
-      periodMonthly: "/ bulan",
+      monthlyPrice: "Rp 249.000",
+      annualPrice: "Rp 199.000",
+      periodMonthly: "/ bulan (IDR)",
       periodAnnual: "/ bulan (tahunan)",
       desc: "Untuk koordinator + asisten, MGMP, atau tim rumpun mapel.",
       features: [
@@ -78,8 +78,8 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Kalibrasi rubrik bersama",
         "Rekap & validasi lintas kelas",
       ],
-      ctaLabel: "Pilih Paket Tim",
-      ctaHref: "/dosen",
+      ctaLabel: "Pesan Paket Tim",
+      ctaHref: "/checkout?plan=team",
     },
     {
       id: "institution",
@@ -96,7 +96,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Onboarding & SLA khusus",
       ],
       ctaLabel: "Hubungi Tim",
-      ctaHref: "mailto:halo@evaliene.id?subject=Evaliene%20Institusi",
+      ctaHref: "mailto:reyvan.evann@gmail.com?subject=Evaliene%20Institusi",
     },
   ],
   en: [
@@ -115,7 +115,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Reasoning logs & CSV export",
       ],
       ctaLabel: "Start Free",
-      ctaHref: "/dosen",
+      ctaHref: "/checkout?plan=free",
     },
     {
       id: "pro",
@@ -135,7 +135,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Full Student Portal access",
       ],
       ctaLabel: "Open Educator Studio",
-      ctaHref: "/dosen",
+      ctaHref: "/checkout?plan=pro",
     },
     {
       id: "team",
@@ -152,7 +152,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Cross-class review & grade ledger",
       ],
       ctaLabel: "Choose Team Plan",
-      ctaHref: "/dosen",
+      ctaHref: "/checkout?plan=team",
     },
     {
       id: "institution",
@@ -300,7 +300,7 @@ export function PricingSection({ locale }: PricingSectionProps) {
             {isId ? (
               <>
                 Hanya butuh saat pekan UTS/UAS atau perlu top-up kuota?{" "}
-                <strong>Rp 39rb / 250 submisi</strong> · berlaku 12 bulan tanpa langganan bulanan.
+                <strong>Rp 39.000 / 250 submisi</strong> · berlaku 12 bulan tanpa langganan bulanan.
               </>
             ) : (
               <>
@@ -310,7 +310,7 @@ export function PricingSection({ locale }: PricingSectionProps) {
             )}
           </p>
         </div>
-        <Link href="/dosen" className="evaliene-payg-cta">
+        <Link href="/checkout?plan=payg" className="evaliene-payg-cta">
           {isId ? "Beli Paket Kredit" : "Buy Credit Pack"}{" "}
           <span aria-hidden="true">→</span>
         </Link>

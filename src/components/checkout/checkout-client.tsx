@@ -1,0 +1,289 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import "./checkout.css";
+
+interface CheckoutPlan {
+  id: "free" | "pro" | "team" | "payg";
+  name: string;
+  priceMonthly: number;
+  priceAnnual: number;
+  quota: string;
+  desc: string;
+}
+
+const PLANS: CheckoutPlan[] = [
+  {
+    id: "pro",
+    name: "Pengajar",
+    priceMonthly: 79000,
+    priceAnnual: 63000,
+    quota: "500 submisi / bulan",
+    desc: "Untuk 1 guru atau dosen aktif dengan kelas & rubrik tanpa batas.",
+  },
+  {
+    id: "team",
+    name: "Tim & Prodi",
+    priceMonthly: 249000,
+    priceAnnual: 199000,
+    quota: "2.500 submisi / bulan · 5 kursi",
+    desc: "Untuk koordinator + asisten, MGMP, atau tim rumpun mata pelajaran.",
+  },
+  {
+    id: "payg",
+    name: "Pay-As-You-Go (250 Kredit)",
+    priceMonthly: 39000,
+    priceAnnual: 39000,
+    quota: "250 submisi · berlaku 12 bulan",
+    desc: "Pembelian kredit satu kali tanpa langganan bulanan.",
+  },
+  {
+    id: "free",
+    name: "Rintisan (Gratis)",
+    priceMonthly: 0,
+    priceAnnual: 0,
+    quota: "120 submisi / bulan",
+    desc: "Untuk menguji penyusunan rubrik pada hingga 3 kelas aktif.",
+  },
+];
+
+function formatIdr(amount: number): string {
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
+export function CheckoutClient() {
+  const searchParams = useSearchParams();
+  const initialPlanParam = searchParams.get("plan");
+  const initialBillingParam = searchParams.get("billing");
+
+  const validPlan = PLANS.some((p) => p.id === initialPlanParam)
+    ? (initialPlanParam as CheckoutPlan["id"])
+    : "pro";
+
+  const [planId, setPlanId] = useState<CheckoutPlan["id"]>(validPlan);
+  const [billing, setBilling] = useState<"monthly" | "annual">(
+    initialBillingParam === "monthly" ? "monthly" : "annual"
+  );
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("qris");
+  const [orderId, setOrderId] = useState<string | null>(null);
+
+  const selectedPlan = PLANS.find((p) => p.id === planId) ?? PLANS[0];
+  const isPayg = selectedPlan.id === "payg";
+  const isFree = selectedPlan.id === "free";
+
+  const unitPrice =
+    billing === "annual" ? selectedPlan.priceAnnual : selectedPlan.priceMonthly;
+  const totalIdr =
+    !isPayg && !isFree && billing === "annual" ? unitPrice * 12 : unitPrice;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = `EVL-${Date.now().toString().slice(-6)}`;
+    setOrderId(code);
+  };
+
+  return (
+    <div className="evaliene-checkout-shell">
+      <header className="evaliene-checkout-header">
+        <Link href="/" className="evaliene-checkout-brand" aria-label="Evaliene home">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect width="28" height="28" rx="7" fill="#111110" />
+            <path
+              d="M8.5 9.5H19.5M8.5 14H16M8.5 18.5H19.5"
+              stroke="#ffffff"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+            />
+          </svg>
+          <span>Evaliene</span>
+        </Link>
+
+        <Link href="/#pricing" className="evaliene-checkout-back">
+          ← Kembali ke Daftar Paket
+        </Link>
+      </header>
+
+      <main className="evaliene-checkout-main">
+        <section className="evaliene-checkout-card" aria-labelledby="checkout-title">
+          <div className="evaliene-checkout-eyebrow">Pemesanan Paket · Mata Uang IDR</div>
+          <h1 id="checkout-title" className="evaliene-checkout-h1">
+            Pesan Paket Evaliene
+          </h1>
+          <p className="evaliene-checkout-sub">
+            Seluruh transaksi diproses dalam mata uang Rupiah (IDR) langsung di
+            halaman Evaliene tanpa pengalihan ke situs lain.
+          </p>
+
+          <div className="evaliene-checkout-plans" role="radiogroup" aria-label="Pilih paket">
+            {PLANS.map((plan) => {
+              const price =
+                billing === "annual" ? plan.priceAnnual : plan.priceMonthly;
+              return (
+                <button
+                  key={plan.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={plan.id === planId}
+                  className={`evaliene-checkout-plan-btn ${
+                    plan.id === planId ? "active" : ""
+                  }`}
+                  onClick={() => {
+                    setPlanId(plan.id);
+                    setOrderId(null);
+                  }}
+                >
+                  <b>{plan.name}</b>
+                  <span>
+                    {formatIdr(price)}
+                    {plan.id === "payg"
+                      ? " / 250 submisi"
+                      : plan.id === "free"
+                        ? " / selamanya"
+                        : " / bulan"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <form className="evaliene-checkout-form" onSubmit={handleSubmit}>
+            {!isPayg && !isFree && (
+              <div className="evaliene-checkout-field">
+                <label htmlFor="billing-cycle">Siklus Penagihan</label>
+                <select
+                  id="billing-cycle"
+                  value={billing}
+                  onChange={(e) => {
+                    setBilling(e.target.value as "monthly" | "annual");
+                    setOrderId(null);
+                  }}
+                >
+                  <option value="annual">
+                    Tahunan — {formatIdr(selectedPlan.priceAnnual)} / bulan (Hemat 20%)
+                  </option>
+                  <option value="monthly">
+                    Bulanan — {formatIdr(selectedPlan.priceMonthly)} / bulan
+                  </option>
+                </select>
+              </div>
+            )}
+
+            <div className="evaliene-checkout-field">
+              <label htmlFor="buyer-name">Nama Lengkap Pemesan</label>
+              <input
+                id="buyer-name"
+                type="text"
+                required
+                placeholder="Contoh: Rina Kusuma"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
+            </div>
+
+            <div className="evaliene-checkout-field">
+              <label htmlFor="buyer-email">Email Aktif (untuk Aktivasi & Invoice)</label>
+              <input
+                id="buyer-email"
+                type="email"
+                required
+                placeholder="nama@institusi.ac.id"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+
+            <div className="evaliene-checkout-field">
+              <label htmlFor="buyer-org">Sekolah / Kampus / Lembaga</label>
+              <input
+                id="buyer-org"
+                type="text"
+                required
+                placeholder="Contoh: SMAN 1 Bandung / Universitas Indonesia"
+                value={institution}
+                onChange={(e) => setInstitution(e.target.value)}
+              />
+            </div>
+
+            {!isFree && (
+              <div className="evaliene-checkout-field">
+                <label htmlFor="payment-method">Metode Pembayaran (IDR)</label>
+                <select
+                  id="payment-method"
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                >
+                  <option value="qris">QRIS (Semua E-Wallet &amp; Mobile Banking)</option>
+                  <option value="va">Virtual Account (BCA / Mandiri / BNI / BRI)</option>
+                  <option value="ewallet">GoPay / ShopeePay / DANA</option>
+                  <option value="card">Kartu Kredit / Debit (Visa / Mastercard)</option>
+                </select>
+              </div>
+            )}
+
+            <button type="submit" className="evaliene-checkout-submit">
+              {isFree
+                ? "Buat Permintaan Akses Rintisan (Rp 0)"
+                : `Buat Pesanan · ${formatIdr(totalIdr)}`}
+            </button>
+          </form>
+
+          {orderId && (
+            <div className="evaliene-checkout-confirmed" role="status">
+              <h3>Pesanan Tercatat · #{orderId}</h3>
+              <p>
+                Ringkasan pesanan paket <strong>{selectedPlan.name}</strong> (
+                <strong>{formatIdr(totalIdr)}</strong>) atas nama{" "}
+                <strong>{name}</strong> telah tercatat untuk verifikasi aktivasi ke{" "}
+                <strong>{email}</strong>. Tim kami juga dapat dihubungi di{" "}
+                <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a>.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <aside className="evaliene-checkout-card" aria-label="Ringkasan pesanan">
+          <div className="evaliene-checkout-eyebrow">Ringkasan Produk Digital</div>
+          <h2 className="evaliene-checkout-h1" style={{ fontSize: "26px" }}>
+            {selectedPlan.name}
+          </h2>
+          <p className="evaliene-checkout-sub">{selectedPlan.desc}</p>
+
+          <div style={{ marginTop: "18px" }}>
+            <div className="evaliene-checkout-summary-row">
+              <span>Kuota Layanan</span>
+              <strong>{selectedPlan.quota}</strong>
+            </div>
+            <div className="evaliene-checkout-summary-row">
+              <span>Jenis Produk</span>
+              <span>SaaS Evaluasi Pendidikan (Digital)</span>
+            </div>
+            <div className="evaliene-checkout-summary-row">
+              <span>Mata Uang</span>
+              <span>Rupiah (IDR)</span>
+            </div>
+            <div className="evaliene-checkout-summary-row total">
+              <span>Total Tagihan</span>
+              <span className="evaliene-checkout-price-idr">
+                {formatIdr(totalIdr)}
+              </span>
+            </div>
+          </div>
+
+          <div className="evaliene-checkout-note">
+            Dengan melanjutkan pemesanan, Anda menyetujui{" "}
+            <Link href="/syarat-ketentuan">
+              Syarat &amp; Ketentuan serta Kebijakan Pengembalian Dana
+            </Link>{" "}
+            Evaliene. Pertanyaan tagihan:{" "}
+            <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a>.
+          </div>
+        </aside>
+      </main>
+    </div>
+  );
+}

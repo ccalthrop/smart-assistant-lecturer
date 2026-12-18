@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     // 2. Fetch the assignment details
     const { data: assignment, error: assignmentError } = await supabase
       .from("assignments")
-      .select("id, title, question, reference_context, model")
+      .select("id, educator_id, title, question, reference_context, model")
       .eq("id", submission.assignment_id)
       .single();
 
@@ -46,6 +46,38 @@ export async function POST(req: NextRequest) {
         { error: "Tugas praktikum tidak ditemukan." },
         { status: 404 }
       );
+    }
+
+    // 2b. Check educator quota / credit wallet before grading
+    let walletSnapshot: {
+      monthly_quota: number;
+      monthly_used: number;
+      payg_credits: number;
+      usePayg: boolean;
+    } | null = null;
+
+    if (assignment.educator_id) {
+      const { data: wallet } = await supabase
+        .from("credit_wallets")
+        .select("monthly_quota, monthly_used, payg_credits")
+        .eq("user_id", assignment.educator_id)
+        .maybeSingle();
+
+      if (wallet) {
+        if (wallet.monthly_used < wallet.monthly_quota) {
+          walletSnapshot = { ...wallet, usePayg: false };
+        } else if (wallet.payg_credits > 0) {
+          walletSnapshot = { ...wallet, usePayg: true };
+        } else {
+          return NextResponse.json(
+            {
+              error:
+                "Kuota evaluasi pengajar telah habis. Pengajar dapat melakukan top-up kredit atau upgrade paket di Evaliene.",
+            },
+            { status: 402 }
+          );
+        }
+      }
     }
 
     // 3. Load rubric aspects
@@ -150,6 +182,24 @@ export async function POST(req: NextRequest) {
 
     if (scoreInsertError) {
       console.error("Aspect scores insert error:", scoreInsertError);
+    }
+
+    // 8. Deduct 1 quota / PAYG credit on successful grading
+    if (assignment.educator_id && walletSnapshot) {
+      await supabase
+        .from("credit_wallets")
+        .update(
+          walletSnapshot.usePayg
+            ? {
+                payg_credits: Math.max(0, walletSnapshot.payg_credits - 1),
+                updated_at: new Date().toISOString(),
+              }
+            : {
+                monthly_used: walletSnapshot.monthly_used + 1,
+                updated_at: new Date().toISOString(),
+              }
+        )
+        .eq("user_id", assignment.educator_id);
     }
 
     return NextResponse.json({ success: true });

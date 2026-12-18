@@ -1,54 +1,74 @@
 "use client";
 
+import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useEffect, use } from "react";
-import { 
-  ArrowLeft, 
-  Sparkles, 
-  Terminal, 
-  User, 
-  FileText, 
-  Save, 
-  Undo,
-  ChevronDown,
-  ChevronUp,
-  AlertCircle,
-  GraduationCap
-} from "lucide-react";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { ArrowCounterClockwise, Check } from "@phosphor-icons/react";
 import { createClient } from "@/utils/supabase/client";
+import {
+  WorkspaceShell,
+  type WalletSummary,
+} from "@/components/workspace/app-shell";
 
 interface PageProps {
   params: Promise<{ id: string }>;
 }
 
-export default function LecturerOverride({ params }: PageProps) {
+interface AspectScoreItem {
+  id: string | null;
+  aspect_name: string;
+  max_weight: number;
+  description: string;
+  score: number;
+  ai_score: number;
+  feedback_text: string;
+}
+
+export default function ValidasiPage({ params }: PageProps) {
+  const { id: submissionId } = use(params);
   const router = useRouter();
-  const resolvedParams = use(params);
-  const submissionId = resolvedParams.id;
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [authenticated, setAuthenticated] = useState(false);
+  const [educatorName, setEducatorName] = useState("");
+  const [educatorEmail, setEducatorEmail] = useState("");
+  const [wallet, setWallet] = useState<WalletSummary>({
+    planId: "free",
+    planLabel: "Paket Rintisan (Gratis)",
+    monthlyQuota: 120,
+    monthlyUsed: 0,
+    paygCredits: 0,
+  });
 
   const [submission, setSubmission] = useState<any>(null);
   const [assignment, setAssignment] = useState<any>(null);
-  const [aspectScores, setAspectScores] = useState<any[]>([]);
-  
-  const [isCotExpanded, setIsCotExpanded] = useState(true);
+  const [aspectScores, setAspectScores] = useState<AspectScoreItem[]>([]);
+  const [overrideReason, setOverrideReason] = useState("");
   const [isOverridden, setIsOverridden] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const supabase = createClient();
 
   useEffect(() => {
-    document.title = "Validasi & Koreksi Nilai | Smart Assistant Lecturer";
-  }, []);
+    document.title = "Validasi & Audit Nilai | Evaliene";
+    let active = true;
 
-  useEffect(() => {
-    async function loadData() {
+    async function load() {
       try {
-        setIsLoading(true);
+        fetch("/api/workspace/bootstrap", { cache: "no-store" })
+          .then((r) => r.json())
+          .then((meta) => {
+            if (!active) return;
+            setAuthenticated(Boolean(meta.authenticated));
+            if (meta.wallet) setWallet(meta.wallet);
+            if (meta.user) {
+              setEducatorName(meta.user.name || "");
+              setEducatorEmail(meta.user.email || "");
+            }
+          })
+          .catch(() => {});
 
-        // 1. Fetch submission details
+        const supabase = createClient();
         const { data: sub, error: subErr } = await supabase
           .from("submissions")
           .select("*")
@@ -56,395 +76,306 @@ export default function LecturerOverride({ params }: PageProps) {
           .single();
 
         if (subErr || !sub) {
-          throw new Error("Pengumpulan tidak ditemukan.");
+          throw new Error("Lembar submisi tidak ditemukan.");
         }
+        if (!active) return;
 
         setSubmission(sub);
         setIsOverridden(sub.status === "Overridden");
 
-        // 2. Fetch assignment details
-        const { data: assign, error: assignErr } = await supabase
-          .from("assignments")
-          .select("*")
-          .eq("id", sub.assignment_id)
-          .single();
+        const [{ data: assign }, { data: rubricsDef }, { data: scores }] =
+          await Promise.all([
+            supabase.from("assignments").select("*").eq("id", sub.assignment_id).single(),
+            supabase.from("rubrics").select("*").eq("assignment_id", sub.assignment_id),
+            supabase.from("rubric_scores").select("*").eq("submission_id", submissionId),
+          ]);
 
-        if (assignErr) throw assignErr;
+        if (!active) return;
         setAssignment(assign);
 
-        // 3. Fetch rubric definitions
-        const { data: rubricsDef, error: rubDefErr } = await supabase
-          .from("rubrics")
-          .select("*")
-          .eq("assignment_id", sub.assignment_id);
-
-        if (rubDefErr) throw rubDefErr;
-
-        // 4. Fetch current rubric scores
-        const { data: currentScores, error: scoresErr } = await supabase
-          .from("rubric_scores")
-          .select("*")
-          .eq("submission_id", submissionId);
-
-        if (scoresErr) throw scoresErr;
-
-        // Merge rubric definitions with scores
-        const initialAspects = (rubricsDef || []).map(rd => {
-          const scoreRow = (currentScores || []).find(cs => cs.aspect_name === rd.aspect_name);
+        const merged = (rubricsDef || []).map((rd) => {
+          const row = (scores || []).find((s) => s.aspect_name === rd.aspect_name);
           const maxWeight = Number(rd.weight);
-          let scoreVal = scoreRow ? Number(scoreRow.score) : 0;
-          let aiScoreVal = scoreRow ? Number(scoreRow.score) : 0;
-
-          // If old data has raw score (0-100) instead of weighted score (0-weight)
+          let scoreVal = row ? Number(row.score) : 0;
           if (scoreVal > maxWeight && maxWeight > 0) {
             scoreVal = Number(((scoreVal * maxWeight) / 100).toFixed(2));
-            aiScoreVal = Number(((aiScoreVal * maxWeight) / 100).toFixed(2));
           }
-
           return {
-            id: scoreRow ? scoreRow.id : null,
+            id: row?.id ?? null,
             aspect_name: rd.aspect_name,
             max_weight: maxWeight,
-            description: rd.description,
+            description: rd.description || "",
             score: scoreVal,
-            ai_score: aiScoreVal,
-            feedback_text: scoreRow ? scoreRow.feedback_text : ""
+            ai_score: scoreVal,
+            feedback_text: row?.feedback_text || "",
           };
         });
 
-        setAspectScores(initialAspects);
-
+        setAspectScores(merged);
       } catch (err) {
-        console.error("Error loading validation data:", err);
+        if (active) {
+          setErrorMsg(
+            err instanceof Error ? err.message : "Gagal memuat lembar validasi."
+          );
+        }
       } finally {
-        setIsLoading(false);
+        if (active) setLoading(false);
       }
     }
 
-    loadData();
+    load();
+    return () => {
+      active = false;
+    };
   }, [submissionId]);
 
-  // Calculate scores
-  const originalTotal = aspectScores.reduce((acc, curr) => acc + curr.ai_score, 0);
-  const totalScore = aspectScores.reduce((acc, curr) => acc + curr.score, 0);
+  const aiTotal = aspectScores.reduce((acc, a) => acc + a.ai_score, 0);
+  const finalTotal = aspectScores.reduce((acc, a) => acc + a.score, 0);
 
-  const handleSliderChange = (index: number, val: number) => {
-    setAspectScores(prev => {
-      const next = [...prev];
-      next[index].score = val;
-      return next;
-    });
-    setIsOverridden(true);
-  };
-
-  const resetToAI = () => {
-    setAspectScores(prev => prev.map(a => ({ ...a, score: a.ai_score })));
-    setIsOverridden(false);
-  };
-
-  const saveOverride = async () => {
+  const handleSave = async () => {
     try {
-      setIsSaving(true);
-      
-      // Update individual aspect scores in rubric_scores
-      for (const aspect of aspectScores) {
-        if (aspect.id) {
-          const { error: updateScoreErr } = await supabase
-            .from("rubric_scores")
-            .update({ score: aspect.score })
-            .eq("id", aspect.id);
-          
-          if (updateScoreErr) throw updateScoreErr;
-        }
+      setSaving(true);
+      setErrorMsg(null);
+      const res = await fetch(`/api/submissions/${submissionId}/override`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          aspects: aspectScores.map((a) => ({
+            id: a.id,
+            aspect_name: a.aspect_name,
+            score: a.score,
+          })),
+          finalScore: Number(finalTotal.toFixed(1)),
+          isOverridden,
+          reason: overrideReason,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErrorMsg(data.error || "Gagal menyimpan validasi.");
+        return;
       }
 
-      // Update submission status and final_score
-      const { error: updateSubErr } = await supabase
-        .from("submissions")
-        .update({
-          final_score: totalScore,
-          status: isOverridden ? "Overridden" : "Graded"
-        })
-        .eq("id", submissionId);
-
-      if (updateSubErr) throw updateSubErr;
-
-      alert(`Sukses menyimpan perubahan nilai!\n\nNama: ${submission.student_name}\nNilai Akhir: ${totalScore.toFixed(1)} (Override: ${isOverridden ? 'YA' : 'TIDAK'})`);
       router.push("/dosen");
-    } catch (err: any) {
-      alert(`Gagal menyimpan perubahan: ${err.message}`);
+      router.refresh();
+    } catch {
+      setErrorMsg("Gagal terhubung ke server.");
     } finally {
-      setIsSaving(false);
+      setSaving(false);
     }
   };
 
-  if (isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-screen text-xs text-muted-text">
-        Memuat lembar validasi mahasiswa...
-      </div>
-    );
-  }
-
-  if (!submission) {
-    return (
-      <div className="flex-1 flex items-center justify-center min-h-screen text-xs text-rose-500 font-bold">
-        Lembar pengumpulan tidak ditemukan di database.
-      </div>
-    );
-  }
-
   return (
-    <div className="flex-1 flex flex-col min-h-screen">
-      
-      {/* HEADER */}
-      <header className="border-b border-card-border bg-card/80 backdrop-blur sticky top-0 z-50 transition-all duration-300">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="bg-gradient-to-tr from-indigo-500 to-sky-400 text-white w-9 h-9 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <GraduationCap className="w-5 h-5" />
-            </Link>
+    <WorkspaceShell
+      breadcrumb={`Validasi · ${submission?.student_name || submissionId.slice(0, 8)}`}
+      educatorName={educatorName}
+      educatorEmail={educatorEmail}
+      authenticated={authenticated}
+      wallet={wallet}
+      rightActions={
+        <>
+          <Link
+            href={`/mahasiswa/hasil/${submissionId}`}
+            target="_blank"
+            className="evaliene-app-btn"
+          >
+            Pratinjau Pelajar ↗
+          </Link>
+          <Link href="/dosen" className="evaliene-app-btn">
+            ← Kembali
+          </Link>
+        </>
+      }
+    >
+      {loading ? (
+        <div className="evaliene-ws-panel">Memuat lembar validasi...</div>
+      ) : !submission ? (
+        <div className="evaliene-ws-panel">{errorMsg || "Data tidak ditemukan."}</div>
+      ) : (
+        <>
+          <div className="evaliene-ws-header">
             <div>
-              <span className="font-bold text-foreground text-sm tracking-tight">Smart Assistant Lecturer</span>
-              <p className="text-[10px] text-muted-text -mt-0.5">Dosen Panel &bull; Validasi &amp; Koreksi Nilai</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <Link 
-              href={`/mahasiswa/hasil/${submissionId}`}
-              target="_blank"
-              className="px-4 py-2 text-xs font-semibold text-white bg-indigo-500 hover:bg-indigo-600 rounded-xl transition-all duration-300 flex items-center gap-1.5 shadow-sm shadow-indigo-500/10"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Lihat Hasil Mahasiswa
-            </Link>
-            <Link 
-              href="/dosen" 
-              className="px-4 py-2 text-xs font-semibold text-muted-text hover:text-foreground bg-card border border-card-border rounded-xl transition-all duration-300 flex items-center gap-1.5"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Kembali ke Dashboard
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* WORKSPACE GRID */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-6 py-8">
-        
-        {/* STUDENT HEADER CARD */}
-        <div className="bg-card border border-card-border rounded-2xl p-5 mb-6 shadow-sm transition-all duration-300 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="size-12 bg-indigo-500/10 text-indigo-500 dark:text-indigo-400 rounded-2xl flex items-center justify-center border border-indigo-500/20">
-              <User className="w-6 h-6" />
-            </div>
-            <div>
-              <h1 className="text-lg font-extrabold text-foreground tracking-tight">{submission.student_name}</h1>
-              <p className="text-xs text-muted-text">NIM: <span className="font-mono">{submission.nim}</span> &bull; Kelas: {assignment?.course_code || "Mata Kuliah"}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="text-right">
-              <span className="text-[10px] text-muted-text uppercase font-bold block">Status Penilaian</span>
-              <div className="flex items-center gap-1.5 mt-0.5">
-                <span className={`h-2 w-2 rounded-full ${isOverridden ? "bg-amber-500 animate-pulse" : "bg-emerald-500"}`}></span>
-                <span className="text-xs font-bold text-foreground">{isOverridden ? "Koreksi Dosen" : "Nilai Sistem AI"}</span>
+              <div className="evaliene-ws-kicker">
+                AUDIT &amp; OVERRIDE · #{submission.nim}
               </div>
+              <h1 className="evaliene-ws-title">{submission.student_name}</h1>
+              <p className="evaliene-ws-sub">
+                {assignment?.title || "Tugas Kelas"} · Skor AI awal:{" "}
+                <strong>{aiTotal.toFixed(1)}</strong> → Nilai Final:{" "}
+                <strong>{finalTotal.toFixed(1)}</strong>
+              </p>
             </div>
 
-            <div className="h-10 w-px bg-card-border"></div>
-
-            <div className="bg-slate-500/5 px-4 py-2 rounded-xl border border-card-border text-center">
-              <span className="text-[9px] text-muted-text uppercase font-bold block">Nilai Akhir</span>
-              <div className="text-base font-extrabold text-brand-primary tracking-tight font-mono">
-                {totalScore.toFixed(1)} <span className="text-xs text-muted-text">/ 100</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* SPLIT SCREEN WORKSPACE */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          
-          {/* LEFT PANEL: Student Answer & Document */}
-          <div className="lg:col-span-6 space-y-4">
-            <div className="bg-card border border-card-border rounded-2xl p-5 shadow-sm transition-all duration-300 space-y-4">
-              <h2 className="font-bold text-foreground text-xs tracking-wider uppercase border-b border-card-border pb-3 flex items-center gap-2">
-                <FileText className="w-4 h-4 text-indigo-500" />
-                Lembar Jawaban Mahasiswa
-              </h2>
-
-              <div className="space-y-4">
-                <div>
-                  <span className="text-[10px] font-bold text-muted-text block mb-1">Pertanyaan Tugas:</span>
-                  <div className="p-3.5 bg-slate-500/5 border border-card-border/60 rounded-xl text-xs text-foreground/80 leading-relaxed">
-                    {assignment?.question || "Tuliskan sintaks query SQL."}
-                  </div>
-                </div>
-
-                {submission.file_path && (
-                  <div className="p-3.5 bg-indigo-500/5 border border-indigo-500/10 rounded-xl flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-indigo-500" />
-                      <div>
-                        <span className="text-[9px] text-muted-text uppercase font-bold block">Dokumen Asli</span>
-                        <span className="text-xs font-semibold text-foreground font-mono truncate max-w-[150px] sm:max-w-xs block">
-                          {submission.file_path.split("/").pop()}
-                        </span>
-                      </div>
-                    </div>
-                    <a 
-                      href={`https://reyvanpurnama-smart-assistant-lecturer.supabase.co/storage/v1/object/public/student-submissions/${submission.file_path}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="px-3 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-[10px] font-bold transition-all duration-300"
-                    >
-                      Buka Berkas
-                    </a>
-                  </div>
-                )}
-
-                <div>
-                  <span className="text-[10px] font-bold text-muted-text block mb-1">Jawaban (Teks &amp; Kode SQL):</span>
-                  <pre className="p-4 bg-slate-900 text-slate-100 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed border border-slate-800 whitespace-pre-wrap">
-                    {submission.raw_answer_text}
-                  </pre>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT PANEL: AI CoT & Override Controls */}
-          <div className="lg:col-span-6 space-y-4">
-            
-            {/* AI Reasoning Accordion */}
-            <div className="bg-card border border-card-border rounded-2xl p-5 shadow-sm transition-all duration-300">
-              <button 
-                onClick={() => setIsCotExpanded(!isCotExpanded)}
-                className="w-full flex justify-between items-center border-b border-card-border pb-3"
+            <div style={{ display: "flex", gap: "10px" }}>
+              <button
+                type="button"
+                className="evaliene-app-btn"
+                onClick={() => {
+                  setAspectScores((prev) =>
+                    prev.map((a) => ({ ...a, score: a.ai_score }))
+                  );
+                  setIsOverridden(false);
+                }}
               >
-                <h2 className="font-bold text-foreground text-xs tracking-wider uppercase flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-sky-400" />
-                  Log Proses Penalaran AI
-                </h2>
-                {isCotExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                <ArrowCounterClockwise size={15} /> Reset ke AI
               </button>
-
-              {isCotExpanded && (
-                <div className="mt-3">
-                  <pre className="p-4 bg-slate-950 text-indigo-300 rounded-xl text-[10px] font-mono leading-relaxed border border-slate-900 overflow-x-auto whitespace-pre-wrap max-h-56 custom-scrollbar">
-                    {submission.cot_log || "[SYSTEM] Tidak ada log reasoning."}
-                  </pre>
-                </div>
-              )}
+              <button
+                type="button"
+                disabled={saving}
+                className="evaliene-app-btn primary"
+                onClick={handleSave}
+              >
+                <Check size={15} />{" "}
+                {saving
+                  ? "Menyimpan..."
+                  : isOverridden
+                    ? "Simpan Override"
+                    : "Setujui Nilai"}
+              </button>
             </div>
+          </div>
 
-            {/* Rubric Evaluator / Sliders */}
-            <div className="bg-card border border-card-border rounded-2xl p-5 shadow-sm transition-all duration-300 space-y-4">
-              <h2 className="font-bold text-foreground text-xs tracking-wider uppercase border-b border-card-border pb-3">
-                Rincian Evaluasi Aspek Rubrik
-              </h2>
+          {errorMsg && (
+            <div
+              className="evaliene-ws-banner"
+              style={{ background: "#f8e8e6", borderColor: "#e4b7b2", color: "#7a271a" }}
+            >
+              <span>{errorMsg}</span>
+            </div>
+          )}
 
-              <div className="space-y-5">
+          <div className="evaliene-ws-grid">
+            {/* Left: Answer + Reasoning Log */}
+            <section className="evaliene-ws-panel">
+              <div className="evaliene-ws-panel-head">
+                <h2>Jawaban Pelajar &amp; Log AI</h2>
+              </div>
+
+              <div
+                style={{
+                  marginTop: "14px",
+                  padding: "14px",
+                  borderRadius: "10px",
+                  background: "#f6f4ee",
+                  border: "1px solid #e6e3da",
+                  whiteSpace: "pre-wrap",
+                  fontSize: "13px",
+                  lineHeight: 1.65,
+                }}
+              >
+                {submission.raw_answer_text || "(Tidak ada teks jawaban)"}
+              </div>
+
+              <div style={{ marginTop: "18px" }}>
+                <div className="evaliene-ws-kicker">LOG PENALARAN AI</div>
+                <div
+                  style={{
+                    padding: "14px",
+                    borderRadius: "10px",
+                    background: "#faf9f5",
+                    border: "1px solid #efede9",
+                    fontSize: "12.5px",
+                    lineHeight: 1.65,
+                    color: "#4d4b45",
+                    whiteSpace: "pre-wrap",
+                  }}
+                >
+                  {typeof submission.cot_log === "string"
+                    ? submission.cot_log
+                    : JSON.stringify(submission.cot_log, null, 2) ||
+                      "Belum ada log penalaran."}
+                </div>
+              </div>
+            </section>
+
+            {/* Right: Rubric Aspect Adjustments */}
+            <section className="evaliene-ws-panel">
+              <div className="evaliene-ws-panel-head">
+                <h2>Rincian Per Aspek Rubrik</h2>
+                <span className="evaliene-ws-badge">
+                  Total {finalTotal.toFixed(1)} / 100
+                </span>
+              </div>
+
+              <div style={{ display: "flex", flexDirection: "column", gap: "14px", marginTop: "14px" }}>
                 {aspectScores.map((aspect, idx) => (
-                  <div key={idx} className="space-y-2">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="text-xs font-bold text-foreground">{aspect.aspect_name}</h4>
-                        <p className="text-[10px] text-muted-text">Maksimal {aspect.max_weight}% bobot &bull; {aspect.description}</p>
-                      </div>
-                      <div className="text-right">
-                        <span className="text-xs font-mono font-bold text-brand-primary">{aspect.score}</span>
-                        <span className="text-[10px] text-muted-text"> / {aspect.max_weight}</span>
-                      </div>
+                  <div
+                    key={aspect.aspect_name}
+                    style={{
+                      padding: "14px",
+                      borderRadius: "12px",
+                      background: "#f6f4ee",
+                      border: "1px solid #e6e3da",
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        gap: "12px",
+                      }}
+                    >
+                      <b style={{ fontSize: "13.5px" }}>{aspect.aspect_name}</b>
+                      <span style={{ fontFamily: "var(--mono)", fontSize: "12.5px", fontWeight: 600 }}>
+                        {aspect.score.toFixed(1)} / {aspect.max_weight}
+                      </span>
                     </div>
-                    <input 
-                      type="range" 
-                      min="0" 
-                      max={aspect.max_weight} 
+
+                    <input
+                      type="range"
+                      min={0}
+                      max={aspect.max_weight}
+                      step={0.5}
                       value={aspect.score}
-                      onChange={(e) => handleSliderChange(idx, parseInt(e.target.value))}
-                      className="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-indigo-500"
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        setAspectScores((prev) =>
+                          prev.map((item, i) =>
+                            i === idx ? { ...item, score: val } : item
+                          )
+                        );
+                        setIsOverridden(true);
+                      }}
+                      style={{ width: "100%", marginTop: "10px", accentColor: "#55594a" }}
                     />
-                    <div className="flex justify-between text-[8px] text-muted-text font-mono">
-                      <span>0 (Salah total)</span>
-                      <span className="text-indigo-400 font-bold">AI: {aspect.ai_score}</span>
-                      <span>{aspect.max_weight} (Sempurna)</span>
-                    </div>
+
                     {aspect.feedback_text && (
-                      <div className="mt-2 p-2.5 bg-indigo-500/5 dark:bg-indigo-500/10 border-l-2 border-indigo-400 rounded-r-lg text-[10px] text-muted-text leading-normal">
-                        <strong>Penjelasan AI:</strong> {aspect.feedback_text}
-                      </div>
+                      <p style={{ margin: "8px 0 0", fontSize: "12px", color: "#5f5c54", lineHeight: 1.55 }}>
+                        {aspect.feedback_text}
+                      </p>
                     )}
                   </div>
                 ))}
-              </div>
 
-              {/* Summary Indicator */}
-              <div className="pt-4 border-t border-card-border flex items-center justify-between">
-                <div>
-                  <span className="text-[9px] text-muted-text uppercase font-bold block">Perbandingan Nilai</span>
-                  <div className="text-xs text-foreground mt-0.5">
-                    Skor AI: <strong className="font-mono">{originalTotal}</strong> &rarr; Dosen: <strong className="font-mono text-brand-primary">{totalScore}</strong>
-                  </div>
+                <div style={{ marginTop: "4px" }}>
+                  <label
+                    htmlFor="override-note"
+                    style={{ display: "block", fontSize: "12px", fontWeight: 600, marginBottom: "6px" }}
+                  >
+                    Catatan Validasi / Audit (Opsional)
+                  </label>
+                  <input
+                    id="override-note"
+                    type="text"
+                    placeholder="Misal: Logika langkah kedua tepat, toleransi notasi minor"
+                    value={overrideReason}
+                    onChange={(e) => setOverrideReason(e.target.value)}
+                    style={{
+                      width: "100%",
+                      padding: "10px 12px",
+                      borderRadius: "9px",
+                      border: "1px solid #dedbd2",
+                      fontSize: "13px",
+                      background: "#fff",
+                    }}
+                  />
                 </div>
-
-                {isOverridden && (
-                  <div className="px-2 py-1 bg-amber-500/10 text-amber-500 rounded-lg text-[9px] font-bold border border-amber-500/20 flex items-center gap-1">
-                    <AlertCircle className="w-3 h-3" />
-                    Nilai diubah secara manual
-                  </div>
-                )}
               </div>
-            </div>
-
-            {/* ACTION PANELS */}
-            <div className="flex justify-between gap-3">
-              <button 
-                onClick={resetToAI}
-                disabled={!isOverridden}
-                className={`h-11 px-4 text-xs font-semibold rounded-xl border transition-all duration-300 flex items-center gap-1.5 ${
-                  isOverridden 
-                    ? "bg-card text-foreground border-card-border hover:border-indigo-500/50" 
-                    : "bg-slate-100 dark:bg-slate-900/40 text-slate-400 dark:text-slate-600 border-card-border/40 cursor-not-allowed"
-                }`}
-              >
-                <Undo className="w-4 h-4" />
-                Gunakan Nilai AI
-              </button>
-
-              <button 
-                onClick={saveOverride}
-                disabled={isSaving}
-                className="h-11 px-8 bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-xs tracking-wider uppercase rounded-xl transition-all duration-300 shadow-md shadow-indigo-500/25 flex items-center justify-center gap-1.5"
-              >
-                {isSaving ? (
-                  <>
-                    <span className="animate-spin border-2 border-t-transparent border-white rounded-full w-3.5 h-3.5 mr-1.5"></span>
-                    Menyimpan...
-                  </>
-                ) : (
-                  <>
-                    <Save className="w-4 h-4" />
-                    Simpan Nilai
-                  </>
-                )}
-              </button>
-            </div>
-
+            </section>
           </div>
-
-        </div>
-      </main>
-
-      {/* FOOTER */}
-      <footer className="mt-auto border-t border-card-border bg-card py-4 text-center text-xs text-muted-text transition-all duration-300">
-        <p>&copy; 2026 Smart Assistant Lecturer &bull; IT Universitas Muhammadiyah Bandung</p>
-      </footer>
-
-    </div>
+        </>
+      )}
+    </WorkspaceShell>
   );
 }

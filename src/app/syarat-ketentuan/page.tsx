@@ -136,6 +136,16 @@ export default function TermsPage() {
               <strong>Email Layanan &amp; Billing:</strong>{" "}
               <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a>
             </li>
+            <li>
+              <strong>WhatsApp / Telepon Bisnis:</strong>{" "}
+              <a
+                href="https://wa.me/6281224258870"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                0812-2425-8870
+              </a>
+            </li>
           </ul>
         </article>
       </main>

@@ -280,7 +280,15 @@ export function CheckoutClient() {
               Syarat &amp; Ketentuan serta Kebijakan Pengembalian Dana
             </Link>{" "}
             Evaliene. Pertanyaan tagihan:{" "}
-            <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a>.
+            <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a> ·{" "}
+            <a
+              href="https://wa.me/6281224258870"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp 0812-2425-8870
+            </a>
+            .
           </div>
         </aside>
       </main>

@@ -72,6 +72,14 @@ export function FinalCtaSection({
           >
             {isIndonesian ? "Kontak Bisnis:" : "Business Contact:"}{" "}
             <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a>
+            {" · "}
+            <a
+              href="https://wa.me/6281224258870"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              WhatsApp 0812-2425-8870
+            </a>
           </p>
         </div>
 

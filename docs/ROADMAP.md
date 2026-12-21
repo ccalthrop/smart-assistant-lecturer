@@ -23,12 +23,12 @@
 ## Phase Breakdown (Fase 1 – Fase 6)
 
 ### Fase 1 — Toolchain Bootstrap & Project Skeleton
-- [ ] Upgrade local Rust toolchain to **`>= 1.99`** (`rustup update`) as required by `laravel-rust = "0.4"`.
-- [ ] Install unified Laravel CLI (`curl -fsSL https://laravel.com/install.sh | sh`) and verify `laravel --version`.
-- [ ] Scaffold Laravel Rust project layout cleanly on branch `rust-rewrite` (preserving `docs/` and existing assets under `public/images/`).
-- [ ] Configure `Cargo.toml` features: switch `database-postgres` → `["database-sqlite", "ai"]`, and add crates for HMAC/SHA256 (DOKU) + local PDF/DOCX text extraction (`lopdf` / `zip` + `quick-xml`).
-- [ ] Configure `.env.example` & `src/config/database.rs` for SQLite WAL + Groq `OpenAiCompatible` AI provider + `DOKU_CLIENT_ID` / `DOKU_SECRET_KEY`.
-- [ ] Verify `cargo check`, `npm install`, `npm run types:check`, and `laravel dev` boot cleanly at `http://127.0.0.1:8000`.
+- [x] Upgrade local Rust toolchain to **`>= 1.99`** (`rustup update`) as required by `laravel-rust = "0.4"`.
+- [x] Install unified Laravel CLI (`curl -fsSL https://laravel.com/install.sh | sh`) and verify `laravel --version`.
+- [x] Scaffold Laravel Rust project layout cleanly on branch `rust-rewrite` (preserving `docs/` and existing assets under `public/images/`).
+- [x] Configure `Cargo.toml` features: switch `database-postgres` → `["database-sqlite"]` (`laravel::ai` belum tersedia di `0.4.0` crates.io, pakai `laravel::http::client` untuk Groq API), and add crates for HMAC/SHA256 (DOKU) + local PDF/DOCX text extraction (`lopdf`, `zip`, `quick-xml`, `hmac`, `sha2`, `base64`).
+- [x] Configure `.env.example`, `src/config/database.rs`, & `src/config/services.rs` for SQLite WAL + Groq (`GROQ_API_KEY`) + DOKU (`DOKU_CLIENT_ID` / `DOKU_SECRET_KEY`).
+- [x] Verify `cargo check`, `npm install`, `npm run types:check`, `npm run build`, `cargo test`, SQLite WAL `migrate --force`, and server boot cleanly.
 
 ### Fase 2 — SQLite WAL Schema, Migrations & Native Auth
 - [ ] Enable built-in framework tables via macros (`laravel::session::table!()`, `laravel::queue::tables!()`).

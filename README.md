@@ -1,84 +1,38 @@
-# Smart Assistant Lecturer (SAL) 🎓🤖
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Smart Assistant Lecturer (SAL) adalah platform penilaian tugas praktikum pemrograman dan basis data berbasis kecerdasan buatan (**Large Language Model - LLM**). Sistem ini dirancang untuk membantu dosen mengoreksi jawaban esai pendek dan sintaks SQL mahasiswa secara otomatis, objektif, dan instan, sekaligus menyediakan antarmuka bagi dosen untuk melakukan penyesuaian nilai (*Human-in-the-Loop*).
+## About Laravel
 
-Sistem ini dikembangkan khusus sebagai bagian dari penelitian Tugas Akhir/Skripsi Program Studi Teknik Informatika, Fakultas Sains dan Teknologi, Universitas Muhammadiyah Bandung.
+Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
 
----
+- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
+- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
+- Expressive [request validation](https://laravel.com/rust/docs/validation).
+- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
+- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
+- [Robust background job processing](https://laravel.com/rust/docs/queues).
+- [Concurrent task management](https://laravel.com/rust/docs/tasks).
+- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
+- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
 
-## 🚀 Fitur Utama
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-1. **Automated Essay & Code Scoring (Penilaian Otomatis):**
-   * Menilai sintaks SQL dan penjelasan konseptual mahasiswa berdasarkan kriteria rubrik yang ditetapkan dosen.
-   * Didukung model bahasa open-weight **GPT-OSS 120B** via **Groq API** dengan latensi rendah.
-   
-2. **Decoupled Middleware Architecture:**
-   * Memisahkan logika platform utama dari vendor API AI (*provider-agnostic*), memungkinkan penggantian model bahasa (seperti Llama 3.3, Qwen) tanpa merusak kode inti sistem.
+## Learning Laravel
 
-3. **Mekanisme Context Grounding:**
-   * Membatasi ruang penalaran LLM secara ketat hanya pada berkas acuan dan aturan toleransi dosen (*Ground Truth*) guna mengeliminasi risiko halusinasi AI (*hallucination mitigation*).
+Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
 
-4. **Lecturer Validation & Override Dashboard:**
-   * Panel khusus dosen untuk meninjau log *Chain-of-Thought (CoT)* AI, membaca justifikasi kualitatif per aspek rubrik, dan melakukan *Manual Override* nilai menggunakan slider interaktif.
+## Contributing
 
-5. **Student Feedback Portal:**
-   * Halaman bagi mahasiswa untuk mengunggah jawaban (mendukung `.pdf`, `.docx`, `.txt`) dan menerima umpan balik terperinci per aspek penilaian secara real-time.
+We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
 
----
+## Code of Conduct
 
-## 🛠️ Stack Teknologi
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-* **Frontend & Backend API:** [Next.js](https://nextjs.org/) (React/TypeScript)
-* **Database & Auth:** [Supabase](https://supabase.com/) (PostgreSQL BaaS)
-* **Hosting Platform:** [Vercel](https://vercel.com/)
-* **AI Inference Service:** [Groq API](https://console.groq.com/)
-* **Document Parser:** [Unpdf](https://github.com/unpdf/unpdf) (Text-based PDF Extraction)
+## Security Vulnerabilities
 
----
+Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
 
-## 📦 Panduan Instalasi Lokal
+## License
 
-### 1. Prasyarat
-* Node.js v18.x atau yang lebih baru
-* NPM atau Yarn
-
-### 2. Kloning Repositori
-```bash
-git clone https://github.com/reyvanpurnama/smart-assistant-lecturer.git
-cd smart-assistant-lecturer
-```
-
-### 3. Konfigurasi Environment Variables
-Buat berkas `.env` di root direktori proyek dan lengkapi variabel berikut:
-```env
-NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
-GROQ_API_KEY=your_groq_api_key
-
-# Opsional: override default model
-LLM_MODEL=openai/gpt-oss-120b
-```
-
-### 4. Instalasi Dependensi & Jalankan Development Server
-```bash
-npm install
-npm run dev
-```
-Buka [http://localhost:3000](http://localhost:3000) pada browser Anda.
-
----
-
-## 📑 Struktur Database (Supabase Schema)
-
-Sistem menggunakan skema tabel PostgreSQL berikut untuk mengelola data:
-* `assignments`: Menyimpan metadata tugas praktikum, soal, *reference context* (ground truth), dan model AI yang digunakan.
-* `rubrics`: Kriteria penilaian tugas yang diinput oleh dosen (nama aspek, bobot, deskripsi kriteria).
-* `submissions`: Menyimpan berkas laporan, NIM/Nama mahasiswa, hasil teks ekstraksi, skor AI, skor akhir (setelah override), status penilaian, serta log *Chain-of-Thought* AI.
-* `rubric_scores`: Nilai rinci dan umpan balik kualitatif untuk setiap aspek kriteria dari masing-masing submission.
-
----
-
-## 📈 Metrik Evaluasi Penelitian (Skripsi)
-Keandalan sistem dievaluasi dengan membandingkan nilai keluaran sistem (AI) terhadap nilai asli dosen (*ground truth*) menggunakan perhitungan statistik:
-* **Quadratic Weighted Kappa (QWK):** Mengukur tingkat kesesuaian/keandalan antar penilai (AI vs Dosen).
-* **Pearson Correlation Coefficient:** Mengukur kekuatan hubungan linier tren nilai dari sistem dan dosen.
+Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).

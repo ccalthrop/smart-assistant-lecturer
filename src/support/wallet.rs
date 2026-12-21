@@ -85,3 +85,45 @@ pub async fn claim_paid_orders_for_user(user: &User) -> laravel::Result<CreditWa
 
     Ok(wallet)
 }
+
+/// Check whether the wallet currently has at least 1 grading credit available.
+pub fn has_available_credit(wallet: &CreditWallet) -> bool {
+    if wallet.monthly_used < wallet.monthly_quota {
+        return true;
+    }
+
+    if wallet.payg_credits <= 0 {
+        return false;
+    }
+
+    let now: laravel::time::Timestamp = laravel::now().into();
+    wallet.payg_expires_at.is_none_or(|exp| exp > now)
+}
+
+/// Deduct 1 grading credit from the educator's wallet (monthly quota first, then valid PAYG).
+pub async fn consume_one_credit(mut wallet: CreditWallet) -> laravel::Result<CreditWallet> {
+    if wallet.monthly_used < wallet.monthly_quota {
+        let next_used = wallet.monthly_used + 1;
+        update!(wallet {
+            monthly_used: next_used,
+        })
+        .await?;
+        return Ok(wallet);
+    }
+
+    let now: laravel::time::Timestamp = laravel::now().into();
+    let payg_valid = wallet.payg_credits > 0 && wallet.payg_expires_at.is_none_or(|exp| exp > now);
+
+    if payg_valid {
+        let next_payg = wallet.payg_credits - 1;
+        update!(wallet {
+            payg_credits: next_payg,
+        })
+        .await?;
+        return Ok(wallet);
+    }
+
+    Err(laravel::Error::msg(
+        "Kuota koreksi bulanan dan kredit Pay-As-You-Go telah habis.",
+    ))
+}

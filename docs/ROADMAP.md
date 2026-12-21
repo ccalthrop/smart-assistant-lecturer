@@ -54,13 +54,13 @@
   - `POST /api/doku/notification`: verify DOKU HMAC signature, mark `payment_orders` as `paid`, credit `credit_wallets` (`pro` 500, `team` 2500, or `payg` +250) idempotently.
 
 ### Fase 4 — Core AI Grading Engine, Document Parser & Queues
-- [ ] Implement Groq `OpenAiCompatible` provider config in `src/config/ai.rs` / `src/app.rs`.
-- [ ] Define `#[derive(Serialize, Deserialize, Schema)]` structured output (`GradingOutput`, `RubricAspectScore`) using `laravel::ai::Agent` with 3-point partial credit policy (`0 / 50 / 100`) & score reconciliation.
-- [ ] Build local document text extractor in `src/support/document_parser.rs` supporting `.txt`, `.sql`, `.py`, `.js`, `.ts`, `.pdf`, and `.docx` uploads stored safely under `storage/app/submissions/`.
-- [ ] Implement queued job `src/jobs/grade_submission.rs` (`#[derive(Queueable)]` + `#[job]`):
-  - Checks educator `credit_wallets` quota (`monthly_used < monthly_quota` or `payg_credits > 0`).
-  - Runs `GradingAgent`, persists `rubric_scores`, `submissions.ai_score`, `final_score`, `cot_log`, and deducts 1 quota/credit atomically.
-- [ ] Add `#[laravel::test]` suite using `GradingAgent::fake()` & `queue::fake()` (zero live AI calls in tests).
+- [x] Implement Groq OpenAI-compatible HTTP client & config (`src/config/services.rs`, `src/support/grading.rs`, using `laravel::http::client` since `laravel::ai` is not yet released in `0.4.0` crates.io).
+- [x] Define structured output (`GradingOutput`, `RubricAspectOutput`) with **3-point partial credit policy (`0 / 50 / 100`)**, tolerant JSON parsing, & weighted score reconciliation (`src/support/grading.rs`).
+- [x] Build local document text extractor in `src/support/document_parser.rs` supporting `.txt`, `.md`, `.sql`, `.py`, `.js`, `.ts`, `.rs`, `.pdf` (`lopdf`), and `.docx` (`zip` + `quick-xml`).
+- [x] Implement queued job `src/jobs/grade_submission.rs` (`#[derive(Queueable)]` + `#[job]`):
+  - Checks educator `credit_wallets` quota (`monthly_used < monthly_quota` or unexpired `payg_credits > 0`) and protects `validated` manual overrides.
+  - Calls Groq JSON mode, persists `rubric_scores`, `submissions.ai_score`, `final_score`, `cot_log`, and deducts 1 quota/credit atomically (`src/support/wallet.rs`).
+- [x] Add `#[laravel::test]` suite in `tests/grading_engine_and_parser.rs` using `laravel::http::client::fake()` & `app.job(...)` (zero live AI calls in tests).
 
 ### Fase 5 — Workspace Pengajar (`/dosen`) & Portal Pelajar (`/mahasiswa`)
 - [ ] Port `WorkspaceShell` (`resources/js/layouts/WorkspaceShell.tsx`) matching the Hero light warm-paper aesthetic + real-time quota bar.

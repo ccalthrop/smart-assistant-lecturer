@@ -1,0 +1,86 @@
+.evaliene-story-inner {
+  width: min(1240px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: clamp(20px, 3dvh, 36px);
+  font-family: var(--font-dm-sans), var(--font-plus-jakarta-sans), Arial, sans-serif;
+}
+
+.evaliene-story-eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  opacity: 0.78;
+}
+
+.evaliene-story-hr {
+  border: 0;
+  border-top: 1px solid var(--story-line);
+  margin: 0;
+  width: 100%;
+}
+
+.evaliene-story-h2 {
+  margin: 0;
+  font-family: var(--font-playfair-display), Georgia, serif;
+  font-size: clamp(48px, 8.2vw, 128px);
+  line-height: 0.92;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+}
+
+.evaliene-story-h2 em {
+  font-style: italic;
+  opacity: 0.68;
+}
+
+.evaliene-story-pillars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: clamp(20px, 3vw, 44px);
+}
+
+.evaliene-story-pillar h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.evaliene-story-pillar p {
+  margin: 0;
+  font-size: clamp(13.5px, 1.25vw, 16px);
+  line-height: 1.65;
+  opacity: 0.78;
+  max-width: 32ch;
+}
+
+.evaliene-story-manifesto {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--font-playfair-display), Georgia, serif;
+  font-size: clamp(19px, 2.2vw, 30px);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.evaliene-story-manifesto.right {
+  margin-left: auto;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .evaliene-story-h2 {
+    font-size: clamp(44px, 12.5vw, 72px);
+  }
+  .evaliene-story-manifesto.right {
+    margin-left: 0;
+    text-align: left;
+  }
+}

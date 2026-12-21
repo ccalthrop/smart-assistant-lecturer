@@ -1,4 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::head::{Head, OgType, TwitterCard};
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, example_middleware};
@@ -11,6 +12,18 @@ pub fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_migrations(migrations())
         .with_schema(laravel::db::schema!("database/schema"))
+        .with_head(|head, config| {
+            head.defaults(
+                Head::new()
+                    .description(
+                        "Platform evaluasi jawaban esai dan kode berbasis Knowledge Grounding, rubrik parsial 3-poin, dan log penalaran transparan untuk pengajar.",
+                    )
+                    .canonical()
+                    .og_type(OgType::Website)
+                    .og_site_name(&config.app.name)
+                    .twitter_card(TwitterCard::SummaryLargeImage),
+            );
+        })
         .with_auth(|auth, _| {
             auth.session::<model::Users<User>>();
         })

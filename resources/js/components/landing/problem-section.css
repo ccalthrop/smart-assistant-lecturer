@@ -1,0 +1,126 @@
+/* Transparent background & auto isolation so Section 02 blends directly with HeroProblemBridge */
+#product.evaliene-section {
+  background: transparent;
+  isolation: auto;
+}
+
+/* Disable inner transform/stacking context so mix-blend-mode blends directly with bridge paper + wave */
+#product .evaliene-section-inner {
+  animation: none;
+  transform: none;
+  z-index: auto;
+}
+
+/* Split-letter editorial inversion ONLY on the top intro elements crossed by the dark wave */
+#product .evaliene-section-eyebrow,
+#product .evaliene-section-h2 {
+  position: relative;
+  z-index: 2;
+  color: #f6f4ee;
+  mix-blend-mode: difference;
+}
+
+#product .evaliene-section-h2 em {
+  color: #9e9b93;
+}
+
+#product .evaliene-section-intro-copy {
+  position: relative;
+  z-index: 2;
+  color: #9a978f;
+  mix-blend-mode: difference;
+}
+
+/* Mobile & Tablet seamless dark wave continuation */
+.evaliene-problem-mobile-wave {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .evaliene-problem-mobile-wave {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 155px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .evaliene-problem-mobile-wave-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+}
+
+.evaliene-problem-rule {
+  height: 1px;
+  background: var(--line);
+  width: 100%;
+}
+
+.evaliene-problem-issues {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid var(--line);
+}
+
+.evaliene-problem-issue {
+  min-height: 245px;
+  padding: 30px 34px 34px 0;
+  position: relative;
+}
+
+.evaliene-problem-issue + .evaliene-problem-issue {
+  border-left: 1px solid var(--line);
+  padding-left: 34px;
+}
+
+.evaliene-problem-issue-number {
+  color: #8a897f;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.evaliene-problem-issue h3 {
+  max-width: 260px;
+  margin: 42px 0 13px;
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.4vw, 31px);
+  line-height: 1.12;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+}
+
+.evaliene-problem-issue p {
+  max-width: 290px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+@media (max-width: 850px) {
+  .evaliene-problem-issues {
+    grid-template-columns: 1fr;
+  }
+  .evaliene-problem-issue {
+    min-height: auto;
+    padding: 24px 0 28px;
+  }
+  .evaliene-problem-issue + .evaliene-problem-issue {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+  }
+  .evaliene-problem-issue h3 {
+    margin-top: 22px;
+    max-width: 420px;
+  }
+  .evaliene-problem-issue p {
+    max-width: 500px;
+  }
+}

@@ -6,9 +6,73 @@
 @source not '../../storage';
 @source not '../../target';
 
-@theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
-    --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+:root {
+    --font-plus-jakarta-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-dm-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-jetbrains-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    --font-playfair-display: 'Playfair Display', Georgia, serif;
+    --font-bodoni-moda: 'Bodoni Moda', Georgia, serif;
+
+    /* Warm Alabaster Paper: low-glare academic reading surface */
+    --background: #f8f9f7;
+    --foreground: #11181c;
+    --card: #ffffff;
+    --card-border: #e2e5e0;
+    --card-foreground: #11181c;
+    /* Deep Academic Forest Emerald: precision, validation, low eye-strain */
+    --brand-primary: #0d6e52;
+    --brand-primary-hover: #0a5841;
+    --brand-secondary: #1e293b;
+    --muted-text: #5a6570;
+    --input-bg: #ffffff;
+    --input-border: #d0d5ce;
+}
+
+.dark {
+    /* Obsidian Slate: focused late-night grading environment */
+    --background: #0b0f10;
+    --foreground: #f1f5f3;
+    --card: #12181a;
+    --card-border: #202a2e;
+    --card-foreground: #f1f5f3;
+    --brand-primary: #10b981;
+    --brand-primary-hover: #059669;
+    --brand-secondary: #94a3b8;
+    --muted-text: #94a3a0;
+    --input-bg: #0b0f10;
+    --input-border: #202a2e;
+}
+
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-border: var(--card-border);
+    --color-card-foreground: var(--card-foreground);
+    --color-brand-primary: var(--brand-primary);
+    --color-brand-primary-hover: var(--brand-primary-hover);
+    --color-brand-secondary: var(--brand-secondary);
+    --color-muted-text: var(--muted-text);
+    --color-input-bg: var(--input-bg);
+    --color-input-border: var(--input-border);
+    --font-sans: var(--font-dm-sans);
+    --font-serif: var(--font-playfair-display);
+    --font-mono: var(--font-jetbrains-mono);
+}
+
+body {
+    background-color: var(--background);
+    color: var(--foreground);
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.25);
+    border-radius: 8px;
 }

@@ -46,12 +46,12 @@
 - [x] Run `cargo run -- migrate --force` and verify with model/auth integration tests (`#[laravel::test]`, `tests/auth_and_models.rs`).
 
 ### Fase 3 — Porting Landing Page, Legal & DOKU Checkout
-- [ ] Configure Google Fonts (`Playfair Display`, `DM Sans`, `Plus Jakarta Sans`, `JetBrains Mono`) and `{{ inertia_head }}` SEO metadata (`laravel::head`) in `resources/views/app.html` & `src/http/handlers/`.
-- [ ] Port all warm-paper landing React components (`HeroSection`, `ProblemSection`, `StoryShowcaseSection`, `FlooWorkspaceStage`, `DisciplinesSection`, `TransparencySection`, `PricingSection`, `FaqSection`, `FinalCtaSection`) into `resources/js/components/landing/` and render `/` (ID) + `/en` (EN).
-- [ ] Port `/syarat-ketentuan` (Terms & Refund Policy + official contacts `reyvan.evann@gmail.com` & `0812-2425-8870`).
-- [ ] Port `/checkout` + Rust backend handlers:
-  - `POST /api/doku/checkout`: sanitize charset (`&` → `dan`), sign `HMACSHA256` request, create `payment_orders` row (`pending`), return Jokul Checkout URL (`loadJokulCheckout` popup modal in `/checkout`).
-  - `POST /api/doku/notification`: verify DOKU HMAC signature, mark `payment_orders` as `paid`, credit `credit_wallets` (`pro` 500, `team` 2500, or `payg` +250).
+- [x] Configure Google Fonts (`Playfair Display`, `DM Sans`, `Plus Jakarta Sans`, `Bodoni Moda`, `JetBrains Mono`) and `{{ inertia_head }}` SEO metadata (`laravel::head`) in `resources/views/app.html` & `src/app.rs` / `src/http/handlers/welcome.rs`.
+- [x] Port all warm-paper landing React components (`HeroSection`, `ProblemSection`, `StoryShowcaseSection`, `FlooWorkspaceStage`, `DisciplinesSection`, `TransparencySection`, `PricingSection`, `FaqSection`, `FinalCtaSection`) into `resources/js/components/landing/` and render `/` (ID) + `/en` (EN).
+- [x] Port `/syarat-ketentuan` (Terms & Refund Policy + official contacts `reyvan.evann@gmail.com` & `0812-2425-8870`).
+- [x] Port `/checkout` + Rust backend handlers (`src/http/handlers/doku.rs`, `src/support/doku.rs`):
+  - `POST /api/doku/checkout`: sanitize charset (`&` → `dan`), enforce authoritative IDR pricing, sign `HMACSHA256` request, create `payment_orders` row (`pending`), return Jokul Checkout URL (`loadJokulCheckout` popup modal in `/checkout`).
+  - `POST /api/doku/notification`: verify DOKU HMAC signature, mark `payment_orders` as `paid`, credit `credit_wallets` (`pro` 500, `team` 2500, or `payg` +250) idempotently.
 
 ### Fase 4 — Core AI Grading Engine, Document Parser & Queues
 - [ ] Implement Groq `OpenAiCompatible` provider config in `src/config/ai.rs` / `src/app.rs`.

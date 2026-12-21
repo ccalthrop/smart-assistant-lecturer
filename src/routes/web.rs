@@ -5,6 +5,9 @@ use crate::http::handlers::{auth, dosen, mahasiswa, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
+    route.get("/en", welcome::show_en);
+    route.get("/syarat-ketentuan", welcome::terms);
+    route.get("/checkout", welcome::checkout);
     route.get("/mahasiswa", mahasiswa::index);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {

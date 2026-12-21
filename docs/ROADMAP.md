@@ -31,8 +31,8 @@
 - [x] Verify `cargo check`, `npm install`, `npm run types:check`, `npm run build`, `cargo test`, SQLite WAL `migrate --force`, and server boot cleanly.
 
 ### Fase 2 — SQLite WAL Schema, Migrations & Native Auth
-- [ ] Enable built-in framework tables via macros (`laravel::session::table!()`, `laravel::queue::tables!()`).
-- [ ] Write forward-only migrations in `database/migrations/` (matching `src/app.rs` `migrations!`):
+- [x] Enable built-in framework tables via macros (`laravel::session::table!()`, `laravel::queue::tables!()`).
+- [x] Write forward-only migrations in `database/migrations/` (matching `src/app.rs` `migrations!`):
   - `users` (`id`, `name`, `email`, `password`, `role` [`educator`/`student`/`admin`], `institution`, `student_id_number`, `remember_token`, timestamps)
   - `credit_wallets` (`user_id`, `plan_id`, `monthly_quota` [default `120`], `monthly_used`, `period_resets_at`, `payg_credits`, `payg_expires_at`)
   - `payment_orders` (`invoice_number`, `user_id` nullable, `buyer_name`, `buyer_email`, `institution`, `plan_id`, `billing_cycle`, `amount_idr`, `provider`, `payment_url`, `status`, `paid_at`, `raw_webhook`)
@@ -41,9 +41,9 @@
   - `submissions` (`assignment_id`, `student_id` nullable, `nim`, `student_name`, `file_path`, `raw_answer_text`, `ai_score`, `final_score`, `status`, `cot_log`)
   - `rubric_scores` (`submission_id`, `aspect_name`, `score`, `feedback_text`)
   - `audit_logs` (`submission_id`, `actor_id`, `actor_name`, `action`, `previous_score`, `new_score`, `reason`)
-- [ ] Implement models & `#[policy]` guards in `src/models/` (`User` with `Authenticatable` + `#[serde(skip)]` on secrets, `AssignmentPolicy`, `SubmissionPolicy`).
-- [ ] Build `/masuk` auth handlers (Register, Login with `auth.attempt(...).throttle(...)`, Logout) + auto-create `credit_wallets` (`120` free quota) + auto-claim any pre-paid `payment_orders` matching user email.
-- [ ] Run `laravel migrate` and verify with model/auth integration tests (`#[laravel::test]`).
+- [x] Implement models & `#[policy]` guards in `src/models/` (`User` with `Authenticatable` + `#[serde(skip)]` on secrets, `CreditWalletPolicy`, `PaymentOrderPolicy`, `AssignmentPolicy`, `SubmissionPolicy`).
+- [x] Build `/masuk` & `/daftar` auth handlers (Register, Login with `auth.attempt(...).throttle(...)`, Logout) + auto-create `credit_wallets` (`120` free quota) + auto-claim any pre-paid `payment_orders` matching user email.
+- [x] Run `cargo run -- migrate --force` and verify with model/auth integration tests (`#[laravel::test]`, `tests/auth_and_models.rs`).
 
 ### Fase 3 — Porting Landing Page, Legal & DOKU Checkout
 - [ ] Configure Google Fonts (`Playfair Display`, `DM Sans`, `Plus Jakarta Sans`, `JetBrains Mono`) and `{{ inertia_head }}` SEO metadata (`laravel::head`) in `resources/views/app.html` & `src/http/handlers/`.

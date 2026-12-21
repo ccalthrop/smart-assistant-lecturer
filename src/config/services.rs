@@ -18,7 +18,10 @@ pub struct Groq {
 
 impl Groq {
     pub fn default_model(&self) -> &str {
-        self.model.as_deref().filter(|s| !s.is_empty()).unwrap_or("llama-3.3-70b-versatile")
+        self.model
+            .as_deref()
+            .filter(|s| !s.is_empty())
+            .unwrap_or("llama-3.3-70b-versatile")
     }
 
     pub fn endpoint(&self) -> &str {
@@ -41,6 +44,8 @@ pub struct Doku {
 
 impl Doku {
     pub fn is_production(&self) -> bool {
-        self.env.as_deref().is_some_and(|value| value.eq_ignore_ascii_case("production"))
+        self.env
+            .as_deref()
+            .is_some_and(|value| value.eq_ignore_ascii_case("production"))
     }
 }

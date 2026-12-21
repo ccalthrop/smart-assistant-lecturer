@@ -1,3 +1,17 @@
+mod assignment;
+mod audit_log;
+mod credit_wallet;
+mod payment_order;
+mod rubric;
+mod rubric_score;
+mod submission;
 mod user;
 
-pub use user::{User, UserFactory};
+pub use assignment::{Assignment, AssignmentFactory, AssignmentPolicy};
+pub use audit_log::{AuditAction, AuditLog, AuditLogFactory};
+pub use credit_wallet::{CreditWallet, CreditWalletFactory, CreditWalletPolicy, PlanId};
+pub use payment_order::{BillingCycle, PaymentOrder, PaymentOrderFactory, PaymentOrderPolicy, PaymentStatus};
+pub use rubric::{Rubric, RubricFactory};
+pub use rubric_score::{RubricScore, RubricScoreFactory};
+pub use submission::{Submission, SubmissionFactory, SubmissionPolicy, SubmissionStatus};
+pub use user::{User, UserFactory, UserRole};

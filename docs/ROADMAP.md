@@ -1,0 +1,77 @@
+# Evaliene — Laravel Rust + SQLite WAL Migration Roadmap
+
+> **Goal:** Rewrite Evaliene's runtime from Next.js + Supabase into a **single-binary Laravel Rust (`0.4.x`) + Inertia v3 (React/TS/Tailwind v4) + SQLite WAL** application hosted on the Biznet VPS (`202.155.136.144`), while keeping the `main` branch live on Vercel during Midtrans review until cutover.
+
+---
+
+## Target Architecture & VPS Efficiency Rules
+
+- **VPS Specs (`202.155.136.144`):** `1 vCPU`, `2.2 GiB RAM` (~`1.0 GiB` available), `3.2 GiB Swap`, `30 GB` free disk; currently hosts `bermadani.id`, `alexa-broadcast`, `manasuka-ledger`, `bermadani-relay`, and `panel`.
+- **Single-Binary Efficiency (`INERTIA_SSR=false`):**
+  - Run **one Rust binary** (`./evaliene`) on `127.0.0.1:3100` managed by PM2 (~`15–25 MB RAM`).
+  - **No Node daemon on VPS** — SEO `<title>`, `<meta>`, Open Graph, and structured data are still rendered server-side by Rust via `laravel::head` (`{{ inertia_head }}` in `resources/views/app.html`). *(Optional `INERTIA_SSR=true` can be enabled later if ever needed.)*
+- **Database (`SQLite WAL`):**
+  - `DB_CONNECTION=sqlite`
+  - `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc&journal_mode=wal&synchronous=normal&busy_timeout=5000`
+  - `0 MB` extra DB daemon RAM, zero contention with Bermadani's MariaDB, concurrent reads alongside background grading writes.
+- **Zero Compilation on VPS:**
+  - All `cargo build --release` + `npm run build` happen in **GitHub Actions** (`ubuntu-latest`), synced via `rsync` to `/var/www/evaliene`.
+- **Local Reference Docs:** `docs/laravel-rust/*.md` & `docs/laravel-rust/skills/*.md`.
+
+---
+
+## Phase Breakdown (Fase 1 – Fase 6)
+
+### Fase 1 — Toolchain Bootstrap & Project Skeleton
+- [ ] Upgrade local Rust toolchain to **`>= 1.99`** (`rustup update`) as required by `laravel-rust = "0.4"`.
+- [ ] Install unified Laravel CLI (`curl -fsSL https://laravel.com/install.sh | sh`) and verify `laravel --version`.
+- [ ] Scaffold Laravel Rust project layout cleanly on branch `rust-rewrite` (preserving `docs/` and existing assets under `public/images/`).
+- [ ] Configure `Cargo.toml` features: switch `database-postgres` → `["database-sqlite", "ai"]`, and add crates for HMAC/SHA256 (DOKU) + local PDF/DOCX text extraction (`lopdf` / `zip` + `quick-xml`).
+- [ ] Configure `.env.example` & `src/config/database.rs` for SQLite WAL + Groq `OpenAiCompatible` AI provider + `DOKU_CLIENT_ID` / `DOKU_SECRET_KEY`.
+- [ ] Verify `cargo check`, `npm install`, `npm run types:check`, and `laravel dev` boot cleanly at `http://127.0.0.1:8000`.
+
+### Fase 2 — SQLite WAL Schema, Migrations & Native Auth
+- [ ] Enable built-in framework tables via macros (`laravel::session::table!()`, `laravel::queue::tables!()`).
+- [ ] Write forward-only migrations in `database/migrations/` (matching `src/app.rs` `migrations!`):
+  - `users` (`id`, `name`, `email`, `password`, `role` [`educator`/`student`/`admin`], `institution`, `student_id_number`, `remember_token`, timestamps)
+  - `credit_wallets` (`user_id`, `plan_id`, `monthly_quota` [default `120`], `monthly_used`, `period_resets_at`, `payg_credits`, `payg_expires_at`)
+  - `payment_orders` (`invoice_number`, `user_id` nullable, `buyer_name`, `buyer_email`, `institution`, `plan_id`, `billing_cycle`, `amount_idr`, `provider`, `payment_url`, `status`, `paid_at`, `raw_webhook`)
+  - `assignments` (`educator_id`, `course_code`, `title`, `question`, `reference_context`, `llm_model`, `due_date`)
+  - `rubrics` (`assignment_id`, `aspect_name`, `weight`, `description`)
+  - `submissions` (`assignment_id`, `student_id` nullable, `nim`, `student_name`, `file_path`, `raw_answer_text`, `ai_score`, `final_score`, `status`, `cot_log`)
+  - `rubric_scores` (`submission_id`, `aspect_name`, `score`, `feedback_text`)
+  - `audit_logs` (`submission_id`, `actor_id`, `actor_name`, `action`, `previous_score`, `new_score`, `reason`)
+- [ ] Implement models & `#[policy]` guards in `src/models/` (`User` with `Authenticatable` + `#[serde(skip)]` on secrets, `AssignmentPolicy`, `SubmissionPolicy`).
+- [ ] Build `/masuk` auth handlers (Register, Login with `auth.attempt(...).throttle(...)`, Logout) + auto-create `credit_wallets` (`120` free quota) + auto-claim any pre-paid `payment_orders` matching user email.
+- [ ] Run `laravel migrate` and verify with model/auth integration tests (`#[laravel::test]`).
+
+### Fase 3 — Porting Landing Page, Legal & DOKU Checkout
+- [ ] Configure Google Fonts (`Playfair Display`, `DM Sans`, `Plus Jakarta Sans`, `JetBrains Mono`) and `{{ inertia_head }}` SEO metadata (`laravel::head`) in `resources/views/app.html` & `src/http/handlers/`.
+- [ ] Port all warm-paper landing React components (`HeroSection`, `ProblemSection`, `StoryShowcaseSection`, `FlooWorkspaceStage`, `DisciplinesSection`, `TransparencySection`, `PricingSection`, `FaqSection`, `FinalCtaSection`) into `resources/js/components/landing/` and render `/` (ID) + `/en` (EN).
+- [ ] Port `/syarat-ketentuan` (Terms & Refund Policy + official contacts `reyvan.evann@gmail.com` & `0812-2425-8870`).
+- [ ] Port `/checkout` + Rust backend handlers:
+  - `POST /api/doku/checkout`: sanitize charset (`&` → `dan`), sign `HMACSHA256` request, create `payment_orders` row (`pending`), return Jokul Checkout URL (`loadJokulCheckout` popup modal in `/checkout`).
+  - `POST /api/doku/notification`: verify DOKU HMAC signature, mark `payment_orders` as `paid`, credit `credit_wallets` (`pro` 500, `team` 2500, or `payg` +250).
+
+### Fase 4 — Core AI Grading Engine, Document Parser & Queues
+- [ ] Implement Groq `OpenAiCompatible` provider config in `src/config/ai.rs` / `src/app.rs`.
+- [ ] Define `#[derive(Serialize, Deserialize, Schema)]` structured output (`GradingOutput`, `RubricAspectScore`) using `laravel::ai::Agent` with 3-point partial credit policy (`0 / 50 / 100`) & score reconciliation.
+- [ ] Build local document text extractor in `src/support/document_parser.rs` supporting `.txt`, `.sql`, `.py`, `.js`, `.ts`, `.pdf`, and `.docx` uploads stored safely under `storage/app/submissions/`.
+- [ ] Implement queued job `src/jobs/grade_submission.rs` (`#[derive(Queueable)]` + `#[job]`):
+  - Checks educator `credit_wallets` quota (`monthly_used < monthly_quota` or `payg_credits > 0`).
+  - Runs `GradingAgent`, persists `rubric_scores`, `submissions.ai_score`, `final_score`, `cot_log`, and deducts 1 quota/credit atomically.
+- [ ] Add `#[laravel::test]` suite using `GradingAgent::fake()` & `queue::fake()` (zero live AI calls in tests).
+
+### Fase 5 — Workspace Pengajar (`/dosen`) & Portal Pelajar (`/mahasiswa`)
+- [ ] Port `WorkspaceShell` (`resources/js/layouts/WorkspaceShell.tsx`) matching the Hero light warm-paper aesthetic + real-time quota bar.
+- [ ] Wire Inertia handlers & React pages:
+  - `GET /dosen`: live KPIs, class/assignment list + 1-click copy link `/mahasiswa?tugas={id}`, filterable submission table, UTF-8 CSV export endpoint.
+  - `GET/POST /dosen/buat-tugas`: multi-subject starter templates (*Ekonomi & Esai*, *Fisika*, *Matematika*, *Informatika & SQL*, *Custom*), `#[laravel::input]` 100% weight validation, and Free-tier `3` active class cap.
+  - `GET/POST /dosen/validasi/{id}`: side-by-side answer + AI reasoning log, aspect sliders, Approve / Manual Override with `audit_logs` entry.
+  - `GET/POST /mahasiswa` & `GET /mahasiswa/hasil/{id}`: unauthenticated student portal accepting `?tugas={id}` pre-selection, multipart upload/text submission, queued grading status polling (or instant completion), and detailed per-criterion rubric feedback.
+
+### Fase 6 — Biznet VPS Production Cutover (`/var/www/evaliene`)
+- [ ] Provision server directories on `202.155.136.144`: `/var/www/evaliene/{public,resources,storage/app}` + production `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `SERVER_HOST=127.0.0.1`, `SERVER_PORT=3100`, `INERTIA_SSR=false`, SQLite WAL path).
+- [ ] Add `.github/workflows/deploy.yml` (modeled after `bermadani/deploy.yml`): build Rust release binary + `npm run build` on `ubuntu-latest` → `rsync` to `/var/www/evaliene` → `./evaliene migrate --force` → PM2 start/restart `evaliene` web server & `evaliene-worker` (`queue:work`, capped memory `--max-memory-restart 256M`).
+- [ ] Configure Nginx virtual host `/etc/nginx/sites-available/evaliene` (`proxy_pass http://127.0.0.1:3100`, max upload size `15M`) and issue SSL via `certbot --nginx -d evaliene.kromiatech.com`.
+- [ ] Point DNS `A record` `evaliene.kromiatech.com` → `202.155.136.144` (only after Midtrans verification or verified smoke test), merge `rust-rewrite` → `main`, and monitor RAM/latency alongside `bermadani.id`.

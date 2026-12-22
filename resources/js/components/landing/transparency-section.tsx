@@ -85,7 +85,15 @@ export function TransparencySection({
 
           <div className="evaliene-trust-actions">
             <Link
-              href={view === "lecturer" ? "/dosen" : "/mahasiswa"}
+              href={
+                view === "lecturer"
+                  ? isId
+                    ? "/dosen"
+                    : "/en/login"
+                  : isId
+                    ? "/mahasiswa"
+                    : "/en/student"
+              }
               className="evaliene-students-cta"
             >
               {view === "lecturer"

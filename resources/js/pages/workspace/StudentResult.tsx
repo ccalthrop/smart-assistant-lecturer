@@ -12,6 +12,7 @@ interface RubricScoreRow {
 }
 
 interface StudentResultProps {
+  locale?: "id" | "en";
   assignment: {
     id: number;
     course_code: string | null;
@@ -33,10 +34,12 @@ interface StudentResultProps {
 }
 
 export default function StudentResult({
+  locale = "id",
   assignment,
   submission,
   rubricScores,
 }: StudentResultProps) {
+  const isEn = locale === "en";
   const isWaiting = submission.status === "pending" || submission.status === "grading";
 
   useEffect(() => {
@@ -53,13 +56,27 @@ export default function StudentResult({
     <div className="min-h-screen bg-[#F6F4EE] text-[#171715]">
       <header className="border-b border-[#DEDBD2] bg-[#F4F2EF]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]">
+          <Link
+            href={isEn ? "/en" : "/"}
+            className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]"
+          >
             <EvalieneBrandMark size={26} />
             <span>Evaliene</span>
           </Link>
-          <Link href={`/mahasiswa?tugas=${assignment.id}`} className="evaliene-app-btn">
-            ← Kirim Jawaban Lain
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={isEn ? `/mahasiswa/hasil/${submission.id}` : `/en/student/results/${submission.id}`}
+              className="rounded-full border border-[#DEDBD2] bg-[#FBFAF8] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
+            >
+              {isEn ? "ID" : "EN"}
+            </Link>
+            <Link
+              href={isEn ? `/en/student?tugas=${assignment.id}` : `/mahasiswa?tugas=${assignment.id}`}
+              className="evaliene-app-btn"
+            >
+              {isEn ? "← Submit Another Answer" : "← Kirim Jawaban Lain"}
+            </Link>
+          </div>
         </div>
       </header>
 

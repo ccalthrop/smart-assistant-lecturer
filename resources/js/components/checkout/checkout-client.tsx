@@ -58,9 +58,17 @@ function formatIdr(amount: number): string {
 
 interface CheckoutClientProps {
   initialIsSandbox?: boolean;
+  locale?: "id" | "en";
 }
 
-export function CheckoutClient({ initialIsSandbox = false }: CheckoutClientProps) {
+export function CheckoutClient({
+  initialIsSandbox = false,
+  locale = "id",
+}: CheckoutClientProps) {
+  const isEn = locale === "en";
+  const homeHref = isEn ? "/en" : "/";
+  const pricingHref = isEn ? "/en#pricing" : "/#pricing";
+  const termsHref = isEn ? "/en/terms" : "/syarat-ketentuan";
   const searchParams =
     typeof window !== "undefined"
       ? new URLSearchParams(window.location.search)
@@ -175,7 +183,7 @@ export function CheckoutClient({ initialIsSandbox = false }: CheckoutClientProps
   return (
     <div className="evaliene-checkout-shell">
       <header className="evaliene-checkout-header">
-        <Link href="/" className="evaliene-checkout-brand" aria-label="Evaliene home">
+        <Link href={homeHref} className="evaliene-checkout-brand" aria-label="Evaliene home">
           <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <rect width="28" height="28" rx="7" fill="#111110" />
             <path
@@ -188,20 +196,31 @@ export function CheckoutClient({ initialIsSandbox = false }: CheckoutClientProps
           <span>Evaliene</span>
         </Link>
 
-        <Link href="/#pricing" className="evaliene-checkout-back">
-          ← Kembali ke Daftar Paket
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link
+            href={isEn ? "/checkout" : "/en/checkout"}
+            className="rounded-full border border-[#DEDBD2] bg-[#FBFAF8] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
+          >
+            {isEn ? "ID" : "EN"}
+          </Link>
+          <Link href={pricingHref} className="evaliene-checkout-back">
+            {isEn ? "← Back to Pricing" : "← Kembali ke Daftar Paket"}
+          </Link>
+        </div>
       </header>
 
       <main className="evaliene-checkout-main">
         <section className="evaliene-checkout-card" aria-labelledby="checkout-title">
-          <div className="evaliene-checkout-eyebrow">Pemesanan Paket · Mata Uang IDR</div>
+          <div className="evaliene-checkout-eyebrow">
+            {isEn ? "Plan Order · Currency IDR" : "Pemesanan Paket · Mata Uang IDR"}
+          </div>
           <h1 id="checkout-title" className="evaliene-checkout-h1">
-            Pesan Paket Evaliene
+            {isEn ? "Order Evaliene Plan" : "Pesan Paket Evaliene"}
           </h1>
           <p className="evaliene-checkout-sub">
-            Seluruh transaksi diproses dalam mata uang Rupiah (IDR) langsung di
-            halaman Evaliene tanpa pengalihan ke situs lain.
+            {isEn
+              ? "All transactions are processed in Indonesian Rupiah (IDR) directly inside Evaliene's checkout popup."
+              : "Seluruh transaksi diproses dalam mata uang Rupiah (IDR) langsung di halaman Evaliene tanpa pengalihan ke situs lain."}
           </p>
 
           <div className="evaliene-checkout-plans" role="radiogroup" aria-label="Pilih paket">
@@ -368,11 +387,13 @@ export function CheckoutClient({ initialIsSandbox = false }: CheckoutClientProps
           </div>
 
           <div className="evaliene-checkout-note">
-            Dengan melanjutkan pemesanan, Anda menyetujui{" "}
-            <Link href="/syarat-ketentuan">
-              Syarat &amp; Ketentuan serta Kebijakan Pengembalian Dana
+            {isEn ? "By continuing, you agree to Evaliene's " : "Dengan melanjutkan pemesanan, Anda menyetujui "}
+            <Link href={termsHref}>
+              {isEn
+                ? "Terms of Service & Refund Policy"
+                : "Syarat & Ketentuan serta Kebijakan Pengembalian Dana"}
             </Link>{" "}
-            Evaliene. Pertanyaan tagihan:{" "}
+            {isEn ? ". Billing support: " : "Evaliene. Pertanyaan tagihan: "}
             <a href="mailto:reyvan.evann@gmail.com">reyvan.evann@gmail.com</a> ·{" "}
             <a
               href="https://wa.me/6281224258870"

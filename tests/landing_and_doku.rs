@@ -41,13 +41,43 @@ async fn landing_legal_and_checkout_pages_render_with_head(app: Application) -> 
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Terms");
+        .component("Terms")
+        .equals("locale", "id");
+
+    app.get("/en/terms")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Terms")
+        .equals("locale", "en");
 
     app.get("/checkout")
         .await
         .assert_ok()
         .assert_inertia()
-        .component("Checkout");
+        .component("Checkout")
+        .equals("locale", "id");
+
+    app.get("/en/checkout")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Checkout")
+        .equals("locale", "en");
+
+    app.get("/en/student")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("workspace/StudentPortal")
+        .equals("locale", "en");
+
+    app.get("/en/login")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("auth/Login")
+        .equals("locale", "en");
 
     Ok(())
 }

@@ -37,7 +37,17 @@ pub async fn terms() -> Page {
             ),
     );
 
-    inertia::render("Terms", props! {})
+    inertia::render("Terms", props! { locale => "id" })
+}
+
+pub async fn terms_en() -> Page {
+    head::merge(
+        Head::new().title("Terms of Service & Refund Policy").description(
+            "Evaliene SaaS terms of service, refund policy, data privacy, and official business contacts.",
+        ),
+    );
+
+    inertia::render("Terms", props! { locale => "en" })
 }
 
 pub async fn checkout(doku: ConfigSection<Doku>) -> Page {
@@ -49,5 +59,17 @@ pub async fn checkout(doku: ConfigSection<Doku>) -> Page {
 
     let is_sandbox = !doku.is_production();
 
-    inertia::render("Checkout", props! { isSandbox => is_sandbox })
+    inertia::render("Checkout", props! { isSandbox => is_sandbox, locale => "id" })
+}
+
+pub async fn checkout_en(doku: ConfigSection<Doku>) -> Page {
+    head::merge(
+        Head::new().title("Plan Checkout (IDR)").description(
+            "Order Evaliene subscription plans or Pay-As-You-Go grading credits in Indonesian Rupiah (IDR).",
+        ),
+    );
+
+    let is_sandbox = !doku.is_production();
+
+    inertia::render("Checkout", props! { isSandbox => is_sandbox, locale => "en" })
 }

@@ -31,6 +31,9 @@ pub struct StoreSubmissionInput {
     #[validate(max_length(40000))]
     pub answer_text: Option<String>,
     #[fill(skip)]
+    #[validate(one_of(["id", "en"]))]
+    pub locale: Option<String>,
+    #[fill(skip)]
     #[validate(
         extensions(
             "txt", "md", "sql", "py", "js", "ts", "tsx", "jsx", "rs", "java", "c", "cpp", "h", "csv", "json", "pdf",
@@ -53,7 +56,20 @@ struct PublicAssignment {
 }
 
 pub async fn index(auth: Auth<User>, Query(query): Query<PortalQuery>) -> laravel::Result<Page> {
-    head::merge(Head::new().title("Portal Pengumpulan Pelajar"));
+    render_portal(auth, query, "id").await
+}
+
+pub async fn index_en(auth: Auth<User>, Query(query): Query<PortalQuery>) -> laravel::Result<Page> {
+    render_portal(auth, query, "en").await
+}
+
+async fn render_portal(auth: Auth<User>, query: PortalQuery, locale: &'static str) -> laravel::Result<Page> {
+    let page_title = if locale == "en" {
+        "Student Submission Portal"
+    } else {
+        "Portal Pengumpulan Pelajar"
+    };
+    head::merge(Head::new().title(page_title));
 
     let user = auth.user().await?;
     let assignments = Assignment::query()
@@ -76,6 +92,7 @@ pub async fn index(auth: Auth<User>, Query(query): Query<PortalQuery>) -> larave
             user => user,
             assignments => public_assignments,
             selectedAssignmentId => selected_id,
+            locale => locale,
         },
     ))
 }
@@ -137,11 +154,28 @@ pub async fn store(auth: Auth<User>, Valid(mut input): Valid<StoreSubmissionInpu
     .dispatch()
     .await?;
 
+    if input.locale.as_deref() == Some("en") {
+        return Ok(redirect!(show_en, &submission));
+    }
+
     Ok(redirect!(show, &submission))
 }
 
 pub async fn show(auth: Auth<User>, submission: Submission) -> laravel::Result<Page> {
-    head::merge(Head::new().title(format!("Hasil Evaluasi #{}", submission.id)));
+    render_result(auth, submission, "id").await
+}
+
+pub async fn show_en(auth: Auth<User>, submission: Submission) -> laravel::Result<Page> {
+    render_result(auth, submission, "en").await
+}
+
+async fn render_result(auth: Auth<User>, submission: Submission, locale: &'static str) -> laravel::Result<Page> {
+    let page_title = if locale == "en" {
+        format!("Evaluation Result #{}", submission.id)
+    } else {
+        format!("Hasil Evaluasi #{}", submission.id)
+    };
+    head::merge(Head::new().title(page_title));
 
     let assignment = Assignment::query()
         .with(Assignment::rubrics)
@@ -158,6 +192,7 @@ pub async fn show(auth: Auth<User>, submission: Submission) -> laravel::Result<P
         "workspace/StudentResult",
         props! {
             user => user,
+            locale => locale,
             assignment => to_public_assignment(assignment),
             submission => props! {
                 id => submission.id,

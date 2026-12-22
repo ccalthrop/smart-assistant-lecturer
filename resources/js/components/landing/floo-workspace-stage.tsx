@@ -517,7 +517,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
               <span>{isId ? "Dalam Kendali Anda." : "In Your Hands."}</span>
             </h3>
 
-            <Link className="cta" id="s6-cta" href="/dosen">
+            <Link className="cta" id="s6-cta" href={isId ? "/dosen" : "/en/login"}>
               {isId ? "Buka Workspace Pengajar" : "Open Educator Studio"}
             </Link>
 
@@ -566,7 +566,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                   ? "Nilai ratusan esai, uraian, dan koding sesuai kunci jawaban Anda. Logika yang benar tetap mendapat kredit parsial."
                   : "Assess hundreds of essays, derivations, and scripts against your answer key. Sound reasoning still earns fair partial credit."}
               </p>
-              <Link href="/dosen">{isId ? "Coba Sekarang" : "Try Studio"}</Link>
+              <Link href={isId ? "/dosen" : "/en/login"}>{isId ? "Coba Sekarang" : "Try Studio"}</Link>
             </div>
 
             <div className="copy" id="s6-copyB">
@@ -576,7 +576,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                   ? "Pantau antrean review, periksa log penalaran tiap aspek, dan setujui nilai akhir kelas sebelum dirilis."
                   : "Monitor your review queue, inspect per-criterion reasoning logs, and approve final grades before release."}
               </p>
-              <Link href="/dosen" style={{ padding: "0 36px" }}>
+              <Link href={isId ? "/dosen" : "/en/login"} style={{ padding: "0 36px" }}>
                 {isId ? "Buka Dashboard" : "Open Dashboard"}
               </Link>
             </div>
@@ -588,7 +588,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                   ? "Tinjau kasus batas, sesuaikan bobot parsial, atau override skor dengan satu klik—lengkap dengan catatan alasan."
                   : "Review edge cases, fine-tune partial credit, or override any score in one click—with a logged rationale."}
               </p>
-              <Link href="/dosen" style={{ padding: "0 36px" }}>
+              <Link href={isId ? "/dosen" : "/en/login"} style={{ padding: "0 36px" }}>
                 {isId ? "Validasi Nilai" : "Review Sign-off"}
               </Link>
             </div>
@@ -600,7 +600,7 @@ export function FlooWorkspaceStage({ isId }: FlooWorkspaceStageProps) {
                   ? "Unduh rekap nilai kelas ke CSV, format siap-unggah LMS & SIAKAD, atau laporan PDF beserta umpan balik tiap pelajar."
                   : "Download class ledgers as CSV, LMS-ready sheets, or PDF reports complete with per-student feedback."}
               </p>
-              <Link href="/dosen" style={{ padding: "0 36px" }}>
+              <Link href={isId ? "/dosen" : "/en/login"} style={{ padding: "0 36px" }}>
                 {isId ? "Lihat Rekap" : "Export Ledger"}
               </Link>
             </div>

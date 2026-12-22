@@ -34,7 +34,7 @@ export function FinalCtaSection({
 
         <div className="evaliene-final-actions">
           <div className="evaliene-final-btns">
-            <Link href="/dosen" className="evaliene-final-pill">
+            <Link href={isIndonesian ? "/dosen" : "/en/login"} className="evaliene-final-pill">
               {finalCta.primaryCta} <span aria-hidden="true">→</span>
             </Link>
           </div>
@@ -92,7 +92,7 @@ export function FinalCtaSection({
               {isIndonesian ? "Bidang Ilmu" : "Disciplines"}
             </a>
             <a href="#pricing">{isIndonesian ? "Harga" : "Pricing"}</a>
-            <Link href="/syarat-ketentuan">
+            <Link href={isIndonesian ? "/syarat-ketentuan" : "/en/terms"}>
               {isIndonesian
                 ? "Syarat, Ketentuan & Refund"
                 : "Terms & Refund Policy"}
@@ -103,11 +103,11 @@ export function FinalCtaSection({
         <div className="evaliene-footer-col">
           <h4>{footer.portalLabel}</h4>
           <div className="evaliene-footer-links">
-            <Link href="/checkout">
+            <Link href={isIndonesian ? "/checkout" : "/en/checkout"}>
               {isIndonesian ? "Pesan Paket (IDR)" : "Order Plan (IDR)"}
             </Link>
-            <Link href="/dosen">{footer.links.lecturer}</Link>
-            <Link href="/mahasiswa">{footer.links.student}</Link>
+            <Link href={isIndonesian ? "/dosen" : "/en/login"}>{footer.links.lecturer}</Link>
+            <Link href={isIndonesian ? "/mahasiswa" : "/en/student"}>{footer.links.student}</Link>
             <Link href={isIndonesian ? "/en" : "/"}>
               {isIndonesian ? "English Version (/en)" : "Versi Indonesia (/)"}
             </Link>

@@ -113,7 +113,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Reasoning logs & CSV export",
       ],
       ctaLabel: "Start Free",
-      ctaHref: "/checkout?plan=free",
+      ctaHref: "/en/checkout?plan=free",
     },
     {
       id: "pro",
@@ -133,7 +133,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Full Student Portal access",
       ],
       ctaLabel: "Open Educator Studio",
-      ctaHref: "/checkout?plan=pro",
+      ctaHref: "/en/checkout?plan=pro",
     },
     {
       id: "team",
@@ -150,7 +150,7 @@ const PLANS: Record<Locale, PlanItem[]> = {
         "Cross-class review & grade ledger",
       ],
       ctaLabel: "Choose Team Plan",
-      ctaHref: "/checkout?plan=team",
+      ctaHref: "/en/checkout?plan=team",
     },
     {
       id: "institution",
@@ -308,7 +308,10 @@ export function PricingSection({ locale }: PricingSectionProps) {
             )}
           </p>
         </div>
-        <Link href="/checkout?plan=payg" className="evaliene-payg-cta">
+        <Link
+          href={isId ? "/checkout?plan=payg" : "/en/checkout?plan=payg"}
+          className="evaliene-payg-cta"
+        >
           {isId ? "Beli Paket Kredit" : "Buy Credit Pack"}{" "}
           <span aria-hidden="true">→</span>
         </Link>

@@ -9,11 +9,15 @@ pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
     route.get("/en", welcome::show_en);
     route.get("/syarat-ketentuan", welcome::terms);
+    route.get("/en/terms", welcome::terms_en);
     route.get("/checkout", welcome::checkout);
+    route.get("/en/checkout", welcome::checkout_en);
 
     route.get("/mahasiswa", mahasiswa::index);
     route.post("/mahasiswa", mahasiswa::store);
     route.get("/mahasiswa/hasil/{submission}", mahasiswa::show);
+    route.get("/en/student", mahasiswa::index_en);
+    route.get("/en/student/results/{submission}", mahasiswa::show_en);
 
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/masuk", auth::show_login);

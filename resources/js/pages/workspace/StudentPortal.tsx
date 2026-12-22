@@ -17,18 +17,22 @@ interface StudentPortalProps {
   user: { id: number; name: string; email: string; student_id_number?: string | null } | null;
   assignments: PublicAssignment[];
   selectedAssignmentId: number | null;
+  locale?: "id" | "en";
 }
 
 export default function StudentPortal({
   user,
   assignments,
   selectedAssignmentId,
+  locale = "id",
 }: StudentPortalProps) {
+  const isEn = locale === "en";
   const form = useForm({
     assignment_id: selectedAssignmentId ?? assignments[0]?.id ?? 0,
     nim: user?.student_id_number ?? "",
     student_name: user?.name ?? "",
     answer_text: "",
+    locale,
     file: null as File | null,
   });
 
@@ -46,18 +50,27 @@ export default function StudentPortal({
     <div className="min-h-screen bg-[#F6F4EE] text-[#171715]">
       <header className="border-b border-[#DEDBD2] bg-[#F4F2EF]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]">
+          <Link
+            href={isEn ? "/en" : "/"}
+            className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]"
+          >
             <EvalieneBrandMark size={26} />
             <span>Evaliene</span>
           </Link>
           <div className="flex items-center gap-2">
+            <Link
+              href={isEn ? "/mahasiswa" : "/en/student"}
+              className="rounded-full border border-[#DEDBD2] bg-[#FBFAF8] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
+            >
+              {isEn ? "ID" : "EN"}
+            </Link>
             {user ? (
               <Link href="/dosen" className="evaliene-app-btn">
                 Workspace
               </Link>
             ) : (
-              <Link href="/masuk" className="evaliene-app-btn">
-                Masuk Pengajar
+              <Link href={isEn ? "/en/login" : "/masuk"} className="evaliene-app-btn">
+                {isEn ? "Educator Sign In" : "Masuk Pengajar"}
               </Link>
             )}
           </div>
@@ -66,18 +79,28 @@ export default function StudentPortal({
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
         <div className="mb-8">
-          <p className="evaliene-ws-kicker">Portal Pengumpulan Tugas</p>
-          <h1 className="evaliene-ws-title">Kirim Jawaban Tugas</h1>
+          <p className="evaliene-ws-kicker">
+            {isEn ? "Student Submission Portal" : "Portal Pengumpulan Tugas"}
+          </p>
+          <h1 className="evaliene-ws-title">
+            {isEn ? "Submit Your Assignment" : "Kirim Jawaban Tugas"}
+          </h1>
           <p className="evaliene-ws-sub">
-            Tidak perlu login. Pilih tugas, unggah berkas (.pdf, .docx, .sql, .py, .txt, dll.) atau ketik jawaban langsung untuk menerima umpan balik berbasis rubrik.
+            {isEn
+              ? "No login required. Pick an active assignment, upload a file (.pdf, .docx, .sql, .py, .txt, etc.) or type your answer to receive rubric-based feedback."
+              : "Tidak perlu login. Pilih tugas, unggah berkas (.pdf, .docx, .sql, .py, .txt, dll.) atau ketik jawaban langsung untuk menerima umpan balik berbasis rubrik."}
           </p>
         </div>
 
         {assignments.length === 0 ? (
           <div className="evaliene-ws-panel text-center py-12">
-            <h2 className="font-serif text-xl text-[#171715]">Belum ada tugas aktif</h2>
+            <h2 className="font-serif text-xl text-[#171715]">
+              {isEn ? "No active assignments yet" : "Belum ada tugas aktif"}
+            </h2>
             <p className="mt-2 text-sm text-[#77766f]">
-              Hubungi dosen atau guru Anda untuk mendapatkan tautan pengumpulan tugas yang aktif.
+              {isEn
+                ? "Ask your educator for an active assignment submission link."
+                : "Hubungi dosen atau guru Anda untuk mendapatkan tautan pengumpulan tugas yang aktif."}
             </p>
           </div>
         ) : (

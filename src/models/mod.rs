@@ -9,7 +9,9 @@ mod user;
 
 pub use assignment::{Assignment, AssignmentFactory, AssignmentPolicy};
 pub use audit_log::{AuditAction, AuditLog, AuditLogFactory};
-pub use credit_wallet::{CreditWallet, CreditWalletFactory, CreditWalletPolicy, PlanId};
+pub use credit_wallet::{
+    CreditWallet, CreditWalletFactory, CreditWalletPolicy, FREE_ACTIVE_ASSIGNMENT_CAP, PlanId, WalletSummary,
+};
 pub use payment_order::{BillingCycle, PaymentOrder, PaymentOrderFactory, PaymentOrderPolicy, PaymentStatus};
 pub use rubric::{Rubric, RubricFactory};
 pub use rubric_score::{RubricScore, RubricScoreFactory};

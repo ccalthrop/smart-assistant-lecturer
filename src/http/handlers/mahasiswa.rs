@@ -1,4 +1,5 @@
 use laravel::auth::Auth;
+use laravel::head::{self, Head};
 use laravel::http::UploadedFile;
 use laravel::inertia::{self, Page, props};
 use laravel::model::create;
@@ -9,7 +10,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 
 use crate::jobs::GradeSubmission;
-use crate::models::{Assignment, Rubric, RubricScore, Submission, SubmissionStatus, User};
+use crate::models::{Assignment, RubricScore, Submission, SubmissionStatus, User};
 use crate::support::document_parser;
 
 #[laravel::query]
@@ -17,7 +18,7 @@ pub struct PortalQuery {
     pub tugas: Option<u64>,
 }
 
-#[laravel::input]
+#[laravel::input(fills = Submission)]
 #[validate(anyone)]
 pub struct StoreSubmissionInput {
     #[validate(min_value(1))]
@@ -26,8 +27,10 @@ pub struct StoreSubmissionInput {
     pub nim: String,
     #[validate(required, max_length(120))]
     pub student_name: String,
+    #[fill(skip)]
     #[validate(max_length(40000))]
     pub answer_text: Option<String>,
+    #[fill(skip)]
     #[validate(
         extensions(
             "txt", "md", "sql", "py", "js", "ts", "tsx", "jsx", "rs", "java", "c", "cpp", "h", "csv", "json", "pdf",
@@ -50,32 +53,17 @@ struct PublicAssignment {
 }
 
 pub async fn index(auth: Auth<User>, Query(query): Query<PortalQuery>) -> laravel::Result<Page> {
-    let user = auth.user().await?;
+    head::merge(Head::new().title("Portal Pengumpulan Pelajar"));
 
+    let user = auth.user().await?;
     let assignments = Assignment::query()
         .filter(Assignment::is_active.eq(true))
+        .with(Assignment::rubrics)
         .order_by(Assignment::id.desc())
         .get()
         .await?;
 
-    let mut public_assignments = Vec::with_capacity(assignments.len());
-    for assignment in assignments {
-        let rubrics = Rubric::query()
-            .filter(Rubric::assignment_id.eq(assignment.id))
-            .order_by(Rubric::id.asc())
-            .get()
-            .await?;
-
-        public_assignments.push(PublicAssignment {
-            id: assignment.id,
-            course_code: assignment.course_code,
-            title: assignment.title,
-            question: assignment.question,
-            due_date: assignment.due_date,
-            rubric_count: rubrics.len(),
-            rubric_names: rubrics.into_iter().map(|r| r.aspect_name).collect(),
-        });
-    }
+    let public_assignments: Vec<PublicAssignment> = assignments.into_iter().map(to_public_assignment).collect();
 
     let selected_id = query
         .tugas
@@ -92,21 +80,19 @@ pub async fn index(auth: Auth<User>, Query(query): Query<PortalQuery>) -> larave
     ))
 }
 
-pub async fn store(auth: Auth<User>, Valid(input): Valid<StoreSubmissionInput>) -> laravel::Result<Redirect> {
-    let assignment = Assignment::query()
+pub async fn store(auth: Auth<User>, Valid(mut input): Valid<StoreSubmissionInput>) -> laravel::Result<Redirect> {
+    let Some(assignment) = Assignment::query()
         .filter(Assignment::id.eq(input.assignment_id) & Assignment::is_active.eq(true))
         .first()
         .await?
-        .or_else(|| None);
-
-    let Some(assignment) = assignment else {
+    else {
         invalid!(assignment_id => "Tugas tidak ditemukan atau sudah tidak aktif.");
     };
 
     let mut stored_file_path: Option<String> = None;
     let mut extracted_text = String::new();
 
-    if let Some(uploaded) = input.file {
+    if let Some(uploaded) = input.file.take() {
         let original_name = uploaded.client_name().to_string();
         let safe_ext = original_name.rsplit('.').next().unwrap_or("txt").to_ascii_lowercase();
         let bytes = uploaded.bytes().await?;
@@ -135,15 +121,13 @@ pub async fn store(auth: Auth<User>, Valid(input): Valid<StoreSubmissionInput>) 
     };
 
     let student_id = auth.id().await?;
-
     let submission = create!(Submission {
         assignment_id: assignment.id,
         student_id,
-        nim: input.nim.trim().to_string(),
-        student_name: input.student_name.trim().to_string(),
         file_path: stored_file_path,
         raw_answer_text: combined_answer,
         status: SubmissionStatus::Pending,
+        ..&input
     })
     .await?;
 
@@ -153,16 +137,15 @@ pub async fn store(auth: Auth<User>, Valid(input): Valid<StoreSubmissionInput>) 
     .dispatch()
     .await?;
 
-    Ok(redirect!(result, submission.id))
+    Ok(redirect!(show, &submission))
 }
 
-pub async fn result(auth: Auth<User>, Params(id): Params<u64>) -> laravel::Result<Page> {
-    let submission = Submission::find(id).await?.or_abort(404)?;
-    let assignment = Assignment::find_or_fail(submission.assignment_id).await?;
-    let rubrics = Rubric::query()
-        .filter(Rubric::assignment_id.eq(assignment.id))
-        .order_by(Rubric::id.asc())
-        .get()
+pub async fn show(auth: Auth<User>, submission: Submission) -> laravel::Result<Page> {
+    head::merge(Head::new().title(format!("Hasil Evaluasi #{}", submission.id)));
+
+    let assignment = Assignment::query()
+        .with(Assignment::rubrics)
+        .find_or_fail(submission.assignment_id)
         .await?;
     let rubric_scores = RubricScore::query()
         .filter(RubricScore::submission_id.eq(submission.id))
@@ -171,21 +154,11 @@ pub async fn result(auth: Auth<User>, Params(id): Params<u64>) -> laravel::Resul
         .await?;
     let user = auth.user().await?;
 
-    let public_assignment = PublicAssignment {
-        id: assignment.id,
-        course_code: assignment.course_code,
-        title: assignment.title,
-        question: assignment.question,
-        due_date: assignment.due_date,
-        rubric_count: rubrics.len(),
-        rubric_names: rubrics.into_iter().map(|r| r.aspect_name).collect(),
-    };
-
     Ok(inertia::render(
         "workspace/StudentResult",
         props! {
             user => user,
-            assignment => public_assignment,
+            assignment => to_public_assignment(assignment),
             submission => props! {
                 id => submission.id,
                 assignment_id => submission.assignment_id,
@@ -202,4 +175,18 @@ pub async fn result(auth: Auth<User>, Params(id): Params<u64>) -> laravel::Resul
             rubricScores => rubric_scores,
         },
     ))
+}
+
+fn to_public_assignment(assignment: Assignment) -> PublicAssignment {
+    let rubric_names: Vec<String> = assignment.rubrics.iter().map(|r| r.aspect_name.clone()).collect();
+
+    PublicAssignment {
+        id: assignment.id,
+        course_code: assignment.course_code,
+        title: assignment.title,
+        question: assignment.question,
+        due_date: assignment.due_date,
+        rubric_count: rubric_names.len(),
+        rubric_names,
+    }
 }

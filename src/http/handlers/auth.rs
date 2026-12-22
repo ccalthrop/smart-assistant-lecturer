@@ -1,5 +1,6 @@
 use laravel::auth::Auth;
 use laravel::hash::Password;
+use laravel::head::{self, Head};
 use laravel::inertia::{self, Inertia, Page, props};
 use laravel::model::create;
 use laravel::prelude::*;
@@ -42,10 +43,14 @@ pub struct RegisterInput {
 
 #[laravel::auth::page(login)]
 pub async fn show_login() -> Page {
+    head::merge(Head::new().title("Masuk"));
+
     inertia::render("auth/Login", props! { initialMode => "login" })
 }
 
 pub async fn show_register() -> Page {
+    head::merge(Head::new().title("Daftar Akun"));
+
     inertia::render("auth/Login", props! { initialMode => "register" })
 }
 

@@ -1,4 +1,4 @@
-import { Head, Link, router } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { ArrowsClockwise, CheckCircle, HourglassMedium, WarningCircle } from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { EvalieneBrandMark } from "@/layouts/WorkspaceShell";
@@ -51,8 +51,6 @@ export default function StudentResult({
 
   return (
     <div className="min-h-screen bg-[#F6F4EE] text-[#171715]">
-      <Head title={`Hasil Evaluasi #${submission.id} — Evaliene`} />
-
       <header className="border-b border-[#DEDBD2] bg-[#F4F2EF]">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]">

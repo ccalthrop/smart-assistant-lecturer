@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Link, useForm } from "@inertiajs/react";
 import { Plus, Trash } from "@phosphor-icons/react";
 import { WorkspaceShell, type WalletSummary } from "@/layouts/WorkspaceShell";
 
@@ -224,8 +224,6 @@ export default function CreateAssignment({
         </Link>
       }
     >
-      <Head title="Buat Tugas & Rubrik — Evaliene" />
-
       <div className="evaliene-ws-header">
         <div>
           <p className="evaliene-ws-kicker">Rancang Acuan Koreksi</p>

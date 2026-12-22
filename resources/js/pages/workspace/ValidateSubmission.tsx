@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Link, useForm } from "@inertiajs/react";
 import { CheckCircle, ClockCounterClockwise } from "@phosphor-icons/react";
 import { useMemo } from "react";
 import { WorkspaceShell, type WalletSummary } from "@/layouts/WorkspaceShell";
@@ -155,8 +155,6 @@ export default function ValidateSubmission({
         </Link>
       }
     >
-      <Head title={`Validasi ${submission.student_name} — Evaliene`} />
-
       <div className="evaliene-ws-header">
         <div>
           <p className="evaliene-ws-kicker">

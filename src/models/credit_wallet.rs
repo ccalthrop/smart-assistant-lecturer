@@ -35,7 +35,34 @@ pub struct CreditWallet {
     pub user: BelongsTo<User>,
 }
 
+pub const FREE_ACTIVE_ASSIGNMENT_CAP: i64 = 3;
+
+#[derive(Clone, Debug, Serialize)]
+pub struct WalletSummary {
+    pub plan_id: PlanId,
+    pub plan_label: &'static str,
+    pub monthly_quota: i64,
+    pub monthly_used: i64,
+    pub payg_credits: i64,
+}
+
 impl CreditWallet {
+    pub fn summary(&self) -> WalletSummary {
+        let plan_label = match self.plan_id {
+            PlanId::Free => "Paket Rintisan (Gratis)",
+            PlanId::Pro => "Paket Pengajar",
+            PlanId::Team => "Paket Tim & Prodi",
+        };
+
+        WalletSummary {
+            plan_id: self.plan_id,
+            plan_label,
+            monthly_quota: self.monthly_quota,
+            monthly_used: self.monthly_used,
+            payg_credits: self.payg_credits,
+        }
+    }
+
     pub fn remaining_monthly(&self) -> i64 {
         (self.monthly_quota - self.monthly_used).max(0)
     }

@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Link, useForm } from '@inertiajs/react';
 import React, { useState } from 'react';
 
 interface LoginPageProps {
@@ -36,8 +36,6 @@ export default function Login({ initialMode = 'login' }: LoginPageProps) {
 
     return (
         <div className="min-h-screen bg-[#FAF7F2] text-[#1C1917] flex flex-col justify-between px-4 py-8 sm:px-6">
-            <Head title={mode === 'login' ? 'Masuk — Evaliene' : 'Daftar — Evaliene'} />
-
             <header className="max-w-5xl w-full mx-auto flex items-center justify-between">
                 <Link href="/" className="inline-flex items-center gap-3 group">
                     <img

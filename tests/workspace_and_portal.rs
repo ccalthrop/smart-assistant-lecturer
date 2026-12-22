@@ -288,7 +288,7 @@ async fn student_portal_accepts_public_upload_dispatches_job_and_renders_result(
         .first_or_fail()
         .await?;
 
-    res.assert_redirect_to_route(mahasiswa::result, submission.id);
+    res.assert_redirect_to_route(mahasiswa::show, &submission);
     assert_eq!(submission.raw_answer_text, "SELECT * FROM prodi;");
     assert!(submission.file_path.is_some());
 

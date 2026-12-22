@@ -1,4 +1,4 @@
-import { Head, Link, useForm } from "@inertiajs/react";
+import { Link, useForm } from "@inertiajs/react";
 import { FileArrowUp, PaperPlaneRight } from "@phosphor-icons/react";
 import { EvalieneBrandMark } from "@/layouts/WorkspaceShell";
 import "@/layouts/workspace-shell.css";
@@ -44,8 +44,6 @@ export default function StudentPortal({
 
   return (
     <div className="min-h-screen bg-[#F6F4EE] text-[#171715]">
-      <Head title="Portal Pengumpulan Pelajar — Evaliene" />
-
       <header className="border-b border-[#DEDBD2] bg-[#F4F2EF]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
           <Link href="/" className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]">

@@ -1,4 +1,4 @@
-import { Head, Link, router } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { Check, Copy, DownloadSimple, MagnifyingGlass } from "@phosphor-icons/react";
 import { useState } from "react";
 import { WorkspaceShell, type WalletSummary } from "@/layouts/WorkspaceShell";
@@ -128,8 +128,6 @@ export default function DosenIndex({
       wallet={wallet}
       exportUrl={exportUrl}
     >
-      <Head title="Ruang Kerja Pengajar — Evaliene" />
-
       <div className="evaliene-ws-header">
         <div>
           <p className="evaliene-ws-kicker">Studio Evaluasi Berbasis Rubrik</p>

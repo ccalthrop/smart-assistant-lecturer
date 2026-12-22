@@ -457,3 +457,90 @@ async fn educator_can_create_inline_classroom_duplicate_assignment_and_export_se
 
     Ok(())
 }
+
+#[laravel::test]
+async fn multi_question_assignment_normalizes_rubrics_and_supports_hybrid_student_answers(
+    app: Application,
+) -> laravel::Result<()> {
+    let _queue = queue::fake();
+    let educator = User::factory().create().await?;
+
+    // Create a 2-question assignment with per-question rubrics (40% + 60%)
+    app.post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .json(json!({
+            "title": "UTS Esai Multi-Soal",
+            "questions": [
+                {
+                    "prompt": "Jelaskan normalisasi 3NF.",
+                    "reference_context": "RAHASIA KUNCI SOAL 1",
+                    "weight": 40,
+                    "rubrics": [
+                        { "aspect_name": "Definisi", "weight": 50, "description": "" },
+                        { "aspect_name": "Contoh", "weight": 50, "description": "" }
+                    ]
+                },
+                {
+                    "prompt": "Tuliskan query agregasi SQL.",
+                    "reference_context": "RAHASIA KUNCI SOAL 2",
+                    "weight": 60,
+                    "rubrics": [
+                        { "aspect_name": "Sintaks", "weight": 100, "description": "" }
+                    ]
+                }
+            ]
+        }))
+        .await
+        .assert_redirect();
+
+    let assignment = Assignment::query()
+        .filter(Assignment::educator_id.eq(educator.id))
+        .with(Assignment::questions)
+        .with(Assignment::rubrics)
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(assignment.questions.len(), 2);
+    assert_eq!(assignment.rubrics.len(), 3);
+    let total_rubric_weight: i64 = assignment.rubrics.iter().map(|r| r.weight).sum();
+    assert_eq!(total_rubric_weight, 100);
+
+    // Public student portal receives both questions and never leaks private reference_context
+    let portal = app.get(format!("/mahasiswa?tugas={}", assignment.id)).await;
+    portal
+        .assert_ok()
+        .assert_inertia()
+        .component("workspace/StudentPortal")
+        .has("assignments.0.questions.1");
+    portal.assert_dont_see("RAHASIA KUNCI SOAL 1");
+    portal.assert_dont_see("RAHASIA KUNCI SOAL 2");
+
+    // Student submits structured per-question answers
+    app.post("/mahasiswa")
+        .from("/mahasiswa")
+        .form([
+            ("assignment_id", assignment.id.to_string()),
+            ("nim", "2309999".to_string()),
+            ("student_name", "Dina Sari".to_string()),
+            (
+                "question_answers",
+                json!([
+                    { "position": 1, "answer": "3NF menghilangkan dependensi transitif." },
+                    { "position": 2, "answer": "SELECT prodi, AVG(ipk) FROM mhs GROUP BY prodi;" }
+                ])
+                .to_string(),
+            ),
+        ])
+        .await
+        .assert_redirect();
+
+    let sub = Submission::query()
+        .filter(Submission::assignment_id.eq(assignment.id))
+        .first_or_fail()
+        .await?;
+
+    assert!(sub.raw_answer_text.contains("[Soal 1]"));
+    assert!(sub.raw_answer_text.contains("[Soal 2]"));
+
+    Ok(())
+}

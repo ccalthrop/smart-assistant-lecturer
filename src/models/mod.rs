@@ -1,4 +1,5 @@
 mod assignment;
+mod assignment_question;
 mod audit_log;
 mod classroom;
 mod credit_wallet;
@@ -9,6 +10,7 @@ mod submission;
 mod user;
 
 pub use assignment::{Assignment, AssignmentFactory, AssignmentPolicy};
+pub use assignment_question::{AssignmentQuestion, AssignmentQuestionFactory};
 pub use audit_log::{AuditAction, AuditLog, AuditLogFactory};
 pub use classroom::{Classroom, ClassroomFactory, ClassroomPolicy};
 pub use credit_wallet::{

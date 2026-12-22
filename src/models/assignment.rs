@@ -2,7 +2,7 @@ use laravel::auth::policy;
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
-use crate::models::{Classroom, Rubric, Submission, User, UserRole};
+use crate::models::{AssignmentQuestion, Classroom, Rubric, Submission, User, UserRole};
 
 #[model]
 pub struct Assignment {
@@ -25,6 +25,8 @@ pub struct Assignment {
     pub educator: BelongsTo<User>,
     #[belongs_to]
     pub classroom: BelongsTo<Option<Classroom>>,
+    #[has_many]
+    pub questions: HasMany<AssignmentQuestion>,
     #[has_many]
     pub rubrics: HasMany<Rubric>,
     #[has_many]

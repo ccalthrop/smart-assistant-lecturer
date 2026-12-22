@@ -12,7 +12,6 @@ const COPY = {
   id: {
     homeHref: "/",
     backLabel: "← Beranda",
-    switchHref: (mode: "login" | "register") => (mode === "login" ? "/en/login" : "/en/register"),
     tabLogin: "Masuk",
     tabRegister: "Daftar",
     loginTitle: "Masuk ke Evaliene",
@@ -42,7 +41,6 @@ const COPY = {
   en: {
     homeHref: "/en",
     backLabel: "← Home",
-    switchHref: (mode: "login" | "register") => (mode === "login" ? "/masuk" : "/daftar"),
     tabLogin: "Sign in",
     tabRegister: "Sign up",
     loginTitle: "Sign in to Evaliene",
@@ -118,20 +116,12 @@ export default function Login({ initialMode = "login", locale = "id" }: LoginPag
           <span>Evaliene</span>
         </Link>
 
-        <div className="flex items-center gap-3">
-          <Link
-            href={t.switchHref(mode)}
-            className="rounded-full border border-[#DEDBD2] bg-[#FBFAF8] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
-          >
-            {locale === "id" ? "EN" : "ID"}
-          </Link>
-          <Link
-            href={t.homeHref}
-            className="text-[13px] font-medium text-[#77766F] transition-colors hover:text-[#171715]"
-          >
-            {t.backLabel}
-          </Link>
-        </div>
+        <Link
+          href={t.homeHref}
+          className="text-[13px] font-medium text-[#77766F] transition-colors hover:text-[#171715]"
+        >
+          {t.backLabel}
+        </Link>
       </header>
 
       <main className="evaliene-auth-card my-10">

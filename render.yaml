@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: evaliene
+    runtime: docker
+    region: singapore
+    plan: free
+    branch: rust-rewrite
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: Evaliene
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_URL
+        value: https://evaliene.kromiatech.com
+      - key: APP_KEY
+        sync: false
+      - key: DB_CONNECTION
+        value: postgres
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_MAX_CONNECTIONS
+        value: "5"
+      - key: SESSION_DRIVER
+        value: database
+      - key: CACHE_STORE
+        value: memory
+      - key: QUEUE_CONNECTION
+        value: sync
+      - key: INERTIA_SSR
+        value: "false"
+      - key: SERVER_MAX_CONNECTIONS
+        value: "1024"
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: DOKU_CLIENT_ID
+        sync: false
+      - key: DOKU_SECRET_KEY
+        sync: false
+      - key: DOKU_ENV
+        value: sandbox

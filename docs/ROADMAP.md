@@ -70,8 +70,9 @@
   - `GET/POST /dosen/validasi/{id}`: side-by-side answer + AI reasoning log, aspect sliders + `0/50/100` quick buttons, Approve / Manual Override with `audit_logs` entry.
   - `GET/POST /mahasiswa` & `GET /mahasiswa/hasil/{id}`: unauthenticated student portal accepting `?tugas={id}` pre-selection, multipart upload/text submission, queued `GradeSubmission` dispatch, automatic status polling, and detailed per-criterion rubric feedback.
 
-### Fase 6 — Biznet VPS Production Cutover (`/var/www/evaliene`)
-- [ ] Provision server directories on `202.155.136.144`: `/var/www/evaliene/{public,resources,storage/app}` + production `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `SERVER_HOST=127.0.0.1`, `SERVER_PORT=3100`, `INERTIA_SSR=false`, SQLite WAL path).
-- [ ] Add `.github/workflows/deploy.yml` (modeled after `bermadani/deploy.yml`): build Rust release binary + `npm run build` on `ubuntu-latest` → `rsync` to `/var/www/evaliene` → `./evaliene migrate --force` → PM2 start/restart `evaliene` web server & `evaliene-worker` (`queue:work`, capped memory `--max-memory-restart 256M`).
-- [ ] Configure Nginx virtual host `/etc/nginx/sites-available/evaliene` (`proxy_pass http://127.0.0.1:3100`, max upload size `15M`) and issue SSL via `certbot --nginx -d evaliene.kromiatech.com`.
-- [ ] Point DNS `A record` `evaliene.kromiatech.com` → `202.155.136.144` (only after Midtrans verification or verified smoke test), merge `rust-rewrite` → `main`, and monitor RAM/latency alongside `bermadani.id`.
+### Fase 6 — Production Deployment (Render Free + Neon Free Postgres Singapore)
+- [x] Enable dual database drivers (`["database-sqlite", "database-postgres"]`) in `Cargo.toml` so local dev uses SQLite WAL and production uses Neon Postgres (`ap-southeast-1`) seamlessly.
+- [x] Configure `middleware.trust_proxies(["*"])` in `src/app.rs` for HTTPS reverse proxy support.
+- [x] Add multi-stage `Dockerfile` (Node 22 Vite build → Rust release binary → minimal `debian:bookworm-slim` runtime running `migrate --force` on boot), `.dockerignore`, and `render.yaml` (`region: singapore`, `plan: free`, `healthCheckPath: /up`, `QUEUE_CONNECTION=sync`, `CACHE_STORE=memory`, `DB_MAX_CONNECTIONS=5`).
+- [x] Verify all 12 migrations apply cleanly on Neon Postgres Singapore (`migrate --force`).
+- [ ] Connect GitHub repo (`rust-rewrite` or merge to `main`) on Render Dashboard, set secret env vars (`APP_KEY`, `DATABASE_URL`, `GROQ_API_KEY`, `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`), and point custom domain `evaliene.kromiatech.com`.

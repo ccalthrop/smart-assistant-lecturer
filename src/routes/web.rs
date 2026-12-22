@@ -10,6 +10,8 @@ pub fn routes(route: &mut Router) {
     route.get("/en", welcome::show_en);
     route.get("/syarat-ketentuan", welcome::terms);
     route.get("/en/terms", welcome::terms_en);
+    route.get("/kebijakan-privasi", welcome::privacy);
+    route.get("/en/privacy", welcome::privacy_en);
     route.get("/checkout", welcome::checkout);
     route.get("/en/checkout", welcome::checkout_en);
 

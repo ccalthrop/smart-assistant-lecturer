@@ -51,6 +51,20 @@ async fn landing_legal_and_checkout_pages_render_with_head(app: Application) -> 
         .component("Terms")
         .equals("locale", "en");
 
+    app.get("/kebijakan-privasi")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Privacy")
+        .equals("locale", "id");
+
+    app.get("/en/privacy")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Privacy")
+        .equals("locale", "en");
+
     app.get("/checkout")
         .await
         .assert_ok()

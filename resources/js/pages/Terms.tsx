@@ -107,9 +107,9 @@ export default function Terms({ locale = "id" }: TermsProps) {
             <h2>5. Privacy &amp; Data Security</h2>
             <p>
               Order information, educator rubrics, reference materials, and student submissions
-              are used strictly for order fulfillment and academic evaluation. Evaliene never
-              sells or distributes user data outside authorized payment and infrastructure
-              providers.
+              are used strictly for order fulfillment and academic evaluation. Full details on data
+              handling and Google Sign-In are available in our{" "}
+              <Link href="/en/privacy">Privacy Policy</Link>.
             </p>
 
             <h2>6. Governing Law</h2>
@@ -212,9 +212,9 @@ export default function Terms({ locale = "id" }: TermsProps) {
             <h2>5. Privasi &amp; Keamanan Data</h2>
             <p>
               Data pemesan, kunci jawaban, serta jawaban pelajar hanya digunakan untuk keperluan
-              pemrosesan pesanan dan evaluasi akademik pengguna. Evaliene tidak menjual atau
-              menyebarluaskan data pengguna kepada pihak ketiga di luar pemrosesan pembayaran dan
-              infrastruktur resmi.
+              pemrosesan pesanan dan evaluasi akademik pengguna. Rincian lengkap pengelolaan data
+              dan akun Google tersedia di{" "}
+              <Link href="/kebijakan-privasi">Kebijakan Privasi</Link>.
             </p>
 
             <h2>6. Hukum yang Berlaku</h2>

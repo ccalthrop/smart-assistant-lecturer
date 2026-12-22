@@ -50,6 +50,28 @@ pub async fn terms_en() -> Page {
     inertia::render("Terms", props! { locale => "en" })
 }
 
+pub async fn privacy() -> Page {
+    head::merge(
+        Head::new()
+            .title("Kebijakan Privasi")
+            .description(
+                "Kebijakan privasi Evaliene mengenai pengelolaan akun Google, berkas jawaban akademik, dan keamanan data pengguna.",
+            ),
+    );
+
+    inertia::render("Privacy", props! { locale => "id" })
+}
+
+pub async fn privacy_en() -> Page {
+    head::merge(
+        Head::new().title("Privacy Policy").description(
+            "Evaliene privacy policy covering Google Sign-In data, academic submissions, AI processing, and user deletion rights.",
+        ),
+    );
+
+    inertia::render("Privacy", props! { locale => "en" })
+}
+
 pub async fn checkout(doku: ConfigSection<Doku>) -> Page {
     head::merge(
         Head::new()

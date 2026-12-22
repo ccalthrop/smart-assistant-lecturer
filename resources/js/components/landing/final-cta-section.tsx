@@ -97,6 +97,9 @@ export function FinalCtaSection({
                 ? "Syarat, Ketentuan & Refund"
                 : "Terms & Refund Policy"}
             </Link>
+            <Link href={isIndonesian ? "/kebijakan-privasi" : "/en/privacy"}>
+              {isIndonesian ? "Kebijakan Privasi" : "Privacy Policy"}
+            </Link>
           </div>
         </div>
 

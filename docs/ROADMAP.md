@@ -70,9 +70,10 @@
   - `GET/POST /dosen/validasi/{id}`: side-by-side answer + AI reasoning log, aspect sliders + `0/50/100` quick buttons, Approve / Manual Override with `audit_logs` entry.
   - `GET/POST /mahasiswa` & `GET /mahasiswa/hasil/{id}`: unauthenticated student portal accepting `?tugas={id}` pre-selection, multipart upload/text submission, queued `GradeSubmission` dispatch, automatic status polling, and detailed per-criterion rubric feedback.
 
-### Fase 6 — Production Deployment (Render Free + Neon Free Postgres Singapore)
-- [x] Enable dual database drivers (`["database-sqlite", "database-postgres"]`) in `Cargo.toml` so local dev uses SQLite WAL and production uses Neon Postgres (`ap-southeast-1`) seamlessly.
+### Fase 6 — Production Deployment (VPS `202.155.136.144` + Neon Free Postgres Singapore)
+- [x] Enable dual database drivers (`["database-sqlite", "database-postgres"]`) in `Cargo.toml` so local dev uses SQLite WAL and production uses Neon Postgres (`ap-southeast-1`, 0 MB DB load on VPS).
 - [x] Configure `middleware.trust_proxies(["*"])` in `src/app.rs` for HTTPS reverse proxy support.
-- [x] Add multi-stage `Dockerfile` (Node 22 Vite build → Rust release binary → minimal `debian:bookworm-slim` runtime running `migrate --force` on boot), `.dockerignore`, and `render.yaml` (`region: singapore`, `plan: free`, `healthCheckPath: /up`, `QUEUE_CONNECTION=sync`, `CACHE_STORE=memory`, `DB_MAX_CONNECTIONS=5`).
+- [x] Provision VPS `202.155.136.144` (`Ubuntu 24.04`, `GLIBC 2.39`): `/var/www/evaliene/{public,resources/views,storage}`, production `.env` (`127.0.0.1:3100`, Neon Postgres, `QUEUE_CONNECTION=sync`, `CACHE_STORE=memory`), `evaliene.service` (`systemd`, `MemoryMax=256M`), and Nginx vhost `/etc/nginx/sites-available/evaliene` (`client_max_body_size 15M`).
 - [x] Verify all 12 migrations apply cleanly on Neon Postgres Singapore (`migrate --force`).
-- [ ] Connect GitHub repo (`rust-rewrite` or merge to `main`) on Render Dashboard, set secret env vars (`APP_KEY`, `DATABASE_URL`, `GROQ_API_KEY`, `DOKU_CLIENT_ID`, `DOKU_SECRET_KEY`), and point custom domain `evaliene.kromiatech.com`.
+- [x] Add `.github/workflows/deploy.yml` (`ubuntu-24.04` matching VPS glibc: `npm run build` + `cargo build --release` → `rsync` → `migrate --force` → `systemctl restart evaliene` + `/up` health check) plus portable `Dockerfile` / `render.yaml`.
+- [ ] Add GitHub repository secrets (`VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`), trigger `Deploy Evaliene to VPS` workflow, then point DNS A record `evaliene.kromiatech.com` → `202.155.136.144` and run `certbot --nginx -d evaliene.kromiatech.com` (after Midtrans review / smoke test).

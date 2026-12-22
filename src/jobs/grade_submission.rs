@@ -55,7 +55,7 @@ impl GradeSubmission {
 
         let config = laravel::config();
         let groq = config.section::<Groq>();
-        let output = match grading::grade_with_groq(&groq, Some(&assignment.llm_model), &prompt).await {
+        let output = match grading::grade_with_groq(groq, Some(&assignment.llm_model), &prompt).await {
             Ok(parsed) => parsed,
             Err(err) => {
                 let err_msg = err.to_string();

@@ -63,12 +63,12 @@
 - [x] Add `#[laravel::test]` suite in `tests/grading_engine_and_parser.rs` using `laravel::http::client::fake()` & `app.job(...)` (zero live AI calls in tests).
 
 ### Fase 5 — Workspace Pengajar (`/dosen`) & Portal Pelajar (`/mahasiswa`)
-- [ ] Port `WorkspaceShell` (`resources/js/layouts/WorkspaceShell.tsx`) matching the Hero light warm-paper aesthetic + real-time quota bar.
-- [ ] Wire Inertia handlers & React pages:
-  - `GET /dosen`: live KPIs, class/assignment list + 1-click copy link `/mahasiswa?tugas={id}`, filterable submission table, UTF-8 CSV export endpoint.
+- [x] Port `WorkspaceShell` (`resources/js/layouts/WorkspaceShell.tsx`, `workspace-shell.css`) matching the Hero light warm-paper aesthetic, landing brand mark, & real-time quota bar.
+- [x] Wire Inertia handlers & React pages (`src/http/handlers/dosen.rs`, `src/http/handlers/mahasiswa.rs`, `resources/js/pages/workspace/`):
+  - `GET /dosen`: live KPIs, class/assignment list + 1-click copy link `/mahasiswa?tugas={id}`, archive/reactivate toggle, filterable submission table, UTF-8 CSV export endpoint (`GET /dosen/ekspor`).
   - `GET/POST /dosen/buat-tugas`: multi-subject starter templates (*Ekonomi & Esai*, *Fisika*, *Matematika*, *Informatika & SQL*, *Custom*), `#[laravel::input]` 100% weight validation, and Free-tier `3` active class cap.
-  - `GET/POST /dosen/validasi/{id}`: side-by-side answer + AI reasoning log, aspect sliders, Approve / Manual Override with `audit_logs` entry.
-  - `GET/POST /mahasiswa` & `GET /mahasiswa/hasil/{id}`: unauthenticated student portal accepting `?tugas={id}` pre-selection, multipart upload/text submission, queued grading status polling (or instant completion), and detailed per-criterion rubric feedback.
+  - `GET/POST /dosen/validasi/{id}`: side-by-side answer + AI reasoning log, aspect sliders + `0/50/100` quick buttons, Approve / Manual Override with `audit_logs` entry.
+  - `GET/POST /mahasiswa` & `GET /mahasiswa/hasil/{id}`: unauthenticated student portal accepting `?tugas={id}` pre-selection, multipart upload/text submission, queued `GradeSubmission` dispatch, automatic status polling, and detailed per-criterion rubric feedback.
 
 ### Fase 6 — Biznet VPS Production Cutover (`/var/www/evaliene`)
 - [ ] Provision server directories on `202.155.136.144`: `/var/www/evaliene/{public,resources,storage/app}` + production `.env` (`APP_ENV=production`, `APP_DEBUG=false`, `SERVER_HOST=127.0.0.1`, `SERVER_PORT=3100`, `INERTIA_SSR=false`, SQLite WAL path).

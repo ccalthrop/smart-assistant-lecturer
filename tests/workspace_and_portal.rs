@@ -1,0 +1,305 @@
+use app::http::handlers::{dosen, mahasiswa};
+use app::jobs::GradeSubmission;
+use app::models::{
+    Assignment, AuditAction, AuditLog, CreditWallet, PlanId, Rubric, RubricScore, Submission, SubmissionStatus, User,
+};
+use laravel::http::client::Attachment;
+use laravel::model::create;
+use laravel::testing::prelude::*;
+use laravel::{queue, storage};
+use serde_json::json;
+
+#[laravel::test]
+async fn educator_creates_assignment_with_100_percent_rubric_and_hits_free_cap(
+    app: Application,
+) -> laravel::Result<()> {
+    let educator = User::factory().create().await?;
+    create!(CreditWallet {
+        user_id: educator.id,
+        plan_id: PlanId::Free,
+        monthly_quota: 120,
+        monthly_used: 0,
+        payg_credits: 0,
+    })
+    .await?;
+
+    // Reject rubric total != 100
+    app.post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .from("/dosen/buat-tugas")
+        .json(json!({
+            "course_code": "IF-101",
+            "title": "Tugas Salah Bobot",
+            "question": "Jelaskan normalisasi.",
+            "rubrics": [
+                { "aspect_name": "Konsep", "weight": 40, "description": "A" },
+                { "aspect_name": "Contoh", "weight": 40, "description": "B" }
+            ]
+        }))
+        .await
+        .assert_status(422)
+        .assert_invalid(&["rubrics"]);
+
+    // Valid assignment creation
+    let res = app
+        .post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .from("/dosen/buat-tugas")
+        .json(json!({
+            "course_code": "IF-204",
+            "title": "Normalisasi 3NF",
+            "question": "Uraikan langkah 1NF hingga 3NF.",
+            "reference_context": "Hilangkan transitive dependency.",
+            "rubrics": [
+                { "aspect_name": "1NF & 2NF", "weight": 40, "description": "Kunci primer tepat." },
+                { "aspect_name": "3NF", "weight": 60, "description": "Tidak ada dependensi transitif." }
+            ]
+        }))
+        .await;
+    res.assert_redirect_to_route(dosen::index, ());
+
+    let created = Assignment::query()
+        .filter(Assignment::educator_id.eq(educator.id))
+        .first_or_fail()
+        .await?;
+    let rubrics = Rubric::query()
+        .filter(Rubric::assignment_id.eq(created.id))
+        .get()
+        .await?;
+    assert_eq!(rubrics.len(), 2);
+
+    // Fill remaining 2 active slots on Free tier (total 3 active)
+    Assignment::factory()
+        .for_(Assignment::educator, &educator)
+        .count(2)
+        .create()
+        .await?;
+
+    // 4th active assignment must be rejected
+    app.post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .from("/dosen/buat-tugas")
+        .json(json!({
+            "course_code": "IF-300",
+            "title": "Tugas Keempat",
+            "question": "Soal keempat.",
+            "rubrics": [{ "aspect_name": "Inti", "weight": 100, "description": "Utama." }]
+        }))
+        .await
+        .assert_status(422)
+        .assert_invalid(&["title"]);
+
+    // Archiving one assignment frees a slot on Free tier
+    app.post(format!("/dosen/tugas/{}/status", created.id))
+        .acting_as(&educator)
+        .from("/dosen")
+        .await
+        .assert_redirect_back();
+
+    let archived = Assignment::find_or_fail(created.id).await?;
+    assert!(!archived.is_active);
+
+    app.post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .from("/dosen/buat-tugas")
+        .json(json!({
+            "course_code": "IF-300",
+            "title": "Tugas Pengganti",
+            "question": "Soal pengganti.",
+            "rubrics": [{ "aspect_name": "Inti", "weight": 100, "description": "Utama." }]
+        }))
+        .await
+        .assert_redirect_to_route(dosen::index, ());
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn dosen_dashboard_csv_export_and_validation_enforce_isolation(app: Application) -> laravel::Result<()> {
+    let owner = User::factory().create().await?;
+    let intruder = User::factory().create().await?;
+
+    let assignment = Assignment::factory()
+        .for_(Assignment::educator, &owner)
+        .state(|a, _| a.course_code("EKO-101").title("Elastisitas"))
+        .create()
+        .await?;
+
+    create!(Rubric {
+        assignment_id: assignment.id,
+        aspect_name: "Konsep",
+        weight: 50,
+        description: "Definisi",
+    })
+    .await?;
+    create!(Rubric {
+        assignment_id: assignment.id,
+        aspect_name: "Analisis",
+        weight: 50,
+        description: "Penerapan",
+    })
+    .await?;
+
+    let submission = Submission::factory()
+        .for_(Submission::assignment, &assignment)
+        .graded(75.0)
+        .state(|s, _| s.nim("23001").student_name("=SUM(1,2) Ani"))
+        .create()
+        .await?;
+
+    create!(RubricScore {
+        submission_id: submission.id,
+        aspect_name: "Konsep",
+        score: 100.0,
+        feedback_text: "Bagus.",
+    })
+    .await?;
+    create!(RubricScore {
+        submission_id: submission.id,
+        aspect_name: "Analisis",
+        score: 50.0,
+        feedback_text: "Perlu contoh.",
+    })
+    .await?;
+
+    // Intruder gets 404 on validation page and POST
+    app.get(format!("/dosen/validasi/{}", submission.id))
+        .acting_as(&intruder)
+        .await
+        .assert_not_found();
+
+    app.post(format!("/dosen/validasi/{}", submission.id))
+        .acting_as(&intruder)
+        .json(json!({ "action": "approve" }))
+        .await
+        .assert_not_found();
+
+    // Owner CSV export contains BOM, escapes formula injection, and omits intruder data
+    let csv_res = app
+        .get(format!("/dosen/ekspor?tugas={}", assignment.id))
+        .acting_as(&owner)
+        .await;
+    csv_res.assert_ok();
+    let csv_text = csv_res.text();
+    assert!(csv_text.starts_with('\u{FEFF}'));
+    assert!(csv_text.contains("'=SUM(1,2) Ani"));
+
+    let validation_url = format!("/dosen/validasi/{}", submission.id);
+
+    // Owner overrides scores and creates audit log
+    app.post(&validation_url)
+        .acting_as(&owner)
+        .from(&validation_url)
+        .json(json!({
+            "action": "override",
+            "reason": "Contoh empiris sudah relevan.",
+            "rubric_scores": [
+                { "aspect_name": "Konsep", "score": 100, "feedback_text": "Sangat tepat." },
+                { "aspect_name": "Analisis", "score": 100, "feedback_text": "Analisis lengkap." }
+            ]
+        }))
+        .await
+        .assert_redirect_back();
+
+    let updated = Submission::find_or_fail(submission.id).await?;
+    assert_eq!(updated.status, SubmissionStatus::Validated);
+    assert_eq!(updated.final_score, Some(100.0));
+
+    let logs = AuditLog::query()
+        .filter(AuditLog::submission_id.eq(submission.id))
+        .get()
+        .await?;
+    assert_eq!(logs.len(), 1);
+    assert_eq!(logs[0].action, AuditAction::Override);
+    assert_eq!(logs[0].previous_score, Some(75.0));
+    assert_eq!(logs[0].new_score, 100.0);
+
+    // Approve action records approve audit entry
+    app.post(&validation_url)
+        .acting_as(&owner)
+        .from(&validation_url)
+        .json(json!({ "action": "approve", "reason": "Final disetujui." }))
+        .await
+        .assert_redirect_back();
+
+    let logs_after = AuditLog::query()
+        .filter(AuditLog::submission_id.eq(submission.id))
+        .order_by(AuditLog::id.desc())
+        .get()
+        .await?;
+    assert_eq!(logs_after.len(), 2);
+    assert_eq!(logs_after[0].action, AuditAction::Approve);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn student_portal_accepts_public_upload_dispatches_job_and_renders_result(
+    app: Application,
+) -> laravel::Result<()> {
+    let queue = queue::fake();
+    let _disk = storage::fake("local")?;
+
+    let educator = User::factory().create().await?;
+    let assignment = Assignment::factory()
+        .for_(Assignment::educator, &educator)
+        .state(|a, _| a.title("Tugas SQL").reference_context("RAHASIA KUNCI DOSEN"))
+        .create()
+        .await?;
+
+    // Unauthenticated portal pre-selects ?tugas={id} and never leaks reference_context
+    let portal = app.get(format!("/mahasiswa?tugas={}", assignment.id)).await;
+    portal
+        .assert_ok()
+        .assert_inertia()
+        .component("workspace/StudentPortal")
+        .equals("selectedAssignmentId", assignment.id);
+    portal.assert_dont_see("RAHASIA KUNCI DOSEN");
+
+    // Empty text and no file fails validation
+    app.post("/mahasiswa")
+        .from("/mahasiswa")
+        .form([
+            ("assignment_id", assignment.id.to_string()),
+            ("nim", "23012345".to_string()),
+            ("student_name", "Raka Pratama".to_string()),
+            ("answer_text", "".to_string()),
+        ])
+        .await
+        .assert_redirect_back_with_errors(&["answer_text"]);
+
+    // Multipart upload succeeds, extracts file text, dispatches GradeSubmission, redirects to result
+    let res = app
+        .post("/mahasiswa")
+        .from("/mahasiswa")
+        .form([
+            ("assignment_id", assignment.id.to_string()),
+            ("nim", "23012345".to_string()),
+            ("student_name", "Raka Pratama".to_string()),
+        ])
+        .attach(
+            "file",
+            Attachment::from_data(b"SELECT * FROM prodi;".to_vec(), "jawaban.sql"),
+        )
+        .await;
+
+    let submission = Submission::query()
+        .filter(Submission::assignment_id.eq(assignment.id))
+        .first_or_fail()
+        .await?;
+
+    res.assert_redirect_to_route(mahasiswa::result, submission.id);
+    assert_eq!(submission.raw_answer_text, "SELECT * FROM prodi;");
+    assert!(submission.file_path.is_some());
+
+    queue.assert_pushed_where::<GradeSubmission>(|job| job.submission_id == submission.id);
+
+    let result_page = app.get(format!("/mahasiswa/hasil/{}", submission.id)).await;
+    result_page
+        .assert_ok()
+        .assert_inertia()
+        .component("workspace/StudentResult");
+    result_page.assert_dont_see("RAHASIA KUNCI DOSEN");
+
+    Ok(())
+}

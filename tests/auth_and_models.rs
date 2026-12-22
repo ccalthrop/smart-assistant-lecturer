@@ -52,8 +52,9 @@ async fn educator_can_register_and_receives_free_120_quota(app: Application) -> 
         .await
         .assert_ok()
         .assert_inertia()
-        .component("workspace/Placeholder")
-        .has("workspace");
+        .component("workspace/DosenIndex")
+        .has("kpis")
+        .has("wallet");
 
     Ok(())
 }

@@ -1,7 +1,11 @@
-import { Link, useForm } from "@inertiajs/react";
+import { Link, router, useForm } from "@inertiajs/react";
 import { ArrowLeft, Plus, Trash } from "@phosphor-icons/react";
 import { useState } from "react";
-import { WorkspaceShell, type WalletSummary } from "@/layouts/WorkspaceShell";
+import {
+  WorkspaceShell,
+  type SidebarClassroom,
+  type WalletSummary,
+} from "@/layouts/WorkspaceShell";
 
 interface UserInfo {
   id: number;
@@ -15,164 +19,66 @@ interface RubricRow {
   description: string;
 }
 
-interface StarterTemplate {
-  key: string;
-  label: string;
+interface PreviousAssignmentOption {
+  id: number;
+  title: string;
+  course_code: string | null;
+  classroom_name: string | null;
+}
+
+interface PrefillAssignment {
+  source_id: number;
   course_code: string;
   title: string;
   question: string;
   reference_context: string;
+  llm_model: string;
   rubrics: RubricRow[];
 }
-
-const STARTER_TEMPLATES: StarterTemplate[] = [
-  {
-    key: "ekonomi",
-    label: "Ekonomi & Esai",
-    course_code: "EKO-101",
-    title: "Analisis Elastisitas Permintaan",
-    question:
-      "Jelaskan perbedaan elastisitas permintaan elastis dan inelastis beserta contoh produk nyata dan dampaknya terhadap strategi harga produsen.",
-    reference_context:
-      "Elastisitas harga permintaan |Ed| > 1 berarti elastis (perubahan jumlah diminta lebih besar daripada perubahan harga); |Ed| < 1 berarti inelastis. Kenaikan harga pada barang inelastis menaikkan total penerimaan.",
-    rubrics: [
-      {
-        aspect_name: "Ketepatan Konsep",
-        weight: 40,
-        description: "Definisi elastis vs inelastis serta rumus/ambang batas |Ed| akurat.",
-      },
-      {
-        aspect_name: "Contoh Empiris",
-        weight: 30,
-        description: "Menyebutkan contoh barang yang relevan dan logis.",
-      },
-      {
-        aspect_name: "Analisis Strategi Harga",
-        weight: 30,
-        description: "Menghubungkan elastisitas dengan dampak ke total penerimaan.",
-      },
-    ],
-  },
-  {
-    key: "fisika",
-    label: "Fisika",
-    course_code: "FIS-102",
-    title: "Hukum II Newton pada Bidang Miring",
-    question:
-      "Sebuah balok bermassa m meluncur pada bidang miring bersudut θ dengan koefisien gesek kinetik μk. Turunkan persamaan percepatan balok dan jelaskan arah tiap gaya.",
-    reference_context:
-      "Komponen gaya berat sejajar bidang: m*g*sin(θ). Gaya normal N = m*g*cos(θ). Gaya gesek fk = μk*N berlawanan arah gerak. Percepatan a = g*(sin(θ) - μk*cos(θ)).",
-    rubrics: [
-      {
-        aspect_name: "Diagram Gaya",
-        weight: 35,
-        description: "Menguraikan gaya berat, gaya normal, dan gaya gesek dengan benar.",
-      },
-      {
-        aspect_name: "Penurunan Matematis",
-        weight: 40,
-        description: "Menerapkan ΣF = m*a secara konsisten hingga persamaan akhir.",
-      },
-      {
-        aspect_name: "Satuan & Interpretasi",
-        weight: 25,
-        description: "Interpretasi fisis saat θ atau μk berubah serta konsistensi satuan.",
-      },
-    ],
-  },
-  {
-    key: "matematika",
-    label: "Matematika",
-    course_code: "MAT-201",
-    title: "Turunan Berantai & Optimasi",
-    question:
-      "Tentukan nilai maksimum lokal dari fungsi f(x) = -x^3 + 3x^2 + 9x menggunakan uji turunan pertama dan kedua beserta langkah penyelesaian lengkap.",
-    reference_context:
-      "f'(x) = -3x^2 + 6x + 9 = -3(x-3)(x+1). Titik stasioner: x = -1 dan x = 3. f''(x) = -6x + 6; di x = 3 nilai f''(3) = -12 < 0 (maksimum lokal), f(3) = 27.",
-    rubrics: [
-      {
-        aspect_name: "Turunan Pertama",
-        weight: 35,
-        description: "Menentukan f'(x) dan titik stasioner dengan tepat.",
-      },
-      {
-        aspect_name: "Uji Jenis Ekstrem",
-        weight: 35,
-        description: "Menggunakan uji turunan kedua atau garis bilangan secara benar.",
-      },
-      {
-        aspect_name: "Kesimpulan Nilai Akhir",
-        weight: 30,
-        description: "Substitusi nilai titik maksimum dan hasil akhir f(3) = 27 benar.",
-      },
-    ],
-  },
-  {
-    key: "informatika",
-    label: "Informatika & SQL",
-    course_code: "IF-204",
-    title: "Query Agregasi & Normalisasi SQL",
-    question:
-      "Tuliskan query SQL untuk menampilkan 5 program studi dengan rata-rata IPK tertinggi dari tabel mahasiswa dan prodi, hanya untuk prodi yang memiliki minimal 10 mahasiswa aktif.",
-    reference_context:
-      "Gunakan JOIN mahasiswa m ON m.prodi_id = p.id, WHERE m.status = 'aktif', GROUP BY p.id, p.nama_prodi, HAVING COUNT(*) >= 10, ORDER BY AVG(m.ipk) DESC LIMIT 5.",
-    rubrics: [
-      {
-        aspect_name: "JOIN & Filter Awal",
-        weight: 30,
-        description: "Relasi antar tabel dan filter mahasiswa aktif di klausa WHERE tepat.",
-      },
-      {
-        aspect_name: "GROUP BY & HAVING",
-        weight: 40,
-        description: "Pengelompokan dan filter agregat minimal 10 memakai HAVING.",
-      },
-      {
-        aspect_name: "Pengurutan & LIMIT",
-        weight: 30,
-        description: "ORDER BY AVG(ipk) DESC dan pembatasan 5 baris akurat.",
-      },
-    ],
-  },
-  {
-    key: "custom",
-    label: "Kosong",
-    course_code: "",
-    title: "",
-    question: "",
-    reference_context: "",
-    rubrics: [
-      { aspect_name: "Ketepatan Konsep", weight: 50, description: "" },
-      { aspect_name: "Kelengkapan Analisis", weight: 50, description: "" },
-    ],
-  },
-];
 
 interface CreateAssignmentProps {
   user: UserInfo;
   wallet: WalletSummary;
   activeCount: number;
   freeCap: number;
+  classrooms: SidebarClassroom[];
+  previousAssignments: PreviousAssignmentOption[];
+  prefill: PrefillAssignment | null;
+  selectedClassroomId: number | null;
 }
+
+const DEFAULT_RUBRICS: RubricRow[] = [
+  { aspect_name: "Ketepatan Konsep", weight: 50, description: "" },
+  { aspect_name: "Kelengkapan Analisis", weight: 50, description: "" },
+];
 
 export default function CreateAssignment({
   user,
   wallet,
   activeCount,
   freeCap,
+  classrooms,
+  previousAssignments,
+  prefill,
+  selectedClassroomId,
 }: CreateAssignmentProps) {
-  const [activeTemplate, setActiveTemplate] = useState<string>("custom");
+  const [classroomMode, setClassroomMode] = useState<string>(
+    selectedClassroomId ? String(selectedClassroomId) : "",
+  );
+
   const form = useForm({
-    course_code: "",
-    title: "",
-    question: "",
-    reference_context: "",
-    llm_model: "llama-3.3-70b-versatile",
+    classroom_id: selectedClassroomId as number | null,
+    new_classroom_name: "",
+    new_classroom_term: "",
+    course_code: prefill?.course_code ?? "",
+    title: prefill?.title ?? "",
+    question: prefill?.question ?? "",
+    reference_context: prefill?.reference_context ?? "",
+    llm_model: prefill?.llm_model ?? "llama-3.3-70b-versatile",
     due_date: "",
-    rubrics: [
-      { aspect_name: "Ketepatan Konsep", weight: 50, description: "" },
-      { aspect_name: "Kelengkapan Analisis", weight: 50, description: "" },
-    ] as RubricRow[],
+    rubrics: (prefill && prefill.rubrics.length > 0
+      ? prefill.rubrics
+      : DEFAULT_RUBRICS) as RubricRow[],
   });
 
   const totalWeight = form.data.rubrics.reduce(
@@ -182,16 +88,25 @@ export default function CreateAssignment({
   const reachedCap = wallet.plan_id === "free" && activeCount >= freeCap;
   const weightBarPct = Math.min(100, Math.max(0, totalWeight));
 
-  function applyTemplate(tpl: StarterTemplate) {
-    setActiveTemplate(tpl.key);
-    form.setData({
-      ...form.data,
-      course_code: tpl.course_code,
-      title: tpl.title,
-      question: tpl.question,
-      reference_context: tpl.reference_context,
-      rubrics: tpl.rubrics.map((r) => ({ ...r })),
-    });
+  function handleClassroomSelect(value: string) {
+    setClassroomMode(value);
+    if (value === "__new__") {
+      form.setData("classroom_id", null);
+    } else if (value === "") {
+      form.setData({
+        ...form.data,
+        classroom_id: null,
+        new_classroom_name: "",
+        new_classroom_term: "",
+      });
+    } else {
+      form.setData({
+        ...form.data,
+        classroom_id: Number(value),
+        new_classroom_name: "",
+        new_classroom_term: "",
+      });
+    }
   }
 
   function updateRubric(idx: number, patch: Partial<RubricRow>) {
@@ -230,15 +145,44 @@ export default function CreateAssignment({
 
   return (
     <WorkspaceShell
-      breadcrumb="Buat Tugas"
+      breadcrumb={prefill ? "Duplikasi Tugas" : "Buat Tugas"}
       educatorName={user.name}
       educatorEmail={user.email}
       wallet={wallet}
+      classrooms={classrooms}
       rightActions={
-        <Link href="/dosen" className="evaliene-app-btn">
-          <ArrowLeft size={14} />
-          <span>Ringkasan</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          {previousAssignments.length > 0 && (
+            <select
+              aria-label="Isi dari tugas sebelumnya"
+              value={prefill ? String(prefill.source_id) : ""}
+              onChange={(e) => {
+                const id = e.target.value;
+                if (!id) {
+                  router.visit("/dosen/buat-tugas");
+                } else {
+                  const kelasSuffix =
+                    selectedClassroomId ? `&kelas=${selectedClassroomId}` : "";
+                  router.visit(`/dosen/buat-tugas?salin=${id}${kelasSuffix}`);
+                }
+              }}
+              className="max-w-[220px] rounded-full border border-[#DEDBD2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#55594A] focus:border-[#171715] focus:outline-none"
+            >
+              <option value="">Isi dari tugas sebelumnya…</option>
+              {previousAssignments.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.course_code ? `[${item.course_code}] ` : ""}
+                  {item.title}
+                  {item.classroom_name ? ` — ${item.classroom_name}` : ""}
+                </option>
+              ))}
+            </select>
+          )}
+          <Link href="/dosen" className="evaliene-app-btn">
+            <ArrowLeft size={14} />
+            <span>Ringkasan</span>
+          </Link>
+        </div>
       }
     >
       <div className="mx-auto max-w-6xl space-y-5">
@@ -246,7 +190,7 @@ export default function CreateAssignment({
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#E3D5C5] bg-[#FAF4EC] px-4 py-3 text-[13px] text-[#5F442E]">
             <span>
               <strong>
-                Kuota kelas aktif penuh ({activeCount}/{freeCap}).
+                Kuota tugas aktif penuh ({activeCount}/{freeCap}).
               </strong>{" "}
               Arsipkan tugas lama atau tingkatkan paket untuk membuat tugas baru.
             </span>
@@ -259,31 +203,86 @@ export default function CreateAssignment({
           </div>
         )}
 
-        {/* Quick Template Strip */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#969089] mr-1">
-            Template:
-          </span>
-          {STARTER_TEMPLATES.map((tpl) => (
-            <button
-              key={tpl.key}
-              type="button"
-              onClick={() => applyTemplate(tpl)}
-              className={`rounded-full border px-3 py-1 text-[12px] font-medium transition-colors ${
-                activeTemplate === tpl.key
-                  ? "border-[#171715] bg-[#171715] text-[#F6F4EE]"
-                  : "border-[#DEDBD2] bg-white text-[#55594A] hover:border-[#171715] hover:text-[#171715]"
-              }`}
+        {prefill && (
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#E2E3D9] bg-[#F3F4EE] px-4 py-2.5 text-[12.5px] text-[#454A39]">
+            <span>
+              Disalin dari <strong>{prefill.title}</strong> — menyimpan akan membuat tugas dan
+              tautan pengumpulan baru sehingga jawaban pelajar tetap terpisah.
+            </span>
+            <Link
+              href="/dosen/buat-tugas"
+              className="font-medium underline underline-offset-4 hover:text-[#171715]"
             >
-              {tpl.label}
-            </button>
-          ))}
-        </div>
+              Mulai kosong
+            </Link>
+          </div>
+        )}
 
         {/* Calm 2-Column Builder */}
         <form onSubmit={submit} className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           {/* Left: Assignment Details */}
           <section className="space-y-4 rounded-[16px] border border-[#E6E3DA] bg-white p-5 lg:col-span-7">
+            {/* Optional Classroom Container (Apple Notes model) */}
+            <div className="rounded-[12px] border border-[#EFEDE9] bg-[#FBFAF8] p-3.5 space-y-3">
+              <div>
+                <label htmlFor="classroom_select" className={labelClass}>
+                  Kelas (Opsional)
+                </label>
+                <select
+                  id="classroom_select"
+                  value={classroomMode}
+                  onChange={(e) => handleClassroomSelect(e.target.value)}
+                  className={inputClass}
+                >
+                  <option value="">Tanpa kelas (tugas lepas)</option>
+                  {classrooms
+                    .filter((c) => !c.is_archived)
+                    .map((cls) => (
+                      <option key={cls.id} value={cls.id}>
+                        {cls.name}
+                        {cls.academic_term ? ` · ${cls.academic_term}` : ""}
+                      </option>
+                    ))}
+                  <option value="__new__">+ Buat kelas baru…</option>
+                </select>
+                {form.errors.classroom_id && (
+                  <p className="mt-1 text-xs text-[#7A271A]">{form.errors.classroom_id}</p>
+                )}
+              </div>
+
+              {classroomMode === "__new__" && (
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="new_classroom_name" className={labelClass}>
+                      Nama Kelas *
+                    </label>
+                    <input
+                      id="new_classroom_name"
+                      type="text"
+                      required
+                      value={form.data.new_classroom_name}
+                      onChange={(e) => form.setData("new_classroom_name", e.target.value)}
+                      placeholder="Basis Data IF-2A"
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="new_classroom_term" className={labelClass}>
+                      Semester / Tahun (Opsional)
+                    </label>
+                    <input
+                      id="new_classroom_term"
+                      type="text"
+                      value={form.data.new_classroom_term}
+                      onChange={(e) => form.setData("new_classroom_term", e.target.value)}
+                      placeholder="2026/2027 Ganjil"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label htmlFor="course_code" className={labelClass}>

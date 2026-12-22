@@ -4,11 +4,17 @@ import {
   ArrowCounterClockwise,
   Check,
   Copy,
+  CopySimple,
   DownloadSimple,
   MagnifyingGlass,
+  Plus,
 } from "@phosphor-icons/react";
 import { useState } from "react";
-import { WorkspaceShell, type WalletSummary } from "@/layouts/WorkspaceShell";
+import {
+  WorkspaceShell,
+  type SidebarClassroom,
+  type WalletSummary,
+} from "@/layouts/WorkspaceShell";
 
 interface UserInfo {
   id: number;
@@ -30,6 +36,8 @@ interface DashboardKpis {
 
 interface AssignmentSummary {
   id: number;
+  classroom_id: number | null;
+  classroom_name: string | null;
   course_code: string | null;
   title: string;
   is_active: boolean;
@@ -58,9 +66,11 @@ interface DosenIndexProps {
   user: UserInfo;
   wallet: WalletSummary;
   kpis: DashboardKpis;
+  classrooms: SidebarClassroom[];
   assignments: AssignmentSummary[];
   submissions: SubmissionSummary[];
   filters: {
+    kelas?: number | null;
     tugas?: number | null;
     status?: string | null;
     q?: string | null;
@@ -88,6 +98,7 @@ export default function DosenIndex({
   user,
   wallet,
   kpis,
+  classrooms,
   assignments,
   submissions,
   filters,
@@ -96,16 +107,22 @@ export default function DosenIndex({
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [searchText, setSearchText] = useState(filters.q ?? "");
 
+  const selectedKelas = filters.kelas ? String(filters.kelas) : "";
+  const activeClassroom = filters.kelas
+    ? classrooms.find((c) => c.id === filters.kelas) ?? null
+    : null;
   const selectedTugas = filters.tugas ? String(filters.tugas) : "";
   const selectedStatus = filters.status ?? "all";
   const remainingQuota =
     Math.max(0, wallet.monthly_quota - wallet.monthly_used) + wallet.payg_credits;
 
-  function applyFilters(next: { tugas?: string; status?: string; q?: string }) {
+  function applyFilters(next: { kelas?: string; tugas?: string; status?: string; q?: string }) {
     const params: Record<string, string> = {};
+    const kelas = next.kelas ?? selectedKelas;
     const tugas = next.tugas ?? selectedTugas;
     const status = next.status ?? selectedStatus;
     const q = (next.q ?? searchText).trim();
+    if (kelas) params.kelas = kelas;
     if (tugas) params.tugas = tugas;
     if (status && status !== "all") params.status = status;
     if (q) params.q = q;
@@ -131,12 +148,75 @@ export default function DosenIndex({
 
   return (
     <WorkspaceShell
-      breadcrumb="Ringkasan"
+      breadcrumb={activeClassroom ? activeClassroom.name : "Ringkasan"}
       educatorName={user.name}
       educatorEmail={user.email}
       wallet={wallet}
+      classrooms={classrooms}
+      activeClassroomId={activeClassroom?.id ?? null}
+      rightActions={
+        <Link
+          href={
+            activeClassroom
+              ? `/dosen/buat-tugas?kelas=${activeClassroom.id}`
+              : "/dosen/buat-tugas"
+          }
+          className="evaliene-app-btn primary"
+        >
+          <Plus size={14} weight="bold" />
+          <span>Buat Tugas</span>
+        </Link>
+      }
     >
       <div className="mx-auto max-w-6xl space-y-6">
+        {activeClassroom && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#E6E3DA] bg-white px-5 py-3.5">
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="font-serif text-[20px] leading-tight text-[#171715]">
+                  {activeClassroom.name}
+                </h1>
+                {activeClassroom.academic_term && (
+                  <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 font-mono text-[10.5px] text-[#55594A]">
+                    {activeClassroom.academic_term}
+                  </span>
+                )}
+                {activeClassroom.is_archived && (
+                  <span className="rounded-full bg-[#FAF1ED] px-2.5 py-0.5 font-mono text-[10.5px] text-[#7A271A]">
+                    Arsip
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <a
+                href={`/dosen/ekspor?kelas=${activeClassroom.id}`}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#171715] transition-colors hover:border-[#171715]"
+              >
+                <DownloadSimple size={14} />
+                <span>Rekap Nilai Kelas (CSV)</span>
+              </a>
+              <button
+                type="button"
+                onClick={() => router.post(`/dosen/kelas/${activeClassroom.id}/arsip`)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-3.5 py-1.5 text-[12px] font-medium text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
+              >
+                {activeClassroom.is_archived ? (
+                  <>
+                    <ArrowCounterClockwise size={13} />
+                    <span>Aktifkan Kelas</span>
+                  </>
+                ) : (
+                  <>
+                    <Archive size={13} />
+                    <span>Arsipkan Kelas</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        )}
         {wallet.plan_id === "free" && kpis.active_assignments >= freeCap && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#E3D5C5] bg-[#FAF4EC] px-4 py-3 text-[13px] text-[#5F442E]">
             <span>
@@ -276,6 +356,11 @@ export default function DosenIndex({
                         <span className="truncate text-[14px] font-semibold text-[#171715]">
                           {assignment.title}
                         </span>
+                        {!activeClassroom && assignment.classroom_name && (
+                          <span className="rounded-full bg-[#F1EFE8] px-2 py-0.5 text-[10.5px] font-medium text-[#55594A]">
+                            {assignment.classroom_name}
+                          </span>
+                        )}
                         {!assignment.is_active && (
                           <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 font-mono text-[10px] uppercase text-[#77766F]">
                             Arsip
@@ -317,6 +402,14 @@ export default function DosenIndex({
                           </>
                         )}
                       </button>
+
+                      <Link
+                        href={`/dosen/buat-tugas?salin=${assignment.id}`}
+                        title="Duplikasi untuk kelas atau semester baru"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DEDBD2] bg-white text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
+                      >
+                        <CopySimple size={14} />
+                      </Link>
 
                       <a
                         href={`/dosen/ekspor?tugas=${assignment.id}`}

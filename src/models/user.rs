@@ -6,7 +6,7 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::{Deserialize, Serialize};
 
-use crate::models::{Assignment, CreditWallet, PaymentOrder};
+use crate::models::{Assignment, Classroom, CreditWallet, PaymentOrder};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
@@ -40,6 +40,8 @@ pub struct User {
     pub credit_wallet: HasOne<Option<CreditWallet>>,
     #[has_many(foreign_key = "educator_id")]
     pub assignments: HasMany<Assignment>,
+    #[has_many(foreign_key = "educator_id")]
+    pub classrooms: HasMany<Classroom>,
     #[has_many]
     pub payment_orders: HasMany<PaymentOrder>,
 }

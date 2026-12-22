@@ -1,6 +1,7 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import {
   CreditCard,
+  FolderSimple,
   House,
   List,
   Plus,
@@ -19,11 +20,21 @@ export interface WalletSummary {
   payg_credits: number;
 }
 
+export interface SidebarClassroom {
+  id: number;
+  name: string;
+  academic_term?: string | null;
+  is_archived: boolean;
+  assignment_count?: number;
+}
+
 interface WorkspaceShellProps {
   breadcrumb: string;
   educatorName: string;
   educatorEmail: string;
   wallet: WalletSummary;
+  classrooms?: SidebarClassroom[];
+  activeClassroomId?: number | null;
   exportUrl?: string;
   defaultCollapsed?: boolean;
   rightActions?: ReactNode;
@@ -51,6 +62,8 @@ export function WorkspaceShell({
   educatorName,
   educatorEmail,
   wallet,
+  classrooms = [],
+  activeClassroomId = null,
   defaultCollapsed = false,
   rightActions,
   children,
@@ -152,20 +165,51 @@ export function WorkspaceShell({
         <nav className="evaliene-app-nav" aria-label="Navigasi Workspace">
           {navItems.map((item) => {
             const Icon = item.icon;
+            const isRingkasan = item.href === "/dosen";
+            const active = isRingkasan ? item.active && activeClassroomId === null : item.active;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 title={collapsed ? item.label : undefined}
-                className={`evaliene-app-nav-item ${item.active ? "active" : ""}`}
+                className={`evaliene-app-nav-item ${active ? "active" : ""}`}
                 onClick={() => setMobileOpen(false)}
               >
-                <Icon size={17} weight={item.active ? "fill" : "regular"} />
+                <Icon size={17} weight={active ? "fill" : "regular"} />
                 <span className="evaliene-app-nav-text">{item.label}</span>
               </Link>
             );
           })}
         </nav>
+
+        {classrooms.length > 0 && (
+          <div className="evaliene-app-nav-text mt-5">
+            <div className="evaliene-app-nav-label">Kelas</div>
+            <nav className="evaliene-app-nav" aria-label="Daftar Kelas">
+              {classrooms.map((cls) => {
+                const isActive = activeClassroomId === cls.id;
+                return (
+                  <Link
+                    key={cls.id}
+                    href={`/dosen?kelas=${cls.id}`}
+                    className={`evaliene-app-nav-item ${isActive ? "active" : ""}`}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    <FolderSimple size={16} weight={isActive ? "fill" : "regular"} />
+                    <span className="truncate">{cls.name}</span>
+                    {cls.is_archived ? (
+                      <span className="evaliene-app-nav-badge">arsip</span>
+                    ) : cls.assignment_count !== undefined ? (
+                      <span className="evaliene-app-nav-badge tabular-nums">
+                        {cls.assignment_count}
+                      </span>
+                    ) : null}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        )}
 
         <div className="evaliene-app-sidebar-bottom">
           <Link

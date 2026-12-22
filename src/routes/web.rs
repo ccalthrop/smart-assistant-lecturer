@@ -2,8 +2,8 @@ use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
 use crate::http::handlers::{
-    assignment_status, assignments, auth, billing, dosen, grade_exports, mahasiswa, social, submission_validations,
-    welcome,
+    assignment_status, assignments, auth, billing, classroom_status, dosen, grade_exports, mahasiswa, social,
+    submission_validations, welcome,
 };
 
 pub fn routes(route: &mut Router) {
@@ -41,6 +41,7 @@ pub fn routes(route: &mut Router) {
         route.get("/dosen/buat-tugas", assignments::create);
         route.post("/dosen/buat-tugas", assignments::store);
         route.post("/dosen/tugas/{assignment}/status", assignment_status::store);
+        route.post("/dosen/kelas/{classroom}/arsip", classroom_status::store);
         route.get("/dosen/validasi/{submission}", submission_validations::show);
         route.post("/dosen/validasi/{submission}", submission_validations::store);
     });

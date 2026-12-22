@@ -347,3 +347,113 @@ async fn educator_billing_page_renders_wallet_and_own_orders(app: Application) -
 
     Ok(())
 }
+
+#[laravel::test]
+async fn educator_can_create_inline_classroom_duplicate_assignment_and_export_semester_csv(
+    app: Application,
+) -> laravel::Result<()> {
+    let educator = User::factory().create().await?;
+
+    // 1. Create first assignment with inline new classroom
+    let res1 = app
+        .post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .json(json!({
+            "new_classroom_name": "Basis Data IF-2A",
+            "new_classroom_term": "2026/2027 Ganjil",
+            "course_code": "IF-204",
+            "title": "Tugas 1 Normalisasi",
+            "question": "Jelaskan bentuk normal 3NF.",
+            "reference_context": "Tidak ada dependensi transitif.",
+            "rubrics": [
+                { "aspect_name": "Konsep", "weight": 60, "description": "Akurat" },
+                { "aspect_name": "Contoh", "weight": 40, "description": "Relevan" }
+            ]
+        }))
+        .await;
+
+    let classroom = app::models::Classroom::query()
+        .filter(app::models::Classroom::educator_id.eq(educator.id))
+        .first_or_fail()
+        .await?;
+    assert_eq!(classroom.name, "Basis Data IF-2A");
+    res1.assert_redirect_to(format!("/dosen?kelas={}", classroom.id));
+
+    let first_assignment = Assignment::query()
+        .filter(Assignment::educator_id.eq(educator.id))
+        .first_or_fail()
+        .await?;
+    assert_eq!(first_assignment.classroom_id, Some(classroom.id));
+
+    // 2. Opening ?salin={id} prefills question + rubrics cleanly
+    app.get(format!("/dosen/buat-tugas?salin={}", first_assignment.id))
+        .acting_as(&educator)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("workspace/CreateAssignment")
+        .equals("prefill.source_id", first_assignment.id)
+        .equals("prefill.title", "Tugas 1 Normalisasi")
+        .equals("prefill.rubrics.0.aspect_name", "Konsep");
+
+    // 3. Create second assignment inside the same classroom
+    app.post("/dosen/buat-tugas")
+        .acting_as(&educator)
+        .json(json!({
+            "classroom_id": classroom.id,
+            "title": "UTS Basis Data",
+            "question": "Buat query SQL agregasi.",
+            "rubrics": [{ "aspect_name": "Query", "weight": 100, "description": "" }]
+        }))
+        .await
+        .assert_redirect_to(format!("/dosen?kelas={}", classroom.id));
+
+    let second_assignment = Assignment::query()
+        .filter(
+            Assignment::educator_id.eq(educator.id) & Assignment::title.eq("UTS Basis Data"),
+        )
+        .first_or_fail()
+        .await?;
+
+    // 4. Add submissions for same student across both assignments -> semester CSV matrix
+    Submission::factory()
+        .for_(Submission::assignment, &first_assignment)
+        .state(|s, _| {
+            s.nim("2301001")
+                .student_name("Raka Pratama")
+                .final_score(80.0)
+                .status(SubmissionStatus::Validated)
+        })
+        .create()
+        .await?;
+
+    Submission::factory()
+        .for_(Submission::assignment, &second_assignment)
+        .state(|s, _| {
+            s.nim("2301001")
+                .student_name("Raka Pratama")
+                .final_score(90.0)
+                .status(SubmissionStatus::Validated)
+        })
+        .create()
+        .await?;
+
+    let csv = app
+        .get(format!("/dosen/ekspor?kelas={}", classroom.id))
+        .acting_as(&educator)
+        .await;
+    csv.assert_ok();
+    csv.assert_see("NIM/NIS,Nama Pelajar,Tugas 1 Normalisasi,UTS Basis Data,Rata-rata");
+    csv.assert_see("2301001,Raka Pratama,80.0,90.0,85.0");
+
+    // 5. Archiving classroom toggles is_archived
+    app.post(format!("/dosen/kelas/{}/arsip", classroom.id))
+        .acting_as(&educator)
+        .await
+        .assert_redirect();
+
+    let archived = app::models::Classroom::find_or_fail(classroom.id).await?;
+    assert!(archived.is_archived);
+
+    Ok(())
+}

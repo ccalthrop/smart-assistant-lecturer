@@ -33,9 +33,10 @@ Evaliene membantu **pengajar** (dosen, guru SMA/SMK, asisten dosen, tutor bimbel
    - Sistem otomatis membuat dompet kredit (`CreditWallet`) dengan kuota **120 koreksi gratis / bulan** (paket `Free`).
    - Jika email pengajar sudah pernah membayar paket sebelum daftar, order berstatus `PAID` otomatis diklaim ke dompet kreditnya.
 
-2. **Pembuatan Tugas & Rubrik**
-   - Pengajar membuat tugas (judul, mata kuliah/pelajaran, deskripsi, batas waktu, status aktif/ditutup) dan minimal 1 kriteria rubrik dengan **total bobot wajib 100%**.
-   - Sistem menghasilkan tautan pengumpulan publik (`/mahasiswa?tugas={id}`).
+2. **Pembuatan Tugas, Kelas Opsional & Duplikasi Lintas Semester**
+   - Pengajar membuat tugas secara langsung (*zero-friction*, tanpa wajib membuat kelas terlebih dahulu) dengan minimal 1 kriteria rubrik berjumlah **100%**.
+   - Secara opsional (*Apple Notes Optional Container*), tugas dapat dikelompokkan ke dalam **Kelas** (mis. `Basis Data IF-2A · 2026/2027`) langsung dari form pembuatan tugas untuk memunculkan **Rekap Nilai Kelas (CSV 1 semester)** dan arsip per periode.
+   - Untuk kelas paralel atau tahun ajaran baru, pengajar dapat menggunakan aksi **Duplikasi** (`/dosen/buat-tugas?salin={id}`) agar soal, kunci jawaban, dan rubrik 100% terisi otomatis sebagai tugas baru dengan tautan baru — sehingga submisi antar kelas/tahun tidak pernah tercampur.
 
 3. **Pengumpulan Jawaban Publik**
    - Pelajar membuka tautan tugas, mengisi Nama + NIM/NIS, lalu mengunggah berkas (`.pdf`, `.docx`, atau teks/kode sumber).

@@ -5,10 +5,51 @@ use laravel::model::create;
 use laravel::prelude::*;
 use laravel::time::Timestamp;
 use laravel::validation::invalid;
+use serde::Serialize;
 
 use crate::http::handlers::dosen;
-use crate::models::{Assignment, FREE_ACTIVE_ASSIGNMENT_CAP, PlanId, Rubric, User};
+use crate::models::{Assignment, Classroom, FREE_ACTIVE_ASSIGNMENT_CAP, PlanId, Rubric, User};
 use crate::support::wallet;
+
+#[laravel::query]
+pub struct CreateAssignmentQuery {
+    pub salin: Option<u64>,
+    pub kelas: Option<u64>,
+}
+
+#[derive(Serialize)]
+struct ClassroomOption {
+    id: u64,
+    name: String,
+    academic_term: Option<String>,
+    is_archived: bool,
+}
+
+#[derive(Serialize)]
+struct PreviousAssignmentOption {
+    id: u64,
+    title: String,
+    course_code: Option<String>,
+    classroom_name: Option<String>,
+}
+
+#[derive(Serialize)]
+struct PrefillRubric {
+    aspect_name: String,
+    weight: i64,
+    description: String,
+}
+
+#[derive(Serialize)]
+struct PrefillAssignment {
+    source_id: u64,
+    course_code: String,
+    title: String,
+    question: String,
+    reference_context: String,
+    llm_model: String,
+    rubrics: Vec<PrefillRubric>,
+}
 
 #[laravel::input]
 pub struct RubricItemInput {
@@ -23,6 +64,14 @@ pub struct RubricItemInput {
 #[laravel::input(fills = Assignment)]
 #[validate(authenticated)]
 pub struct StoreAssignmentInput {
+    #[fill(skip)]
+    pub classroom_id: Option<u64>,
+    #[fill(skip)]
+    #[validate(max_length(120))]
+    pub new_classroom_name: Option<String>,
+    #[fill(skip)]
+    #[validate(max_length(60))]
+    pub new_classroom_term: Option<String>,
     #[validate(max_length(40))]
     pub course_code: Option<String>,
     #[validate(required, max_length(180))]
@@ -41,14 +90,66 @@ pub struct StoreAssignmentInput {
     pub rubrics: Vec<RubricItemInput>,
 }
 
-pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
-    head::merge(Head::new().title("Buat Tugas & Rubrik"));
+pub async fn create(
+    Authenticated(user): Authenticated<User>,
+    Query(query): Query<CreateAssignmentQuery>,
+) -> laravel::Result<Page> {
+    head::merge(Head::new().title("Buat Tugas"));
 
     let credit_wallet = wallet::ensure_wallet(&user).await?;
     let active_count = Assignment::query()
         .filter(Assignment::educator_id.eq(user.id) & Assignment::is_active.eq(true))
         .count()
         .await?;
+
+    let classrooms_raw = Classroom::query()
+        .filter(Classroom::educator_id.eq(user.id))
+        .order_by(Classroom::is_archived.asc())
+        .order_by(Classroom::id.desc())
+        .get()
+        .await?;
+
+    let classrooms: Vec<ClassroomOption> = classrooms_raw
+        .iter()
+        .map(|c| ClassroomOption {
+            id: c.id,
+            name: c.name.clone(),
+            academic_term: c.academic_term.clone(),
+            is_archived: c.is_archived,
+        })
+        .collect();
+
+    let previous_raw = Assignment::query()
+        .filter(Assignment::educator_id.eq(user.id))
+        .order_by(Assignment::id.desc())
+        .limit(25)
+        .get()
+        .await?;
+
+    let previous_assignments: Vec<PreviousAssignmentOption> = previous_raw
+        .iter()
+        .map(|a| {
+            let classroom_name = a
+                .classroom_id
+                .and_then(|cid| classrooms_raw.iter().find(|c| c.id == cid))
+                .map(|c| c.name.clone());
+            PreviousAssignmentOption {
+                id: a.id,
+                title: a.title.clone(),
+                course_code: a.course_code.clone(),
+                classroom_name,
+            }
+        })
+        .collect();
+
+    let prefill = match query.salin {
+        Some(source_id) => load_prefill(&user, source_id).await?,
+        None => None,
+    };
+
+    let selected_classroom_id = query
+        .kelas
+        .filter(|id| classrooms_raw.iter().any(|c| c.id == *id));
 
     Ok(inertia::render(
         "workspace/CreateAssignment",
@@ -57,8 +158,43 @@ pub async fn create(Authenticated(user): Authenticated<User>) -> laravel::Result
             wallet => credit_wallet.summary(),
             activeCount => active_count,
             freeCap => FREE_ACTIVE_ASSIGNMENT_CAP,
+            classrooms,
+            previousAssignments => previous_assignments,
+            prefill,
+            selectedClassroomId => selected_classroom_id,
         },
     ))
+}
+
+async fn load_prefill(user: &User, source_id: u64) -> laravel::Result<Option<PrefillAssignment>> {
+    let Some(source) = Assignment::query()
+        .filter(Assignment::id.eq(source_id) & Assignment::educator_id.eq(user.id))
+        .with(Assignment::rubrics)
+        .first()
+        .await?
+    else {
+        return Ok(None);
+    };
+
+    let rubrics: Vec<PrefillRubric> = source
+        .rubrics
+        .iter()
+        .map(|r| PrefillRubric {
+            aspect_name: r.aspect_name.clone(),
+            weight: r.weight,
+            description: r.description.clone().unwrap_or_default(),
+        })
+        .collect();
+
+    Ok(Some(PrefillAssignment {
+        source_id: source.id,
+        course_code: source.course_code.unwrap_or_default(),
+        title: source.title,
+        question: source.question,
+        reference_context: source.reference_context.unwrap_or_default(),
+        llm_model: source.llm_model,
+        rubrics,
+    }))
 }
 
 pub async fn store(
@@ -75,7 +211,7 @@ pub async fn store(
 
         if active_count >= FREE_ACTIVE_ASSIGNMENT_CAP as u64 {
             invalid!(
-                title => "Paket Rintisan (Gratis) dibatasi maksimal 3 kelas/tugas aktif. Nonaktifkan tugas lama atau tingkatkan paket."
+                title => "Paket Rintisan (Gratis) dibatasi maksimal 3 tugas aktif. Arsipkan tugas lama atau tingkatkan paket."
             );
         }
     }
@@ -86,6 +222,8 @@ pub async fn store(
             rubrics => format!("Total bobot rubrik harus tepat 100% (saat ini {total_weight}%).")
         );
     }
+
+    let classroom_id = resolve_classroom_id(&user, &input).await?;
 
     let llm_model = input
         .llm_model
@@ -98,6 +236,7 @@ pub async fn store(
 
     let assignment = create!(Assignment {
         educator_id: user.id,
+        classroom_id,
         llm_model,
         due_date,
         is_active: true,
@@ -115,7 +254,53 @@ pub async fn store(
         .await?;
     }
 
+    if let Some(cid) = classroom_id {
+        return Ok(Redirect::to(format!("/dosen?kelas={cid}")));
+    }
+
     Ok(redirect!(dosen::index))
+}
+
+async fn resolve_classroom_id(
+    user: &User,
+    input: &StoreAssignmentInput,
+) -> laravel::Result<Option<u64>> {
+    if let Some(name) = input
+        .new_classroom_name
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+    {
+        let term = input
+            .new_classroom_term
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_string);
+
+        let classroom = create!(Classroom {
+            educator_id: user.id,
+            name: name.to_string(),
+            academic_term: term,
+            is_archived: false,
+        })
+        .await?;
+
+        return Ok(Some(classroom.id));
+    }
+
+    if let Some(cid) = input.classroom_id {
+        let existing = Classroom::first_where(
+            Classroom::id.eq(cid) & Classroom::educator_id.eq(user.id),
+        )
+        .await?;
+        if existing.is_none() {
+            invalid!(classroom_id => "Kelas tidak ditemukan.");
+        }
+        return Ok(Some(cid));
+    }
+
+    Ok(None)
 }
 
 fn parse_due_date(raw: Option<&str>) -> Option<Timestamp> {

@@ -5,20 +5,32 @@ use laravel::prelude::*;
 use laravel::time::Timestamp;
 use serde::Serialize;
 
-use crate::models::{Assignment, FREE_ACTIVE_ASSIGNMENT_CAP, Submission, SubmissionStatus, User};
+use crate::models::{Assignment, Classroom, FREE_ACTIVE_ASSIGNMENT_CAP, Submission, SubmissionStatus, User};
 use crate::support::wallet;
 
 #[derive(Serialize)]
 #[laravel::query]
 pub struct DosenFilters {
+    pub kelas: Option<u64>,
     pub tugas: Option<u64>,
     pub status: Option<String>,
     pub q: Option<String>,
 }
 
 #[derive(Serialize)]
+struct ClassroomSummary {
+    id: u64,
+    name: String,
+    academic_term: Option<String>,
+    is_archived: bool,
+    assignment_count: usize,
+}
+
+#[derive(Serialize)]
 struct AssignmentSummary {
     id: u64,
+    classroom_id: Option<u64>,
+    classroom_name: Option<String>,
     course_code: Option<String>,
     title: String,
     is_active: bool,
@@ -63,31 +75,57 @@ pub async fn index(
     head::merge(Head::new().title("Ruang Kerja Pengajar"));
 
     let credit_wallet = wallet::ensure_wallet(&user).await?;
-    let assignments = Assignment::query()
+    let classrooms_raw = Classroom::query()
+        .filter(Classroom::educator_id.eq(user.id))
+        .order_by(Classroom::is_archived.asc())
+        .order_by(Classroom::id.desc())
+        .get()
+        .await?;
+
+    let all_assignments = Assignment::query()
         .filter(Assignment::educator_id.eq(user.id))
         .order_by(Assignment::id.desc())
         .get()
         .await?;
 
-    let assignment_ids: Vec<u64> = assignments.iter().map(|a| a.id).collect();
-    let all_submissions = if assignment_ids.is_empty() {
+    let classrooms: Vec<ClassroomSummary> = classrooms_raw
+        .iter()
+        .map(|c| ClassroomSummary {
+            id: c.id,
+            name: c.name.clone(),
+            academic_term: c.academic_term.clone(),
+            is_archived: c.is_archived,
+            assignment_count: all_assignments
+                .iter()
+                .filter(|a| a.classroom_id == Some(c.id))
+                .count(),
+        })
+        .collect();
+
+    let scoped_assignments: Vec<&Assignment> = all_assignments
+        .iter()
+        .filter(|a| filters.kelas.is_none_or(|cid| a.classroom_id == Some(cid)))
+        .collect();
+
+    let scoped_ids: Vec<u64> = scoped_assignments.iter().map(|a| a.id).collect();
+    let all_submissions = if scoped_ids.is_empty() {
         Vec::new()
     } else {
         Submission::query()
-            .filter(Submission::assignment_id.is_in(assignment_ids))
+            .filter(Submission::assignment_id.is_in(scoped_ids))
             .order_by(Submission::updated_at.desc())
             .order_by(Submission::id.desc())
             .get()
             .await?
     };
 
-    let assignment_summaries: Vec<AssignmentSummary> = assignments
+    let assignment_summaries: Vec<AssignmentSummary> = scoped_assignments
         .iter()
-        .map(|a| summarize_assignment(a, &all_submissions))
+        .map(|a| summarize_assignment(a, &classrooms_raw, &all_submissions))
         .collect();
 
-    let kpis = build_kpis(&assignments, &all_submissions);
-    let submissions = filter_submissions(all_submissions, &assignments, &filters);
+    let kpis = build_kpis(&all_assignments, &all_submissions);
+    let submissions = filter_submissions(all_submissions, &all_assignments, &filters);
 
     Ok(inertia::render(
         "workspace/DosenIndex",
@@ -95,6 +133,7 @@ pub async fn index(
             user => &user,
             wallet => credit_wallet.summary(),
             kpis,
+            classrooms,
             assignments => assignment_summaries,
             submissions,
             filters => filters,
@@ -103,7 +142,11 @@ pub async fn index(
     ))
 }
 
-fn summarize_assignment(assignment: &Assignment, submissions: &[Submission]) -> AssignmentSummary {
+fn summarize_assignment(
+    assignment: &Assignment,
+    classrooms: &[Classroom],
+    submissions: &[Submission],
+) -> AssignmentSummary {
     let mut submission_count = 0usize;
     let mut pending_count = 0usize;
     let mut graded_count = 0usize;
@@ -117,8 +160,15 @@ fn summarize_assignment(assignment: &Assignment, submissions: &[Submission]) -> 
         }
     }
 
+    let classroom_name = assignment
+        .classroom_id
+        .and_then(|cid| classrooms.iter().find(|c| c.id == cid))
+        .map(|c| c.name.clone());
+
     AssignmentSummary {
         id: assignment.id,
+        classroom_id: assignment.classroom_id,
+        classroom_name,
         course_code: assignment.course_code.clone(),
         title: assignment.title.clone(),
         is_active: assignment.is_active,

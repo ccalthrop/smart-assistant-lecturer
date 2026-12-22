@@ -1,0 +1,37 @@
+use laravel::auth::{Authenticate, RedirectIfAuthenticated};
+use laravel::prelude::*;
+
+use crate::http::handlers::{
+    assignment_status, assignments, auth, dosen, grade_exports, mahasiswa, submission_validations, welcome,
+};
+
+pub fn routes(route: &mut Router) {
+    route.get("/", welcome::show);
+    route.get("/en", welcome::show_en);
+    route.get("/syarat-ketentuan", welcome::terms);
+    route.get("/checkout", welcome::checkout);
+
+    route.get("/mahasiswa", mahasiswa::index);
+    route.post("/mahasiswa", mahasiswa::store);
+    route.get("/mahasiswa/hasil/{submission}", mahasiswa::show);
+
+    route.middleware(RedirectIfAuthenticated).group(|route| {
+        route.get("/masuk", auth::show_login);
+        route.post("/masuk", auth::login);
+        route.get("/daftar", auth::show_register);
+        route.post("/daftar", auth::register);
+    });
+
+    route.middleware(Authenticate).group(|route| {
+        route.post("/keluar", auth::logout);
+        route.get("/dosen", dosen::index);
+        route.get("/dosen/ekspor", grade_exports::show);
+        route.get("/dosen/buat-tugas", assignments::create);
+        route.post("/dosen/buat-tugas", assignments::store);
+        route.post("/dosen/tugas/{assignment}/status", assignment_status::store);
+        route.get("/dosen/validasi/{submission}", submission_validations::show);
+        route.post("/dosen/validasi/{submission}", submission_validations::store);
+    });
+
+    route.fallback(async || laravel::abort(404));
+}

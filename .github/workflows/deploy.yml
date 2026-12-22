@@ -1,0 +1,70 @@
+name: Deploy Evaliene to VPS
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-evaliene
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install frontend dependencies and build assets
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Build release binary
+        run: cargo build --release --bin evaliene
+
+      - name: Deploy binary and assets to VPS
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER || 'root' }}
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+        run: |
+          if [ -z "$VPS_HOST" ] || [ -z "$VPS_SSH_KEY" ]; then
+            echo "Skipping deploy: VPS_HOST or VPS_SSH_KEY secret is not configured."
+            exit 0
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$VPS_HOST" >> ~/.ssh/known_hosts
+
+          RSYNC_SSH="ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes"
+          rsync -avz -e "$RSYNC_SSH" target/release/evaliene "${VPS_USER}@${VPS_HOST}:/var/www/evaliene/evaliene.new"
+          rsync -avz --delete -e "$RSYNC_SSH" public/ "${VPS_USER}@${VPS_HOST}:/var/www/evaliene/public/"
+          rsync -avz --delete -e "$RSYNC_SSH" resources/views/ "${VPS_USER}@${VPS_HOST}:/var/www/evaliene/resources/views/"
+
+          ssh -i ~/.ssh/deploy_key "${VPS_USER}@${VPS_HOST}" "
+            set -e
+            cd /var/www/evaliene
+            chmod +x evaliene.new
+            mv evaliene.new evaliene
+            ./evaliene migrate --force
+            systemctl restart evaliene
+            sleep 2
+            curl -fsS http://127.0.0.1:3100/up >/dev/null
+            systemctl is-active evaliene
+          "

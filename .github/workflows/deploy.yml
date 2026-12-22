@@ -3,7 +3,7 @@ name: Deploy Evaliene to VPS
 on:
   push:
     branches:
-      - rust-rewrite
+      - main
   workflow_dispatch:
 
 concurrency:

@@ -1,4 +1,4 @@
-import { Link, useForm } from "@inertiajs/react";
+import { Link, useForm, usePage } from "@inertiajs/react";
 import React, { useState } from "react";
 import { EvalieneBrandMark } from "@/layouts/WorkspaceShell";
 import "@/layouts/workspace-shell.css";
@@ -8,6 +8,11 @@ interface LoginPageProps {
   locale?: "id" | "en";
 }
 
+interface SharedAuthProps {
+  status?: string | null;
+  [key: string]: unknown;
+}
+
 const COPY = {
   id: {
     homeHref: "/",
@@ -15,7 +20,9 @@ const COPY = {
     tabLogin: "Masuk",
     tabRegister: "Daftar",
     loginTitle: "Masuk ke Evaliene",
-    registerTitle: "Buat akun baru",
+    registerTitle: "Buat akun pengajar",
+    googleCta: "Lanjutkan dengan Google",
+    divider: "atau dengan email",
     emailLabel: "Email",
     emailPlaceholder: "nama@institusi.ac.id",
     passwordLabel: "Kata sandi",
@@ -25,15 +32,10 @@ const COPY = {
     remember: "Ingat sesi di perangkat ini",
     submitLogin: "Masuk",
     submittingLogin: "Memproses...",
-    roleLabel: "Peran",
-    roleEducator: "Pengajar",
-    roleStudent: "Pelajar",
     nameLabel: "Nama lengkap",
     namePlaceholder: "Dr. Budi Santoso",
     institutionLabel: "Institusi (opsional)",
     institutionPlaceholder: "Sekolah / Universitas",
-    nimLabel: "NIM / NIS (opsional)",
-    nimPlaceholder: "23012345",
     submitRegister: "Buat Akun",
     submittingRegister: "Mendaftarkan...",
     quotaNote: "Termasuk 120 kuota koreksi / bulan.",
@@ -44,7 +46,9 @@ const COPY = {
     tabLogin: "Sign in",
     tabRegister: "Sign up",
     loginTitle: "Sign in to Evaliene",
-    registerTitle: "Create an account",
+    registerTitle: "Create an educator account",
+    googleCta: "Continue with Google",
+    divider: "or with email",
     emailLabel: "Email",
     emailPlaceholder: "you@institution.edu",
     passwordLabel: "Password",
@@ -54,23 +58,42 @@ const COPY = {
     remember: "Keep me signed in",
     submitLogin: "Sign in",
     submittingLogin: "Signing in...",
-    roleLabel: "Role",
-    roleEducator: "Educator",
-    roleStudent: "Student",
     nameLabel: "Full name",
     namePlaceholder: "Dr. Maya Lin",
     institutionLabel: "Institution (optional)",
     institutionPlaceholder: "School / University",
-    nimLabel: "Student ID (optional)",
-    nimPlaceholder: "23012345",
     submitRegister: "Create Account",
     submittingRegister: "Creating...",
     quotaNote: "Includes 120 free gradings / month.",
   },
 } as const;
 
+function GoogleIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.93-2.9l-3.88-3c-1.07.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.11-6.7-4.94H1.3v3.09A12 12 0 0 0 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.3 14.31A7.2 7.2 0 0 1 4.92 12c0-.8.14-1.58.38-2.31V6.6H1.3A12 12 0 0 0 0 12c0 1.94.46 3.77 1.3 5.4l4-3.09Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.3 6.6l4 3.09c.94-2.83 3.58-4.94 6.7-4.94Z"
+      />
+    </svg>
+  );
+}
+
 export default function Login({ initialMode = "login", locale = "id" }: LoginPageProps) {
   const [mode, setMode] = useState<"login" | "register">(initialMode);
+  const { status } = usePage<SharedAuthProps>().props;
   const t = locale === "en" ? COPY.en : COPY.id;
 
   const loginForm = useForm({
@@ -84,9 +107,7 @@ export default function Login({ initialMode = "login", locale = "id" }: LoginPag
     email: "",
     password: "",
     password_confirmation: "",
-    role: "educator" as "educator" | "student",
     institution: "",
-    student_id_number: "",
   });
 
   function handleLoginSubmit(event: React.FormEvent) {
@@ -150,8 +171,30 @@ export default function Login({ initialMode = "login", locale = "id" }: LoginPag
           </button>
         </div>
 
+        {status && (
+          <div className="mt-5 rounded-[10px] border border-[#E5C5B8] bg-[#FAF1ED] px-3.5 py-2.5 text-[13px] text-[#7A271A]">
+            {status}
+          </div>
+        )}
+
+        <a
+          href="/auth/google/redirect"
+          className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-full border border-[#DEDBD2] bg-white px-4 py-2.5 text-[13.5px] font-semibold text-[#171715] transition-colors hover:border-[#BDB8AC] hover:bg-[#F6F4EE]"
+        >
+          <GoogleIcon />
+          <span>{t.googleCta}</span>
+        </a>
+
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-[#E5E2D9]" />
+          <span className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#969089]">
+            {t.divider}
+          </span>
+          <span className="h-px flex-1 bg-[#E5E2D9]" />
+        </div>
+
         {mode === "login" ? (
-          <form onSubmit={handleLoginSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
             <div>
               <label htmlFor="login-email" className={labelClass}>
                 {t.emailLabel}
@@ -209,33 +252,7 @@ export default function Login({ initialMode = "login", locale = "id" }: LoginPag
             </button>
           </form>
         ) : (
-          <form onSubmit={handleRegisterSubmit} className="mt-6 space-y-4">
-            <div>
-              <span className={labelClass}>{t.roleLabel}</span>
-              <div className="grid grid-cols-2 gap-2">
-                {(["educator", "student"] as const).map((role) => {
-                  const active = registerForm.data.role === role;
-                  return (
-                    <button
-                      key={role}
-                      type="button"
-                      onClick={() => registerForm.setData("role", role)}
-                      className={`rounded-[10px] border px-3 py-2 text-[13px] font-semibold transition-colors ${
-                        active
-                          ? "border-[#171715] bg-[#171715] text-[#F6F4EE]"
-                          : "border-[#DEDBD2] bg-white text-[#55594A] hover:border-[#77766F]"
-                      }`}
-                    >
-                      {role === "educator" ? t.roleEducator : t.roleStudent}
-                    </button>
-                  );
-                })}
-              </div>
-              {registerForm.errors.role && (
-                <p className="mt-1.5 text-xs text-[#7A271A]">{registerForm.errors.role}</p>
-              )}
-            </div>
-
+          <form onSubmit={handleRegisterSubmit} className="space-y-4">
             <div>
               <label htmlFor="reg-name" className={labelClass}>
                 {t.nameLabel}
@@ -286,22 +303,6 @@ export default function Login({ initialMode = "login", locale = "id" }: LoginPag
                 className={inputClass}
               />
             </div>
-
-            {registerForm.data.role === "student" && (
-              <div>
-                <label htmlFor="reg-nim" className={labelClass}>
-                  {t.nimLabel}
-                </label>
-                <input
-                  id="reg-nim"
-                  type="text"
-                  value={registerForm.data.student_id_number}
-                  onChange={(e) => registerForm.setData("student_id_number", e.target.value)}
-                  placeholder={t.nimPlaceholder}
-                  className={inputClass}
-                />
-              </div>
-            )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>

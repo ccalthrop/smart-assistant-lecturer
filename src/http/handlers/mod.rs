@@ -5,5 +5,6 @@ pub mod doku;
 pub mod dosen;
 pub mod grade_exports;
 pub mod mahasiswa;
+pub mod social;
 pub mod submission_validations;
 pub mod welcome;

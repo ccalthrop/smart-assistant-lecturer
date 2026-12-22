@@ -32,13 +32,8 @@ pub struct RegisterInput {
     pub email: String,
     #[validate(required, password, confirmed)]
     pub password: Password,
-    #[serde(default)]
-    #[validate(one_of(["educator", "student"]))]
-    pub role: Option<String>,
     #[validate(max_length(160))]
     pub institution: Option<String>,
-    #[validate(max_length(64))]
-    pub student_id_number: Option<String>,
 }
 
 #[laravel::auth::page(login)]
@@ -83,27 +78,17 @@ pub async fn login(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel:
 }
 
 pub async fn register(auth: Auth<User>, Valid(form): Valid<RegisterInput>) -> laravel::Result<Redirect> {
-    let role = match form.role.as_deref() {
-        Some("student") => UserRole::Student,
-        _ => UserRole::Educator,
-    };
-
     let user = create!(User {
         name: form.name,
         email: form.email,
-        role,
+        role: UserRole::Educator,
         institution: form.institution,
-        student_id_number: form.student_id_number,
         password: form.password,
     })
     .await?;
 
     wallet::claim_paid_orders_for_user(&user).await?;
     auth.login(&user).await?;
-
-    if user.role == UserRole::Student {
-        return Ok(redirect!(mahasiswa::index));
-    }
 
     Ok(redirect!(dosen::index))
 }

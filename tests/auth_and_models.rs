@@ -2,6 +2,7 @@ use app::http::handlers::{auth, dosen, mahasiswa};
 use app::models::{
     Assignment, AssignmentPolicy, CreditWallet, PaymentOrder, PlanId, Submission, SubmissionPolicy, User, UserRole,
 };
+use laravel::auth::social::{self, Provider};
 use laravel::testing::prelude::*;
 use serde_json::json;
 
@@ -122,7 +123,7 @@ async fn registering_claims_prepaid_pro_and_payg_orders_by_email(app: Applicatio
 }
 
 #[laravel::test]
-async fn registration_rejects_self_assigned_admin_role(app: Application) -> laravel::Result<()> {
+async fn registration_always_assigns_educator_role_ignoring_tampered_role(app: Application) -> laravel::Result<()> {
     let response = app
         .post("/daftar")
         .from("/daftar")
@@ -135,9 +136,83 @@ async fn registration_rejects_self_assigned_admin_role(app: Application) -> lara
         ])
         .await;
 
-    response.assert_redirect_back_with_errors(&["role"]);
-    app.assert_database_missing("users", json!({ "email": "attacker@example.com" }))
-        .await;
+    response.assert_redirect_to_route(dosen::index, ());
+
+    let user = User::query()
+        .filter(User::email.eq("attacker@example.com"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(user.role, UserRole::Educator);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn educator_can_sign_up_with_google_and_gets_120_quota(app: Application) -> laravel::Result<()> {
+    let social = social::fake().with(
+        Provider::GOOGLE,
+        social::User::fake("google-educator-123")
+            .name("Dr. Kartini")
+            .verified_email("kartini@belajar.id"),
+    );
+
+    app.get("/auth/google/redirect").await.assert_redirect();
+    social.assert_redirected(Provider::GOOGLE);
+
+    let response = app.get("/auth/google/callback").await;
+    response.assert_redirect_to_route(dosen::index, ());
+
+    app.get("/dosen")
+        .with_cookies_from(&response)
+        .await
+        .assert_ok();
+
+    let user = User::query()
+        .filter(User::email.eq("kartini@belajar.id"))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(user.role, UserRole::Educator);
+    assert_eq!(user.provider, Some(Provider::GOOGLE));
+    assert_eq!(user.provider_id.as_deref(), Some("google-educator-123"));
+    assert!(user.password.is_none());
+    assert!(user.email_verified_at.is_some());
+
+    let wallet = CreditWallet::query()
+        .filter(CreditWallet::user_id.eq(user.id))
+        .first_or_fail()
+        .await?;
+
+    assert_eq!(wallet.plan_id, PlanId::Free);
+    assert_eq!(wallet.monthly_quota, 120);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn google_callback_handles_cancelled_and_unverified_email(app: Application) -> laravel::Result<()> {
+    {
+        let _social = social::fake().denied(Provider::GOOGLE);
+
+        app.get("/auth/google/callback")
+            .await
+            .assert_redirect_to_route(auth::show_login, ());
+    }
+
+    {
+        let _social = social::fake().with(
+            Provider::GOOGLE,
+            social::User::fake("google-unverified-999").unverified_email("unverified@example.com"),
+        );
+
+        app.get("/auth/google/callback")
+            .await
+            .assert_redirect_to_route(auth::show_login, ());
+
+        app.assert_database_missing("users", json!({ "email": "unverified@example.com" }))
+            .await;
+    }
 
     Ok(())
 }

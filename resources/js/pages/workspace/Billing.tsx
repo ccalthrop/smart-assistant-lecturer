@@ -22,7 +22,6 @@ interface BillingProps {
   };
   wallet: WalletSummary;
   orders: OrderSummary[];
-  isSandbox: boolean;
 }
 
 const PLANS = [
@@ -91,7 +90,7 @@ function statusBadge(status: OrderSummary["status"]): { label: string; cls: stri
   }
 }
 
-export default function Billing({ user, wallet, orders, isSandbox }: BillingProps) {
+export default function Billing({ user, wallet, orders }: BillingProps) {
   const [busyPlan, setBusyPlan] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -144,7 +143,7 @@ export default function Billing({ user, wallet, orders, isSandbox }: BillingProp
 
       if (payload.configured === false) {
         setNotice(
-          `Gateway pembayaran DOKU sedang dalam mode persiapan (Ref: ${payload.invoiceNumber ?? "-"}). Hubungi WhatsApp 0812-2425-8870 untuk aktivasi paket manual.`,
+          `Pembayaran otomatis sedang tidak tersedia saat ini (Ref: ${payload.invoiceNumber ?? "-"}). Hubungi WhatsApp 0812-2425-8870 untuk aktivasi paket.`,
         );
         return;
       }
@@ -211,12 +210,6 @@ export default function Billing({ user, wallet, orders, isSandbox }: BillingProp
             <span>Akun tagihan: {user.email}</span>
           </div>
         </section>
-
-        {isSandbox && (
-          <div className="rounded-[12px] border border-[#E6DCD0] bg-[#FAF5EE] px-4 py-3 text-[13px] text-[#6B4E35]">
-            Mode Sandbox aktif — transaksi tidak memotong saldo asli sampai kunci produksi DOKU dipasang.
-          </div>
-        )}
 
         {notice && (
           <div className="rounded-[12px] border border-[#D9DFD1] bg-[#F3F5EF] px-4 py-3 text-[13px] text-[#454A3B]">

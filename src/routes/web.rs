@@ -20,6 +20,8 @@ pub fn routes(route: &mut Router) {
         route.post("/masuk", auth::login);
         route.get("/daftar", auth::show_register);
         route.post("/daftar", auth::register);
+        route.get("/en/login", auth::show_login_en);
+        route.get("/en/register", auth::show_register_en);
     });
 
     route.middleware(Authenticate).group(|route| {

@@ -45,13 +45,25 @@ pub struct RegisterInput {
 pub async fn show_login() -> Page {
     head::merge(Head::new().title("Masuk"));
 
-    inertia::render("auth/Login", props! { initialMode => "login" })
+    inertia::render("auth/Login", props! { initialMode => "login", locale => "id" })
 }
 
 pub async fn show_register() -> Page {
     head::merge(Head::new().title("Daftar Akun"));
 
-    inertia::render("auth/Login", props! { initialMode => "register" })
+    inertia::render("auth/Login", props! { initialMode => "register", locale => "id" })
+}
+
+pub async fn show_login_en() -> Page {
+    head::merge(Head::new().title("Sign In"));
+
+    inertia::render("auth/Login", props! { initialMode => "login", locale => "en" })
+}
+
+pub async fn show_register_en() -> Page {
+    head::merge(Head::new().title("Create Account"));
+
+    inertia::render("auth/Login", props! { initialMode => "register", locale => "en" })
 }
 
 pub async fn login(auth: Auth<User>, Valid(form): Valid<LoginInput>) -> laravel::Result<Redirect> {

@@ -68,7 +68,7 @@ export function HeroSection({ copy }: HeroSectionProps) {
             <span className={isIndonesian ? "active" : ""}>ID</span>
             <span className={!isIndonesian ? "active" : ""}>EN</span>
           </Link>
-          <Link className="evaliene-pill" href="/dosen">
+          <Link className="evaliene-pill" href={isIndonesian ? "/dosen" : "/en/login"}>
             {nav.startCta} <span className="evaliene-arrow">→</span>
           </Link>
         </div>
@@ -115,7 +115,7 @@ export function HeroSection({ copy }: HeroSectionProps) {
           </Link>
           <Link
             className="evaliene-pill"
-            href="/dosen"
+            href={isIndonesian ? "/dosen" : "/en/login"}
             onClick={() => setMobileOpen(false)}
           >
             {nav.startCta} <span className="evaliene-arrow">→</span>
@@ -137,7 +137,10 @@ export function HeroSection({ copy }: HeroSectionProps) {
           <p className="evaliene-intro">{hero.subtext}</p>
 
           <div className="evaliene-hero-ctas">
-            <Link className="evaliene-pill evaliene-primary-cta" href="/dosen">
+            <Link
+              className="evaliene-pill evaliene-primary-cta"
+              href={isIndonesian ? "/dosen" : "/en/login"}
+            >
               {hero.primaryCta} <span className="evaliene-arrow">→</span>
             </Link>
             <a className="evaliene-secondary-cta" href="#resources">

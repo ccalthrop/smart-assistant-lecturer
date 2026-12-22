@@ -409,9 +409,7 @@ async fn educator_can_create_inline_classroom_duplicate_assignment_and_export_se
         .assert_redirect_to(format!("/dosen?kelas={}", classroom.id));
 
     let second_assignment = Assignment::query()
-        .filter(
-            Assignment::educator_id.eq(educator.id) & Assignment::title.eq("UTS Basis Data"),
-        )
+        .filter(Assignment::educator_id.eq(educator.id) & Assignment::title.eq("UTS Basis Data"))
         .first_or_fail()
         .await?;
 

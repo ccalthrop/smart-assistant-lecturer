@@ -22,10 +22,7 @@ struct OrderSummary {
     paid_at: Option<Timestamp>,
 }
 
-pub async fn show(
-    Authenticated(user): Authenticated<User>,
-    doku: ConfigSection<Doku>,
-) -> laravel::Result<Page> {
+pub async fn show(Authenticated(user): Authenticated<User>, doku: ConfigSection<Doku>) -> laravel::Result<Page> {
     head::merge(Head::new().title("Kuota & Paket"));
 
     let credit_wallet = wallet::ensure_wallet(&user).await?;

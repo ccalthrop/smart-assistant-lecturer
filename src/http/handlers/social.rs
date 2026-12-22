@@ -18,10 +18,7 @@ pub async fn redirect(Params(provider): Params<Provider>) -> laravel::Result<Red
     social::redirect(provider)
 }
 
-pub async fn callback(
-    Params(provider): Params<Provider>,
-    auth: Auth<User>,
-) -> laravel::Result<Redirect> {
+pub async fn callback(Params(provider): Params<Provider>, auth: Auth<User>) -> laravel::Result<Redirect> {
     let profile = match social::user(provider).await {
         Ok(profile) => profile,
         Err(social::Error::Denied) => return Ok(redirect!(auth::show_login)),
@@ -42,10 +39,7 @@ pub async fn callback(
 }
 
 async fn find_or_create_user(profile: &social::User) -> laravel::Result<Option<User>> {
-    let linked = User::first_where(
-        User::provider.eq(&profile.provider) & User::provider_id.eq(&profile.id),
-    )
-    .await?;
+    let linked = User::first_where(User::provider.eq(&profile.provider) & User::provider_id.eq(&profile.id)).await?;
 
     if linked.is_some() {
         return Ok(linked);

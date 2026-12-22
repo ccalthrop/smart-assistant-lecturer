@@ -274,7 +274,12 @@ fn to_public_assignment(assignment: Assignment) -> PublicAssignment {
                 .rubrics
                 .iter()
                 .filter(|r| r.question_id == Some(q.id))
-                .map(|r| r.aspect_name.strip_prefix(&prefix).unwrap_or(&r.aspect_name).to_string())
+                .map(|r| {
+                    r.aspect_name
+                        .strip_prefix(&prefix)
+                        .unwrap_or(&r.aspect_name)
+                        .to_string()
+                })
                 .collect();
 
             PublicQuestion {

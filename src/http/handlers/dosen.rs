@@ -95,10 +95,7 @@ pub async fn index(
             name: c.name.clone(),
             academic_term: c.academic_term.clone(),
             is_archived: c.is_archived,
-            assignment_count: all_assignments
-                .iter()
-                .filter(|a| a.classroom_id == Some(c.id))
-                .count(),
+            assignment_count: all_assignments.iter().filter(|a| a.classroom_id == Some(c.id)).count(),
         })
         .collect();
 

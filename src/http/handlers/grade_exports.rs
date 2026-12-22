@@ -84,10 +84,8 @@ pub async fn show(
 }
 
 async fn export_classroom_gradebook(user: &User, classroom_id: u64) -> laravel::Result<Response> {
-    let Some(classroom) = Classroom::first_where(
-        Classroom::id.eq(classroom_id) & Classroom::educator_id.eq(user.id),
-    )
-    .await?
+    let Some(classroom) =
+        Classroom::first_where(Classroom::id.eq(classroom_id) & Classroom::educator_id.eq(user.id)).await?
     else {
         return Err(laravel::abort(404));
     };

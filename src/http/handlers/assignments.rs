@@ -8,9 +8,7 @@ use laravel::validation::invalid;
 use serde::Serialize;
 
 use crate::http::handlers::dosen;
-use crate::models::{
-    Assignment, AssignmentQuestion, Classroom, FREE_ACTIVE_ASSIGNMENT_CAP, PlanId, Rubric, User,
-};
+use crate::models::{Assignment, AssignmentQuestion, Classroom, FREE_ACTIVE_ASSIGNMENT_CAP, PlanId, Rubric, User};
 use crate::support::wallet;
 
 #[laravel::query]
@@ -62,6 +60,7 @@ struct PrefillAssignment {
     questions: Vec<PrefillQuestion>,
 }
 
+#[derive(Clone)]
 #[laravel::input]
 pub struct RubricItemInput {
     #[validate(required, max_length(120))]
@@ -169,9 +168,7 @@ pub async fn create(
         None => None,
     };
 
-    let selected_classroom_id = query
-        .kelas
-        .filter(|id| classrooms_raw.iter().any(|c| c.id == *id));
+    let selected_classroom_id = query.kelas.filter(|id| classrooms_raw.iter().any(|c| c.id == *id));
 
     Ok(inertia::render(
         "workspace/CreateAssignment",
@@ -231,11 +228,8 @@ async fn load_prefill(user: &User, source_id: u64) -> laravel::Result<Option<Pre
         sorted
             .into_iter()
             .map(|q| {
-                let child_rubrics: Vec<&Rubric> = source
-                    .rubrics
-                    .iter()
-                    .filter(|r| r.question_id == Some(q.id))
-                    .collect();
+                let child_rubrics: Vec<&Rubric> =
+                    source.rubrics.iter().filter(|r| r.question_id == Some(q.id)).collect();
 
                 let raw_weights: Vec<i64> = child_rubrics.iter().map(|r| r.weight).collect();
                 let normalized = normalize_to_hundred(&raw_weights);
@@ -425,15 +419,7 @@ fn normalize_questions_input(input: &StoreAssignmentInput) -> laravel::Result<Ve
                     .filter(|s| !s.is_empty())
                     .map(str::to_string),
                 weight: q.weight,
-                rubrics: q
-                    .rubrics
-                    .iter()
-                    .map(|r| RubricItemInput {
-                        aspect_name: r.aspect_name.clone(),
-                        weight: r.weight,
-                        description: r.description.clone(),
-                    })
-                    .collect(),
+                rubrics: q.rubrics.clone(),
             });
         }
         return Ok(out);
@@ -463,15 +449,7 @@ fn normalize_questions_input(input: &StoreAssignmentInput) -> laravel::Result<Ve
             .filter(|s| !s.is_empty())
             .map(str::to_string),
         weight: 100,
-        rubrics: input
-            .rubrics
-            .iter()
-            .map(|r| RubricItemInput {
-                aspect_name: r.aspect_name.clone(),
-                weight: r.weight,
-                description: r.description.clone(),
-            })
-            .collect(),
+        rubrics: input.rubrics.clone(),
     }])
 }
 
@@ -544,10 +522,7 @@ fn normalize_to_hundred(parts: &[i64]) -> Vec<i64> {
     distribute_weight(100, parts)
 }
 
-async fn resolve_classroom_id(
-    user: &User,
-    input: &StoreAssignmentInput,
-) -> laravel::Result<Option<u64>> {
+async fn resolve_classroom_id(user: &User, input: &StoreAssignmentInput) -> laravel::Result<Option<u64>> {
     if let Some(name) = input
         .new_classroom_name
         .as_deref()
@@ -573,10 +548,7 @@ async fn resolve_classroom_id(
     }
 
     if let Some(cid) = input.classroom_id {
-        let existing = Classroom::first_where(
-            Classroom::id.eq(cid) & Classroom::educator_id.eq(user.id),
-        )
-        .await?;
+        let existing = Classroom::first_where(Classroom::id.eq(cid) & Classroom::educator_id.eq(user.id)).await?;
         if existing.is_none() {
             invalid!(classroom_id => "Kelas tidak ditemukan.");
         }

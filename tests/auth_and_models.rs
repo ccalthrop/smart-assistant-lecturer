@@ -163,10 +163,7 @@ async fn educator_can_sign_up_with_google_and_gets_120_quota(app: Application) -
     let response = app.get("/auth/google/callback").await;
     response.assert_redirect_to_route(dosen::index, ());
 
-    app.get("/dosen")
-        .with_cookies_from(&response)
-        .await
-        .assert_ok();
+    app.get("/dosen").with_cookies_from(&response).await.assert_ok();
 
     let user = User::query()
         .filter(User::email.eq("kartini@belajar.id"))

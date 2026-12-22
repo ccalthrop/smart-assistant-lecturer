@@ -25,33 +25,144 @@
   color: var(--ink);
   font-family: var(--sans);
   display: grid;
-  grid-template-columns: 264px minmax(0, 1fr);
+  grid-template-columns: 240px minmax(0, 1fr);
+  transition: grid-template-columns 0.18s ease;
 }
 
-/* Sidebar matching Hero Mockup (.evaliene-dash-sidebar) */
+.evaliene-app.is-collapsed {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+
 .evaliene-app-sidebar {
   background: var(--sidebar);
   border-right: 1px solid #ece8e1;
-  padding: 20px 16px;
+  padding: 16px 12px;
   display: flex;
   flex-direction: column;
   position: sticky;
   top: 0;
   height: 100dvh;
   overflow-y: auto;
+  overflow-x: hidden;
   z-index: 30;
+}
+
+.evaliene-app-sidebar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px 16px;
 }
 
 .evaliene-app-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 2px 6px 14px;
   font-family: var(--serif);
-  font-size: 21px;
+  font-size: 20px;
   letter-spacing: -0.02em;
   color: var(--ink);
   text-decoration: none;
+  min-width: 0;
+}
+
+.evaliene-app-collapse-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.evaliene-app-collapse-btn:hover {
+  background: var(--active-bg);
+  color: var(--ink);
+}
+
+.evaliene-app-sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.evaliene-app-profile-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.evaliene-app-profile-icon-btn:hover {
+  background: var(--surface-white);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.evaliene-app-desktop-expand {
+  display: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-white);
+  color: var(--ink-soft);
+  place-items: center;
+  cursor: pointer;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-desktop-expand {
+  display: grid;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-sidebar {
+  padding: 16px 10px;
+  align-items: center;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-sidebar-top {
+  justify-content: center;
+  padding: 2px 0 16px;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-brand-text,
+.evaliene-app.is-collapsed .evaliene-app-collapse-btn,
+.evaliene-app.is-collapsed .evaliene-app-nav-text,
+.evaliene-app.is-collapsed .evaliene-app-quota,
+.evaliene-app.is-collapsed .evaliene-app-profile-meta {
+  display: none;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-nav {
+  width: 100%;
+  align-items: center;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-nav-item {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+.evaliene-app.is-collapsed .evaliene-app-profile {
+  flex-direction: column;
+  padding: 12px 0 2px;
+  gap: 8px;
 }
 
 .evaliene-app-ws-card {
@@ -157,14 +268,19 @@
   background: var(--clay);
 }
 
-/* Free Tier Quota Box */
+/* Quota Box */
 .evaliene-app-quota {
-  margin-top: auto;
-  padding: 13px;
-  border-radius: 12px;
+  display: block;
+  text-decoration: none;
+  padding: 11px 12px;
+  border-radius: 11px;
   background: var(--surface-white);
   border: 1px solid #eae6e0;
-  margin-bottom: 12px;
+  transition: border-color 0.15s ease;
+}
+
+.evaliene-app-quota:hover {
+  border-color: var(--line);
 }
 
 .evaliene-app-quota-top {
@@ -696,8 +812,34 @@
 }
 
 @media (max-width: 960px) {
-  .evaliene-app {
+  .evaliene-app,
+  .evaliene-app.is-collapsed {
     grid-template-columns: 1fr;
+  }
+  .evaliene-app-desktop-expand,
+  .evaliene-app.is-collapsed .evaliene-app-desktop-expand,
+  .evaliene-app-collapse-btn {
+    display: none;
+  }
+  .evaliene-app.is-collapsed .evaliene-app-brand-text,
+  .evaliene-app.is-collapsed .evaliene-app-nav-text,
+  .evaliene-app.is-collapsed .evaliene-app-quota,
+  .evaliene-app.is-collapsed .evaliene-app-profile-meta {
+    display: revert;
+  }
+  .evaliene-app.is-collapsed .evaliene-app-sidebar {
+    padding: 16px 12px;
+    align-items: stretch;
+  }
+  .evaliene-app.is-collapsed .evaliene-app-nav-item {
+    width: 100%;
+    height: auto;
+    padding: 9px 11px;
+    justify-content: flex-start;
+  }
+  .evaliene-app.is-collapsed .evaliene-app-profile {
+    flex-direction: row;
+    padding: 12px 4px 2px;
   }
   .evaliene-app-sidebar {
     position: fixed;

@@ -1,6 +1,7 @@
 pub mod assignment_status;
 pub mod assignments;
 pub mod auth;
+pub mod billing;
 pub mod doku;
 pub mod dosen;
 pub mod grade_exports;

@@ -1,6 +1,6 @@
 import { Link, useForm } from "@inertiajs/react";
-import { CheckCircle, ClockCounterClockwise } from "@phosphor-icons/react";
-import { useMemo } from "react";
+import { ArrowLeft, CaretDown, CheckCircle, ClockCounterClockwise } from "@phosphor-icons/react";
+import { useMemo, useState } from "react";
 import { WorkspaceShell, type WalletSummary } from "@/layouts/WorkspaceShell";
 
 interface UserInfo {
@@ -74,24 +74,28 @@ export default function ValidateSubmission({
   rubricScores,
   auditLogs,
 }: ValidateSubmissionProps) {
-  const initialAspects = rubrics.length > 0
-    ? rubrics.map((r) => {
-        const matched = rubricScores.find(
-          (s) => s.aspect_name.toLowerCase() === r.aspect_name.toLowerCase(),
-        );
-        return {
-          aspect_name: r.aspect_name,
-          weight: r.weight,
-          score: matched ? matched.score : submission.final_score ?? submission.ai_score ?? 50,
-          feedback_text: matched ? matched.feedback_text : "",
-        };
-      })
-    : rubricScores.map((s) => ({
-        aspect_name: s.aspect_name,
-        weight: 100 / Math.max(1, rubricScores.length),
-        score: s.score,
-        feedback_text: s.feedback_text,
-      }));
+  const [leftTab, setLeftTab] = useState<"answer" | "cot" | "prompt">("answer");
+  const [showAudit, setShowAudit] = useState(false);
+
+  const initialAspects =
+    rubrics.length > 0
+      ? rubrics.map((r) => {
+          const matched = rubricScores.find(
+            (s) => s.aspect_name.toLowerCase() === r.aspect_name.toLowerCase(),
+          );
+          return {
+            aspect_name: r.aspect_name,
+            weight: r.weight,
+            score: matched ? matched.score : submission.final_score ?? submission.ai_score ?? 50,
+            feedback_text: matched ? matched.feedback_text : "",
+          };
+        })
+      : rubricScores.map((s) => ({
+          aspect_name: s.aspect_name,
+          weight: 100 / Math.max(1, rubricScores.length),
+          score: s.score,
+          feedback_text: s.feedback_text,
+        }));
 
   const form = useForm({
     action: "override" as "approve" | "override",
@@ -130,7 +134,10 @@ export default function ValidateSubmission({
   function submitAction(action: "approve" | "override") {
     form.transform((data) => ({
       action,
-      final_score: action === "approve" ? submission.final_score ?? submission.ai_score ?? 0 : computedWeightedScore,
+      final_score:
+        action === "approve"
+          ? submission.final_score ?? submission.ai_score ?? 0
+          : computedWeightedScore,
       reason: data.reason,
       rubric_scores: data.rubric_scores.map((r) => ({
         aspect_name: r.aspect_name,
@@ -145,231 +152,296 @@ export default function ValidateSubmission({
 
   return (
     <WorkspaceShell
-      breadcrumb={`Validasi #${submission.id}`}
+      breadcrumb={`${submission.student_name} (${submission.nim})`}
       educatorName={user.name}
       educatorEmail={user.email}
       wallet={wallet}
+      defaultCollapsed
       rightActions={
         <Link href="/dosen" className="evaliene-app-btn">
-          ← Kembali ke Ringkasan
+          <ArrowLeft size={14} />
+          <span>Ringkasan</span>
         </Link>
       }
     >
-      <div className="evaliene-ws-header">
-        <div>
-          <p className="evaliene-ws-kicker">
-            {assignment.course_code ? `${assignment.course_code} · ` : ""}
-            {assignment.title}
-          </p>
-          <h1 className="evaliene-ws-title">
-            {submission.student_name}{" "}
-            <span className="font-mono text-base font-normal text-[#77766f]">
-              ({submission.nim})
-            </span>
-          </h1>
-          <p className="evaliene-ws-sub">
-            Status: <strong className="uppercase">{submission.status}</strong> · Model: {assignment.llm_model}
-          </p>
-        </div>
-        <div className="flex items-center gap-3 rounded-xl border border-[#DEDBD2] bg-white px-4 py-2.5">
-          <div className="text-right">
-            <div className="text-[11px] uppercase tracking-wider text-[#77766f]">Skor AI</div>
-            <div className="font-mono text-lg font-semibold text-[#55594A]">
-              {submission.ai_score !== null ? submission.ai_score.toFixed(1) : "—"}
-            </div>
-          </div>
-          <div className="h-8 w-px bg-[#DEDBD2]" />
-          <div className="text-right">
-            <div className="text-[11px] uppercase tracking-wider text-[#77766f]">Skor Akhir</div>
-            <div className="font-mono text-lg font-bold text-[#171715]">
-              {submission.final_score !== null ? submission.final_score.toFixed(1) : computedWeightedScore.toFixed(1)}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <div className="space-y-5">
-          <section className="evaliene-ws-panel">
-            <div className="evaliene-ws-panel-head">
-              <h2>Jawaban Pelajar</h2>
-              {submission.file_path && (
-                <span className="font-mono text-[11px] text-[#77766f]">
-                  Berkas terlampir
+      <div className="mx-auto max-w-7xl space-y-5">
+        {/* Compact Student & Score Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] border border-[#E6E3DA] bg-white px-5 py-3.5">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              {assignment.course_code && (
+                <span className="rounded bg-[#EFECE5] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#55594A]">
+                  {assignment.course_code}
                 </span>
               )}
+              <span className="truncate text-[13px] text-[#77766F]">{assignment.title}</span>
             </div>
-            <pre className="max-h-[420px] overflow-auto whitespace-pre-wrap rounded-xl border border-[#ECE8E1] bg-[#FAF9F6] p-4 font-sans text-sm leading-relaxed text-[#252320]">
-              {submission.raw_answer_text}
-            </pre>
-          </section>
+            <h1 className="mt-0.5 font-serif text-[22px] leading-tight text-[#171715]">
+              {submission.student_name}{" "}
+              <span className="font-mono text-[13px] font-normal text-[#77766F]">
+                {submission.nim}
+              </span>
+            </h1>
+          </div>
 
-          <section className="evaliene-ws-panel">
-            <div className="evaliene-ws-panel-head">
-              <h2>Log Penalaran AI (Chain-of-Thought)</h2>
+          <div className="flex items-center gap-5 tabular-nums">
+            <div className="text-right">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#969089]">
+                AI
+              </div>
+              <div className="font-mono text-[18px] font-semibold text-[#55594A]">
+                {submission.ai_score !== null ? submission.ai_score.toFixed(1) : "—"}
+              </div>
             </div>
-            <pre className="max-h-[340px] overflow-auto whitespace-pre-wrap rounded-xl border border-[#ECE8E1] bg-[#FAF9F6] p-4 font-mono text-xs leading-relaxed text-[#252320]">
-              {submission.cot_log || "Log penalaran belum tersedia (submisi mungkin masih dalam antrean)."}
-            </pre>
-          </section>
+            <div className="h-7 w-px bg-[#ECE9E1]" />
+            <div className="text-right">
+              <div className="font-mono text-[10px] uppercase tracking-[0.08em] text-[#969089]">
+                Akhir
+              </div>
+              <div className="font-mono text-[18px] font-bold text-[#171715]">
+                {computedWeightedScore.toFixed(1)}
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="space-y-5">
-          <section className="evaliene-ws-panel space-y-4">
-            <div className="evaliene-ws-panel-head">
-              <div>
-                <h2>Penyesuaian Rubrik &amp; Validasi</h2>
-                <p className="text-xs text-[#77766f]">
-                  Skor bobot otomatis: <strong className="font-mono">{computedWeightedScore.toFixed(1)}</strong>
-                </p>
+        {/* 50/50 Focused Split-Pane */}
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+          {/* Left Reading Pane */}
+          <section className="rounded-[16px] border border-[#E6E3DA] bg-white">
+            <div className="flex items-center justify-between border-b border-[#EFEDE9] px-4 py-2.5">
+              <div className="inline-flex rounded-full bg-[#F1EFE8] p-0.5 text-[12px] font-medium">
+                {(
+                  [
+                    ["answer", "Jawaban"],
+                    ["cot", "Penalaran AI"],
+                    ["prompt", "Soal"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setLeftTab(key)}
+                    className={`rounded-full px-3 py-1 transition-colors ${
+                      leftTab === key
+                        ? "bg-white text-[#171715] shadow-xs"
+                        : "text-[#77766F] hover:text-[#171715]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
               </div>
+              {submission.file_path && (
+                <span className="font-mono text-[10.5px] text-[#969089]">Lampiran berkas</span>
+              )}
             </div>
 
-            {form.data.rubric_scores.length === 0 ? (
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#55594A] mb-1.5">
-                  Skor Akhir Manual (0–100)
-                </label>
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={form.data.final_score}
-                  onChange={(e) => form.setData("final_score", Number(e.target.value))}
-                  className="w-full accent-[#55594A]"
-                />
-                <div className="font-mono text-right text-sm font-semibold">
-                  {form.data.final_score}
+            <div className="p-5">
+              {leftTab === "answer" && (
+                <pre className="max-h-[620px] overflow-auto whitespace-pre-wrap font-sans text-[14px] leading-[1.7] text-[#252320]">
+                  {submission.raw_answer_text}
+                </pre>
+              )}
+              {leftTab === "cot" && (
+                <pre className="max-h-[620px] overflow-auto whitespace-pre-wrap font-mono text-[12px] leading-[1.65] text-[#45433D]">
+                  {submission.cot_log || "Log penalaran belum tersedia."}
+                </pre>
+              )}
+              {leftTab === "prompt" && (
+                <div className="space-y-4 text-[13.5px] leading-relaxed text-[#252320]">
+                  <div>
+                    <div className="mb-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#969089]">
+                      Instruksi Tugas
+                    </div>
+                    <p className="whitespace-pre-wrap">{assignment.question}</p>
+                  </div>
+                  {assignment.reference_context && (
+                    <div className="rounded-[12px] bg-[#F6F4EE] p-4">
+                      <div className="mb-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#77766F]">
+                        Kunci / Referensi
+                      </div>
+                      <p className="whitespace-pre-wrap text-[13px] text-[#55594A]">
+                        {assignment.reference_context}
+                      </p>
+                    </div>
+                  )}
                 </div>
+              )}
+            </div>
+          </section>
+
+          {/* Right Grading & Override Pane */}
+          <div className="space-y-4">
+            <section className="rounded-[16px] border border-[#E6E3DA] bg-white p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-[14px] font-semibold text-[#171715]">Penilaian Rubrik</h2>
+                <span className="font-mono text-[12px] text-[#77766F] tabular-nums">
+                  Bobot akhir: <strong className="text-[#171715]">{computedWeightedScore.toFixed(1)}</strong>
+                </span>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {form.data.rubric_scores.map((aspect, idx) => (
-                  <div
-                    key={aspect.aspect_name}
-                    className="rounded-xl border border-[#ECE8E1] bg-[#FAF9F6] p-3.5 space-y-2.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div>
-                        <strong className="text-sm text-[#171715]">
-                          {aspect.aspect_name}
-                        </strong>
-                        <span className="ml-2 font-mono text-xs text-[#77766f]">
-                          Bobot {aspect.weight}%
+
+              {form.data.rubric_scores.length === 0 ? (
+                <div className="space-y-2">
+                  <label className="block font-mono text-[10.5px] uppercase tracking-[0.08em] text-[#77766F]">
+                    Skor Manual (0–100)
+                  </label>
+                  <input
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={form.data.final_score}
+                    onChange={(e) => form.setData("final_score", Number(e.target.value))}
+                    className="w-full accent-[#171715]"
+                  />
+                  <div className="text-right font-mono text-sm font-semibold tabular-nums">
+                    {form.data.final_score}
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {form.data.rubric_scores.map((aspect, idx) => (
+                    <div
+                      key={aspect.aspect_name}
+                      className="rounded-[12px] border border-[#EFEDE9] bg-[#FBFAF8] p-3.5 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <span className="text-[13.5px] font-semibold text-[#171715]">
+                            {aspect.aspect_name}
+                          </span>
+                          <span className="ml-2 font-mono text-[11px] text-[#969089]">
+                            {aspect.weight}%
+                          </span>
+                        </div>
+                        <span className="font-mono text-[14px] font-semibold text-[#171715] tabular-nums">
+                          {aspect.score}
                         </span>
                       </div>
-                      <span className="font-mono text-sm font-semibold text-[#171715]">
-                        {aspect.score}
-                      </span>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      {[0, 50, 100].map((preset) => (
-                        <button
-                          key={preset}
-                          type="button"
-                          onClick={() => updateAspect(idx, preset)}
-                          className={`rounded-md px-2.5 py-1 font-mono text-xs font-medium border ${
-                            aspect.score === preset
-                              ? "border-[#171715] bg-[#171715] text-white"
-                              : "border-[#DEDBD2] bg-white text-[#55594A]"
-                          }`}
-                        >
-                          {preset}
-                        </button>
-                      ))}
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={5}
-                        value={aspect.score}
-                        onChange={(e) => updateAspect(idx, Number(e.target.value))}
-                        className="ml-2 flex-1 accent-[#55594A]"
+                      <div className="flex items-center gap-2">
+                        <div className="inline-flex rounded-full border border-[#DEDBD2] bg-white p-0.5">
+                          {[0, 50, 100].map((preset) => (
+                            <button
+                              key={preset}
+                              type="button"
+                              onClick={() => updateAspect(idx, preset)}
+                              className={`rounded-full px-2.5 py-0.5 font-mono text-[11.5px] font-semibold transition-colors ${
+                                aspect.score === preset
+                                  ? "bg-[#171715] text-[#F6F4EE]"
+                                  : "text-[#55594A] hover:text-[#171715]"
+                              }`}
+                            >
+                              {preset}
+                            </button>
+                          ))}
+                        </div>
+                        <input
+                          type="range"
+                          min={0}
+                          max={100}
+                          step={5}
+                          value={aspect.score}
+                          onChange={(e) => updateAspect(idx, Number(e.target.value))}
+                          className="flex-1 accent-[#55594A]"
+                        />
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={aspect.feedback_text}
+                        onChange={(e) => updateAspect(idx, aspect.score, e.target.value)}
+                        placeholder="Catatan umpan balik untuk kriteria ini..."
+                        className="w-full rounded-[9px] border border-[#E6E3DA] bg-white px-3 py-2 text-[12.5px] text-[#171715] placeholder:text-[#969089] focus:border-[#55594A] focus:outline-none"
                       />
                     </div>
+                  ))}
+                </div>
+              )}
 
-                    <textarea
-                      rows={2}
-                      value={aspect.feedback_text}
-                      onChange={(e) => updateAspect(idx, aspect.score, e.target.value)}
-                      placeholder="Umpan balik aspek untuk pelajar..."
-                      className="w-full rounded-lg border border-[#DEDBD2] bg-white px-3 py-2 text-xs text-[#171715]"
-                    />
-                  </div>
-                ))}
+              <div>
+                <label
+                  htmlFor="reason"
+                  className="mb-1.5 block font-mono text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#77766F]"
+                >
+                  Catatan Override (opsional)
+                </label>
+                <textarea
+                  id="reason"
+                  rows={2}
+                  value={form.data.reason}
+                  onChange={(e) => form.setData("reason", e.target.value)}
+                  placeholder="Alasan singkat jika mengubah skor AI..."
+                  className="w-full rounded-[10px] border border-[#DEDBD2] bg-white px-3 py-2 text-[13px] text-[#171715] placeholder:text-[#969089] focus:border-[#55594A] focus:outline-none"
+                />
               </div>
-            )}
 
-            <div>
-              <label htmlFor="reason" className="block text-xs font-semibold uppercase tracking-wider text-[#55594A] mb-1.5">
-                Catatan Audit Validasi / Override
-              </label>
-              <textarea
-                id="reason"
-                rows={2}
-                value={form.data.reason}
-                onChange={(e) => form.setData("reason", e.target.value)}
-                placeholder="Alasan singkat jika mengubah skor AI..."
-                className="w-full rounded-xl border border-[#DEDBD2] bg-[#FAF9F6] px-3 py-2 text-sm text-[#171715]"
-              />
-            </div>
+              <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[#EFEDE9] pt-4">
+                <button
+                  type="button"
+                  disabled={form.processing}
+                  onClick={() => submitAction("approve")}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-4 py-2 text-[13px] font-semibold text-[#171715] transition-colors hover:border-[#171715] disabled:opacity-55"
+                >
+                  <CheckCircle size={15} />
+                  <span>Setujui AI</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={form.processing}
+                  onClick={() => submitAction("override")}
+                  className="rounded-full bg-[#171715] px-4 py-2 text-[13px] font-semibold text-[#F6F4EE] transition-colors hover:bg-[#55594A] disabled:opacity-55"
+                >
+                  Validasi &amp; Simpan ({computedWeightedScore.toFixed(1)})
+                </button>
+              </div>
+            </section>
 
-            <div className="flex flex-wrap gap-2 pt-1">
+            {/* Progressive Disclosure Audit Log */}
+            <section className="rounded-[14px] border border-[#E6E3DA] bg-white">
               <button
                 type="button"
-                disabled={form.processing}
-                onClick={() => submitAction("approve")}
-                className="evaliene-app-btn inline-flex items-center gap-1.5"
+                onClick={() => setShowAudit((v) => !v)}
+                className="flex w-full items-center justify-between px-4 py-3 text-left text-[13px] font-medium text-[#55594A] hover:text-[#171715]"
               >
-                <CheckCircle size={16} />
-                Setujui Skor AI
+                <span className="inline-flex items-center gap-2">
+                  <ClockCounterClockwise size={15} />
+                  <span>Riwayat Audit ({auditLogs.length})</span>
+                </span>
+                <CaretDown
+                  size={14}
+                  className={`transition-transform ${showAudit ? "rotate-180" : ""}`}
+                />
               </button>
-              <button
-                type="button"
-                disabled={form.processing}
-                onClick={() => submitAction("override")}
-                className="evaliene-app-btn primary"
-              >
-                Simpan Override ({computedWeightedScore.toFixed(1)})
-              </button>
-            </div>
-          </section>
 
-          <section className="evaliene-ws-panel">
-            <div className="evaliene-ws-panel-head">
-              <h2 className="inline-flex items-center gap-1.5">
-                <ClockCounterClockwise size={17} />
-                Riwayat Audit
-              </h2>
-            </div>
-
-            {auditLogs.length === 0 ? (
-              <p className="text-xs text-[#77766f]">Belum ada riwayat validasi atau override.</p>
-            ) : (
-              <ul className="space-y-2.5">
-                {auditLogs.map((log) => (
-                  <li
-                    key={log.id}
-                    className="rounded-xl border border-[#ECE8E1] bg-[#FAF9F6] p-3 text-xs"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <strong className="text-[#171715]">{log.actor_name}</strong>
-                      <span className="rounded-full bg-[#E2E3D9] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#454A39]">
-                        {log.action === "override" ? "Override" : "Approve"}
-                      </span>
-                    </div>
-                    <p className="mt-1 font-mono text-[#55594A]">
-                      {log.previous_score !== null ? log.previous_score.toFixed(1) : "—"} →{" "}
-                      <strong>{log.new_score.toFixed(1)}</strong>
-                    </p>
-                    {log.reason && <p className="mt-1 text-[#77766f]">{log.reason}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+              {showAudit && (
+                <div className="border-t border-[#EFEDE9] px-4 py-3">
+                  {auditLogs.length === 0 ? (
+                    <p className="text-[12.5px] text-[#969089]">Belum ada catatan validasi.</p>
+                  ) : (
+                    <ul className="space-y-2">
+                      {auditLogs.map((log) => (
+                        <li
+                          key={log.id}
+                          className="rounded-[10px] bg-[#FBFAF8] px-3 py-2 text-[12px]"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-[#171715]">{log.actor_name}</span>
+                            <span className="font-mono text-[11px] text-[#55594A] tabular-nums">
+                              {log.previous_score !== null ? log.previous_score.toFixed(1) : "—"} →{" "}
+                              <strong>{log.new_score.toFixed(1)}</strong>
+                            </span>
+                          </div>
+                          {log.reason && <p className="mt-1 text-[#77766F]">{log.reason}</p>}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </section>
+          </div>
         </div>
       </div>
     </WorkspaceShell>

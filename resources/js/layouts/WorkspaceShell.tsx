@@ -1,14 +1,14 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import {
-  BookOpen,
-  DownloadSimple,
+  CreditCard,
   House,
   List,
   Plus,
-  Sparkle,
+  SidebarSimple,
+  SignOut,
   X,
 } from "@phosphor-icons/react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import "./workspace-shell.css";
 
 export interface WalletSummary {
@@ -25,9 +25,12 @@ interface WorkspaceShellProps {
   educatorEmail: string;
   wallet: WalletSummary;
   exportUrl?: string;
+  defaultCollapsed?: boolean;
   rightActions?: ReactNode;
   children: ReactNode;
 }
+
+const SIDEBAR_STORAGE_KEY = "evaliene:sidebar-collapsed";
 
 export function EvalieneBrandMark({ size = 26 }: { size?: number }) {
   return (
@@ -48,138 +51,166 @@ export function WorkspaceShell({
   educatorName,
   educatorEmail,
   wallet,
-  exportUrl,
+  defaultCollapsed = false,
   rightActions,
   children,
 }: WorkspaceShellProps) {
   const { url } = usePage();
   const pathname = url.split("?")[0] ?? "";
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (defaultCollapsed) return true;
+    if (typeof window === "undefined") return false;
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === "1";
+  });
 
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
+        event.preventDefault();
+        setCollapsed((prev) => {
+          const next = !prev;
+          window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+          return next;
+        });
+      }
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
+  function toggleCollapsed() {
+    setCollapsed((prev) => {
+      const next = !prev;
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(SIDEBAR_STORAGE_KEY, next ? "1" : "0");
+      }
+      return next;
+    });
+  }
+
+  const remainingMonthly = Math.max(0, wallet.monthly_quota - wallet.monthly_used);
+  const totalRemaining = remainingMonthly + wallet.payg_credits;
   const usedPct = Math.min(
     100,
     Math.round((wallet.monthly_used / Math.max(1, wallet.monthly_quota)) * 100),
   );
   const initial = (educatorName || educatorEmail || "E").charAt(0).toUpperCase();
 
+  const navItems = [
+    {
+      href: "/dosen",
+      label: "Ringkasan",
+      active: pathname === "/dosen" || pathname.startsWith("/dosen/validasi"),
+      icon: House,
+    },
+    {
+      href: "/dosen/buat-tugas",
+      label: "Buat Tugas",
+      active: pathname === "/dosen/buat-tugas",
+      icon: Plus,
+    },
+    {
+      href: "/dosen/kuota",
+      label: "Kuota & Paket",
+      active: pathname === "/dosen/kuota",
+      icon: CreditCard,
+    },
+  ];
+
   return (
-    <div className="evaliene-app">
+    <div className={`evaliene-app ${collapsed ? "is-collapsed" : ""}`}>
       <div
-        className={`evaliene-app-backdrop ${sidebarOpen ? "open" : ""}`}
-        onClick={() => setSidebarOpen(false)}
+        className={`evaliene-app-backdrop ${mobileOpen ? "open" : ""}`}
+        onClick={() => setMobileOpen(false)}
         aria-hidden="true"
       />
 
-      <aside className={`evaliene-app-sidebar ${sidebarOpen ? "open" : ""}`}>
-        <Link href="/" className="evaliene-app-brand" aria-label="Evaliene home">
-          <EvalieneBrandMark size={26} />
-          <span>Evaliene</span>
-        </Link>
-
-        <div className="evaliene-app-ws-card">
-          <span className="evaliene-app-ws-avatar" aria-hidden="true">
-            E
-          </span>
-          <div>
-            <b>Studio Evaluasi</b>
-            <small>{wallet.plan_label}</small>
-          </div>
-        </div>
-
-        <div className="evaliene-app-nav-label">Workspace</div>
-        <nav className="evaliene-app-nav" aria-label="Navigasi Workspace">
+      <aside className={`evaliene-app-sidebar ${mobileOpen ? "open" : ""}`}>
+        <div className="evaliene-app-sidebar-top">
           <Link
             href="/dosen"
-            className={`evaliene-app-nav-item ${pathname === "/dosen" ? "active" : ""}`}
-            onClick={() => setSidebarOpen(false)}
+            className="evaliene-app-brand"
+            aria-label="Evaliene Workspace"
+            title="Evaliene"
           >
-            <House size={17} weight={pathname === "/dosen" ? "duotone" : "light"} />
-            <span>Ringkasan</span>
+            <EvalieneBrandMark size={26} />
+            <span className="evaliene-app-brand-text">Evaliene</span>
           </Link>
 
-          <Link
-            href="/dosen/buat-tugas"
-            className={`evaliene-app-nav-item ${
-              pathname === "/dosen/buat-tugas" ? "active" : ""
-            }`}
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Plus
-              size={17}
-              weight={pathname === "/dosen/buat-tugas" ? "duotone" : "light"}
-            />
-            <span>Buat Tugas &amp; Rubrik</span>
-          </Link>
-
-          <Link
-            href="/mahasiswa"
-            className="evaliene-app-nav-item"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <BookOpen size={17} weight="light" />
-            <span>Portal Pelajar</span>
-            <span className="evaliene-app-nav-badge">↗</span>
-          </Link>
-        </nav>
-
-        <div className="evaliene-app-nav-label spaced">Kelola</div>
-        <nav className="evaliene-app-nav" aria-label="Kelola">
-          {exportUrl ? (
-            <a
-              href={exportUrl}
-              className="evaliene-app-nav-item"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <DownloadSimple size={17} weight="light" />
-              <span>Ekspor Nilai (CSV)</span>
-            </a>
-          ) : null}
-
-          <Link
-            href="/checkout?plan=pro"
-            className="evaliene-app-nav-item"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <Sparkle size={17} weight="light" />
-            <span>Upgrade / Beli Kredit</span>
-            <span className="evaliene-app-nav-dot" />
-          </Link>
-        </nav>
-
-        <div className="evaliene-app-quota">
-          <div className="evaliene-app-quota-top">
-            <span>Kuota Evaluasi</span>
-            <span className="evaliene-app-quota-tier">{wallet.plan_id}</span>
-          </div>
-          <div className="evaliene-app-quota-nums">
-            <span>
-              {wallet.monthly_used} / {wallet.monthly_quota}
-            </span>
-            {wallet.payg_credits > 0 && <span>+{wallet.payg_credits} PAYG</span>}
-          </div>
-          <div className="evaliene-app-quota-track">
-            <div className="evaliene-app-quota-fill" style={{ width: `${usedPct}%` }} />
-          </div>
-          <Link href="/checkout?plan=payg" className="evaliene-app-quota-link">
-            Top-up Kredit Rp 39.000 →
-          </Link>
-        </div>
-
-        <div className="evaliene-app-profile">
-          <span className="evaliene-app-profile-avatar" aria-hidden="true">
-            {initial}
-          </span>
-          <div className="evaliene-app-profile-meta">
-            <b>{educatorName}</b>
-            <small>{educatorEmail}</small>
-          </div>
           <button
             type="button"
-            onClick={() => router.post("/keluar")}
-            className="evaliene-app-profile-btn"
+            onClick={toggleCollapsed}
+            className="evaliene-app-collapse-btn"
+            aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+            title={collapsed ? "Perluas sidebar (⌘B)" : "Ciutkan sidebar (⌘B)"}
           >
-            Keluar
+            <SidebarSimple size={16} weight="regular" />
           </button>
+        </div>
+
+        <nav className="evaliene-app-nav" aria-label="Navigasi Workspace">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                title={collapsed ? item.label : undefined}
+                className={`evaliene-app-nav-item ${item.active ? "active" : ""}`}
+                onClick={() => setMobileOpen(false)}
+              >
+                <Icon size={17} weight={item.active ? "fill" : "regular"} />
+                <span className="evaliene-app-nav-text">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="evaliene-app-sidebar-bottom">
+          <Link
+            href="/dosen/kuota"
+            className="evaliene-app-quota"
+            title={`Sisa ${totalRemaining} kuota koreksi (${wallet.plan_label})`}
+            onClick={() => setMobileOpen(false)}
+          >
+            <div className="evaliene-app-quota-top">
+              <span>Kuota</span>
+              <span className="evaliene-app-quota-tier">{wallet.plan_id}</span>
+            </div>
+            <div className="evaliene-app-quota-nums tabular-nums">
+              <span>
+                {remainingMonthly}/{wallet.monthly_quota}
+              </span>
+              {wallet.payg_credits > 0 && <span>+{wallet.payg_credits}</span>}
+            </div>
+            <div className="evaliene-app-quota-track">
+              <div className="evaliene-app-quota-fill" style={{ width: `${usedPct}%` }} />
+            </div>
+          </Link>
+
+          <div className="evaliene-app-profile">
+            <span
+              className="evaliene-app-profile-avatar"
+              aria-hidden="true"
+              title={`${educatorName} (${educatorEmail})`}
+            >
+              {initial}
+            </span>
+            <div className="evaliene-app-profile-meta">
+              <b>{educatorName}</b>
+              <small>{educatorEmail}</small>
+            </div>
+            <button
+              type="button"
+              onClick={() => router.post("/keluar")}
+              className="evaliene-app-profile-icon-btn"
+              aria-label="Keluar"
+              title="Keluar"
+            >
+              <SignOut size={15} weight="regular" />
+            </button>
+          </div>
         </div>
       </aside>
 
@@ -189,26 +220,31 @@ export function WorkspaceShell({
             <button
               type="button"
               className="evaliene-app-mobile-menu"
-              aria-label={sidebarOpen ? "Tutup menu" : "Buka menu"}
-              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
+              onClick={() => setMobileOpen((v) => !v)}
             >
-              {sidebarOpen ? <X size={18} /> : <List size={18} />}
+              {mobileOpen ? <X size={18} /> : <List size={18} />}
+            </button>
+            <button
+              type="button"
+              className="evaliene-app-desktop-expand"
+              aria-label={collapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+              title="Toggle sidebar (⌘B)"
+              onClick={toggleCollapsed}
+            >
+              <SidebarSimple size={17} weight="regular" />
             </button>
             <div className="evaliene-app-breadcrumb">
-              Workspace <span>/</span> <strong>{breadcrumb}</strong>
+              <strong>{breadcrumb}</strong>
             </div>
           </div>
 
           <div className="evaliene-app-toolbar-actions">
             {rightActions ?? (
-              <>
-                <Link href="/mahasiswa" className="evaliene-app-btn">
-                  Portal Pelajar ↗
-                </Link>
-                <Link href="/dosen/buat-tugas" className="evaliene-app-btn primary">
-                  + Buat Tugas
-                </Link>
-              </>
+              <Link href="/dosen/buat-tugas" className="evaliene-app-btn primary">
+                <Plus size={14} weight="bold" />
+                <span>Buat Tugas</span>
+              </Link>
             )}
           </div>
         </header>

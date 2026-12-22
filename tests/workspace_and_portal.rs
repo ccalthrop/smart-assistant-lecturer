@@ -303,3 +303,47 @@ async fn student_portal_accepts_public_upload_dispatches_job_and_renders_result(
 
     Ok(())
 }
+
+#[laravel::test]
+async fn educator_billing_page_renders_wallet_and_own_orders(app: Application) -> laravel::Result<()> {
+    let educator = User::factory().create().await?;
+    let other = User::factory().create().await?;
+
+    let educator_id = educator.id;
+    let educator_email = educator.email.clone();
+    let other_id = other.id;
+    let other_email = other.email.clone();
+
+    let own_order = app::models::PaymentOrder::factory()
+        .paid()
+        .state(move |o, _| {
+            o.user_id(educator_id)
+                .buyer_email(educator_email.clone())
+                .invoice_number("EVL-OWN-1")
+        })
+        .create()
+        .await?;
+
+    app::models::PaymentOrder::factory()
+        .paid()
+        .state(move |o, _| {
+            o.user_id(other_id)
+                .buyer_email(other_email.clone())
+                .invoice_number("EVL-OTHER-1")
+        })
+        .create()
+        .await?;
+
+    app.get("/dosen/kuota")
+        .acting_as(&educator)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("workspace/Billing")
+        .has("wallet")
+        .has("orders.0")
+        .missing("orders.1")
+        .equals("orders.0.invoice_number", own_order.invoice_number);
+
+    Ok(())
+}

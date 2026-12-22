@@ -1,5 +1,11 @@
 import { Link, router } from "@inertiajs/react";
-import { ArrowsClockwise, CheckCircle, HourglassMedium, WarningCircle } from "@phosphor-icons/react";
+import {
+  ArrowLeft,
+  ArrowsClockwise,
+  CheckCircle,
+  HourglassMedium,
+  WarningCircle,
+} from "@phosphor-icons/react";
 import { useEffect } from "react";
 import { EvalieneBrandMark } from "@/layouts/WorkspaceShell";
 import "@/layouts/workspace-shell.css";
@@ -54,121 +60,137 @@ export default function StudentResult({
 
   return (
     <div className="min-h-screen bg-[#F6F4EE] text-[#171715]">
-      <header className="border-b border-[#DEDBD2] bg-[#F4F2EF]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
+      <header className="border-b border-[#E6E3DA] bg-[#F6F4EE]/90 backdrop-blur">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3.5 sm:px-6">
           <Link
             href={isEn ? "/en" : "/"}
-            className="inline-flex items-center gap-2.5 font-serif text-xl text-[#171715]"
+            className="inline-flex items-center gap-2.5 font-serif text-[20px] tracking-[-0.02em] text-[#171715]"
           >
-            <EvalieneBrandMark size={26} />
+            <EvalieneBrandMark size={25} />
             <span>Evaliene</span>
           </Link>
-          <div className="flex items-center gap-2">
-            <Link
-              href={isEn ? `/mahasiswa/hasil/${submission.id}` : `/en/student/results/${submission.id}`}
-              className="rounded-full border border-[#DEDBD2] bg-[#FBFAF8] px-3 py-1 font-mono text-[11px] font-semibold tracking-[0.06em] text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
-            >
-              {isEn ? "ID" : "EN"}
-            </Link>
-            <Link
-              href={isEn ? `/en/student?tugas=${assignment.id}` : `/mahasiswa?tugas=${assignment.id}`}
-              className="evaliene-app-btn"
-            >
-              {isEn ? "← Submit Another Answer" : "← Kirim Jawaban Lain"}
-            </Link>
-          </div>
+
+          <Link
+            href={isEn ? `/en/student?tugas=${assignment.id}` : `/mahasiswa?tugas=${assignment.id}`}
+            className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#77766F] transition-colors hover:text-[#171715]"
+          >
+            <ArrowLeft size={14} />
+            <span>{isEn ? "Back to Assignment" : "Kembali ke Tugas"}</span>
+          </Link>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 space-y-5">
-        <div className="evaliene-ws-panel flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="evaliene-ws-kicker">
-              {assignment.course_code ? `${assignment.course_code} · ` : ""}
-              {assignment.title}
-            </p>
-            <h1 className="evaliene-ws-title text-2xl">
+      <main className="mx-auto max-w-3xl space-y-5 px-4 py-8 sm:px-6 sm:py-10">
+        {/* Clean Receipt Header */}
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[18px] border border-[#E6E3DA] bg-white p-6">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              {assignment.course_code && (
+                <span className="rounded bg-[#EFECE5] px-2 py-0.5 font-mono text-[10.5px] font-semibold text-[#55594A]">
+                  {assignment.course_code}
+                </span>
+              )}
+              <span className="truncate text-[13px] text-[#77766F]">{assignment.title}</span>
+            </div>
+
+            <h1 className="mt-1.5 font-serif text-[24px] leading-tight text-[#171715]">
               {submission.student_name}{" "}
-              <span className="font-mono text-sm font-normal text-[#77766f]">
-                ({submission.nim})
+              <span className="font-mono text-[13px] font-normal text-[#77766F]">
+                {submission.nim}
               </span>
             </h1>
-            <div className="mt-2 inline-flex items-center gap-1.5 text-sm">
+
+            <div className="mt-2.5 inline-flex items-center gap-1.5 text-[13px]">
               {isWaiting && (
                 <>
-                  <HourglassMedium size={16} className="text-[#8A5B3E]" />
+                  <HourglassMedium size={15} className="text-[#8A5B3E]" />
                   <span className="text-[#8A5B3E]">
-                    Sedang dievaluasi otomatis, halaman ini diperbarui otomatis...
+                    {isEn
+                      ? "Grading in progress — updates automatically..."
+                      : "Sedang dinilai — diperbarui otomatis..."}
                   </span>
                 </>
               )}
               {submission.status === "graded" && (
                 <>
-                  <CheckCircle size={16} className="text-[#55594A]" />
+                  <CheckCircle size={15} className="text-[#55594A]" />
                   <span className="text-[#55594A]">
-                    Evaluasi AI selesai (menunggu konfirmasi akhir pengajar).
+                    {isEn
+                      ? "Initial score ready (pending educator review)."
+                      : "Skor awal siap (menunggu validasi pengajar)."}
                   </span>
                 </>
               )}
               {submission.status === "validated" && (
                 <>
-                  <CheckCircle size={16} weight="fill" className="text-[#171715]" />
+                  <CheckCircle size={15} weight="fill" className="text-[#171715]" />
                   <span className="font-medium text-[#171715]">
-                    Skor akhir telah divalidasi oleh pengajar.
+                    {isEn ? "Final score validated by educator." : "Skor akhir telah divalidasi pengajar."}
                   </span>
                 </>
               )}
               {submission.status === "failed" && (
                 <>
-                  <WarningCircle size={16} className="text-[#7A271A]" />
+                  <WarningCircle size={15} className="text-[#7A271A]" />
                   <span className="text-[#7A271A]">
-                    Evaluasi otomatis belum berhasil diselesaikan.
+                    {isEn
+                      ? "Automated grading could not be completed."
+                      : "Evaluasi otomatis belum dapat diselesaikan."}
                   </span>
                 </>
               )}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[#DEDBD2] bg-[#FAF9F6] px-6 py-4 text-center min-w-[140px]">
-            <div className="text-[11px] uppercase tracking-wider text-[#77766f]">
-              {submission.status === "validated" ? "Skor Akhir" : "Skor Sementara"}
+          <div className="min-w-[120px] rounded-[14px] border border-[#EFEDE9] bg-[#FBFAF8] px-5 py-3.5 text-center tabular-nums">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.08em] text-[#969089]">
+              {submission.status === "validated"
+                ? isEn
+                  ? "Final Score"
+                  : "Skor Akhir"
+                : isEn
+                  ? "Preliminary"
+                  : "Sementara"}
             </div>
-            <div className="mt-1 font-mono text-3xl font-bold text-[#171715]">
+            <div className="mt-1 font-serif text-[32px] leading-none text-[#171715]">
               {displayedScore !== null ? displayedScore.toFixed(1) : "—"}
             </div>
           </div>
-        </div>
+        </section>
 
         {isWaiting && (
           <div className="flex justify-end">
             <button
               type="button"
               onClick={() => router.reload({ only: ["submission", "rubricScores"] })}
-              className="evaliene-ws-copy-btn inline-flex items-center gap-1.5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-3.5 py-1.5 text-[12px] font-medium text-[#171715] hover:border-[#171715]"
             >
-              <ArrowsClockwise size={14} /> Muat Ulang Status
+              <ArrowsClockwise size={13} />
+              <span>{isEn ? "Refresh" : "Muat Ulang"}</span>
             </button>
           </div>
         )}
 
         {rubricScores.length > 0 && (
-          <section className="evaliene-ws-panel space-y-3">
-            <div className="evaliene-ws-panel-head">
-              <h2>Umpan Balik per Kriteria Rubrik</h2>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2">
+          <section className="rounded-[18px] border border-[#E6E3DA] bg-white p-6 space-y-3.5">
+            <h2 className="text-[14px] font-semibold text-[#171715]">
+              {isEn ? "Rubric Breakdown" : "Rincian Penilaian"}
+            </h2>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {rubricScores.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-[#ECE8E1] bg-[#FAF9F6] p-4"
+                  className="rounded-[12px] border border-[#EFEDE9] bg-[#FBFAF8] p-4"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <strong className="text-sm text-[#171715]">{item.aspect_name}</strong>
-                    <span className="rounded-full bg-[#E2E3D9] px-2.5 py-0.5 font-mono text-xs font-semibold text-[#454A39]">
+                    <span className="text-[13.5px] font-semibold text-[#171715]">
+                      {item.aspect_name}
+                    </span>
+                    <span className="rounded-full bg-[#E2E3D9] px-2.5 py-0.5 font-mono text-[11.5px] font-semibold text-[#454A39] tabular-nums">
                       {item.score.toFixed(0)}
                     </span>
                   </div>
-                  <p className="mt-2 text-xs leading-relaxed text-[#55594A]">
+                  <p className="mt-2 text-[12.5px] leading-relaxed text-[#55594A]">
                     {item.feedback_text}
                   </p>
                 </div>
@@ -177,11 +199,11 @@ export default function StudentResult({
           </section>
         )}
 
-        <section className="evaliene-ws-panel">
-          <div className="evaliene-ws-panel-head">
-            <h2>Salinan Jawaban Terkirim</h2>
-          </div>
-          <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap rounded-xl border border-[#ECE8E1] bg-[#FAF9F6] p-4 font-sans text-sm leading-relaxed text-[#252320]">
+        <section className="rounded-[18px] border border-[#E6E3DA] bg-white p-6 space-y-3">
+          <h2 className="text-[14px] font-semibold text-[#171715]">
+            {isEn ? "Submitted Answer" : "Salinan Jawaban"}
+          </h2>
+          <pre className="max-h-[360px] overflow-auto whitespace-pre-wrap rounded-[12px] bg-[#FBFAF8] p-4 font-sans text-[13.5px] leading-[1.65] text-[#252320]">
             {submission.raw_answer_text}
           </pre>
         </section>

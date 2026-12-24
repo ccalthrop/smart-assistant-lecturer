@@ -458,7 +458,9 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: rgba(255, 255, 255, 0.45);
+  background-color: var(--paper);
+  background-image: radial-gradient(rgba(23, 23, 21, 0.055) 1px, transparent 1px);
+  background-size: 22px 22px;
 }
 
 .evaliene-app-toolbar {

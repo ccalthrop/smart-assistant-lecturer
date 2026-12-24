@@ -181,10 +181,10 @@ export default function DosenIndex({
       <div className="mx-auto max-w-6xl space-y-6">
         {activeClassroom && activeClassSwatch && (
           <div
-            className={`flex flex-wrap items-center justify-between gap-3 rounded-[16px] border px-5 py-4 ${activeClassSwatch.surface} ${activeClassSwatch.border}`}
+            className={`relative flex flex-wrap items-center justify-between gap-3 overflow-hidden rounded-[20px] px-5 py-4 ${activeClassSwatch.surface}`}
           >
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className={`h-3 w-3 rounded-full ${activeClassSwatch.dot}`} />
+            <KurzgesagtGrain id="ev-grain-classroom" />
+            <div className="relative z-10 flex flex-wrap items-center gap-2.5">
               <h1 className={`font-serif text-[22px] leading-tight ${activeClassSwatch.ink}`}>
                 {activeClassroom.name}
               </h1>
@@ -196,16 +196,16 @@ export default function DosenIndex({
                 </span>
               )}
               {activeClassroom.is_archived && (
-                <span className="rounded-full bg-[#FBE7DF] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#7A271A]">
+                <span className="rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-white">
                   Arsip
                 </span>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="relative z-10 flex flex-wrap items-center gap-2">
               <a
                 href={`/dosen/ekspor?kelas=${activeClassroom.id}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#171715]/15 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#171715] transition-colors hover:border-[#171715]"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#171715] shadow-xs transition-transform hover:scale-[1.02]"
               >
                 <DownloadSimple size={14} />
                 <span>Rekap Nilai Kelas (CSV)</span>
@@ -213,7 +213,7 @@ export default function DosenIndex({
               <button
                 type="button"
                 onClick={() => router.post(`/dosen/kelas/${activeClassroom.id}/arsip`)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#171715]/15 bg-white/80 px-3.5 py-1.5 text-[12px] font-medium text-[#171715] transition-colors hover:bg-white"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${activeClassSwatch.iconBtn}`}
               >
                 {activeClassroom.is_archived ? (
                   <>
@@ -299,16 +299,17 @@ export default function DosenIndex({
 
           <Link
             href="/dosen/kuota"
-            className="group relative overflow-hidden rounded-[20px] border border-[#E2DFD6] bg-white px-5 py-5 shadow-[0_6px_18px_rgba(23,23,21,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#171715]"
+            className="group relative overflow-hidden rounded-[20px] bg-[#4A3F8E] px-5 py-5 shadow-[0_8px_22px_rgba(74,63,142,0.22)] transition-all duration-200 hover:-translate-y-0.5"
           >
+            <KurzgesagtGrain id="ev-grain-quota" />
             <div className="relative z-10 pr-20">
-              <div className="text-[12.5px] font-semibold text-[#5E5C55]">
+              <div className="text-[12.5px] font-semibold text-[#DDD8FA]">
                 Sisa Kuota
               </div>
-              <div className="mt-2 font-serif text-[36px] leading-none text-[#171715] tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-white tabular-nums">
                 {remainingQuota}
               </div>
-              <div className="mt-2.5 text-[11.5px] font-medium text-[#5E5C55]">
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#DDD8FA]/90">
                 {wallet.plan_label}
               </div>
             </div>
@@ -355,7 +356,7 @@ export default function DosenIndex({
               </Link>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               {assignments.map((assignment) => {
                 const isSelected = selectedTugas === String(assignment.id);
                 const swatch = getEditorialSwatch(assignment.classroom_id ?? assignment.id);
@@ -367,67 +368,96 @@ export default function DosenIndex({
                 return (
                   <div
                     key={assignment.id}
-                    className={`flex flex-col justify-between gap-4 rounded-[18px] border p-4 transition-all duration-150 ${
+                    className={`relative flex flex-col justify-between gap-4 overflow-hidden rounded-[20px] p-5 transition-all duration-200 ${
                       !assignment.is_active
-                        ? "border-[#E6E3DA] bg-[#F4F2EC]/80 opacity-85"
+                        ? "bg-[#3A3C42] text-white opacity-80"
                         : isSelected
-                          ? `${swatch.surface} border-[#171715] shadow-[0_8px_22px_rgba(23,23,21,0.08)]`
-                          : `${swatch.surface} ${swatch.border} hover:-translate-y-0.5`
+                          ? `${swatch.surface} ring-2 ring-[#171715] shadow-[0_14px_30px_rgba(23,23,21,0.18)]`
+                          : `${swatch.surface} shadow-[0_8px_22px_rgba(23,23,21,0.1)] hover:-translate-y-0.5`
                     }`}
                   >
+                    {/* Kurzgesagt geometric hue-shifted corner arc */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 180 120"
+                      className="pointer-events-none absolute -bottom-4 -right-4 h-36 w-44 opacity-90"
+                    >
+                      <circle
+                        cx="145"
+                        cy="105"
+                        r="72"
+                        fill={assignment.is_active ? swatch.arcFill : "#2B2D33"}
+                      />
+                      <circle
+                        cx="145"
+                        cy="105"
+                        r="92"
+                        fill="none"
+                        stroke="white"
+                        strokeOpacity="0.16"
+                        strokeWidth="1.5"
+                        strokeDasharray="4 6"
+                      />
+                    </svg>
+                    <KurzgesagtGrain id={`ev-grain-card-${assignment.id}`} />
+
                     <button
                       type="button"
                       onClick={() =>
                         applyFilters({ tugas: isSelected ? "" : String(assignment.id) })
                       }
-                      className="text-left"
+                      className="relative z-10 text-left"
                     >
                       <div className="flex flex-wrap items-center gap-1.5">
                         {assignment.course_code && (
                           <span
-                            className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
-                              assignment.is_active ? swatch.badge : "bg-[#E6E3DA] text-[#55594A]"
+                            className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${
+                              assignment.is_active ? swatch.badge : "bg-white/15 text-white"
                             }`}
                           >
                             {assignment.course_code}
                           </span>
                         )}
                         {!activeClassroom && assignment.classroom_name && (
-                          <span className="rounded-full bg-white/75 px-2 py-0.5 text-[10.5px] font-medium text-[#45433D]">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
+                              assignment.is_active ? swatch.badge : "bg-white/15 text-white"
+                            }`}
+                          >
                             {assignment.classroom_name}
                           </span>
                         )}
                         {!assignment.is_active && (
-                          <span className="rounded-full bg-[#E6E3DA] px-2 py-0.5 font-mono text-[10px] uppercase text-[#77766F]">
+                          <span className="rounded-full bg-black/25 px-2.5 py-0.5 font-mono text-[10px] uppercase text-white/85">
                             Arsip
                           </span>
                         )}
                       </div>
 
                       <h3
-                        className={`mt-2 font-serif text-[18px] leading-snug ${
-                          assignment.is_active ? swatch.ink : "text-[#55594A]"
+                        className={`mt-2.5 font-serif text-[20px] leading-snug ${
+                          assignment.is_active ? swatch.ink : "text-white"
                         }`}
                       >
                         {assignment.title}
                       </h3>
 
-                      <div className="mt-3 flex items-center gap-3">
+                      <div className="mt-3.5 flex items-center gap-3">
                         <div
                           className={`h-2 flex-1 overflow-hidden rounded-full ${
-                            assignment.is_active ? swatch.barTrack : "bg-[#E4E1D8]"
+                            assignment.is_active ? swatch.barTrack : "bg-black/25"
                           }`}
                         >
                           <div
                             className={`h-full rounded-full transition-all duration-300 ${
-                              assignment.is_active ? swatch.barFill : "bg-[#8D8A82]"
+                              assignment.is_active ? swatch.barFill : "bg-white/70"
                             }`}
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
                         <span
-                          className={`shrink-0 font-mono text-[11px] font-medium tabular-nums ${
-                            assignment.is_active ? swatch.muted : "text-[#77766F]"
+                          className={`shrink-0 font-mono text-[11px] font-semibold tabular-nums ${
+                            assignment.is_active ? swatch.muted : "text-white/80"
                           }`}
                         >
                           {assignment.graded_count}/{assignment.submission_count} dinilai
@@ -435,15 +465,15 @@ export default function DosenIndex({
                       </div>
                     </button>
 
-                    <div className="flex items-center justify-between gap-2 pt-1">
+                    <div className="relative z-10 flex items-center justify-between gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => void copyStudentLink(assignment)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#171715]/12 bg-white px-3 py-1.5 text-[12px] font-semibold text-[#171715] transition-colors hover:border-[#171715]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#171715] shadow-xs transition-transform hover:scale-[1.02]"
                       >
                         {copiedId === assignment.id ? (
                           <>
-                            <Check size={13} weight="bold" className="text-[#4A7D54]" />
+                            <Check size={13} weight="bold" className="text-[#216E6A]" />
                             <span>Tersalin</span>
                           </>
                         ) : (
@@ -458,7 +488,11 @@ export default function DosenIndex({
                         <Link
                           href={`/dosen/buat-tugas?salin=${assignment.id}`}
                           title="Duplikasi untuk kelas atau semester baru"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171715]/12 bg-white/90 text-[#252320] transition-colors hover:border-[#171715] hover:bg-white"
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                            assignment.is_active
+                              ? swatch.iconBtn
+                              : "bg-white/15 text-white hover:bg-white/25"
+                          }`}
                         >
                           <CopySimple size={14} />
                         </Link>
@@ -466,7 +500,11 @@ export default function DosenIndex({
                         <a
                           href={`/dosen/ekspor?tugas=${assignment.id}`}
                           title="Ekspor CSV nilai tugas ini"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171715]/12 bg-white/90 text-[#252320] transition-colors hover:border-[#171715] hover:bg-white"
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                            assignment.is_active
+                              ? swatch.iconBtn
+                              : "bg-white/15 text-white hover:bg-white/25"
+                          }`}
                         >
                           <DownloadSimple size={14} />
                         </a>
@@ -475,7 +513,11 @@ export default function DosenIndex({
                           type="button"
                           onClick={() => router.post(`/dosen/tugas/${assignment.id}/status`)}
                           title={assignment.is_active ? "Arsipkan tugas" : "Aktifkan kembali"}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171715]/12 bg-white/90 text-[#252320] transition-colors hover:border-[#171715] hover:bg-white"
+                          className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+                            assignment.is_active
+                              ? swatch.iconBtn
+                              : "bg-white/15 text-white hover:bg-white/25"
+                          }`}
                         >
                           {assignment.is_active ? (
                             <Archive size={14} />

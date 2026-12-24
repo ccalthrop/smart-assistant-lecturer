@@ -1,80 +1,91 @@
 export interface EditorialSwatch {
   surface: string;
-  border: string;
+  arcFill: string;
   ink: string;
   muted: string;
   badge: string;
   barTrack: string;
   barFill: string;
+  iconBtn: string;
   dot: string;
 }
 
+/**
+ * Full saturated Kurzgesagt-inspired editorial color blocks.
+ * Shadows and decorative arcs are hue-shifted (never muddy black/gray).
+ */
 export const EDITORIAL_SWATCHES: EditorialSwatch[] = [
   {
-    // Deep Editorial Teal
-    surface: "bg-white",
-    border: "border-[#E4E1D8]",
-    ink: "text-[#171715]",
-    muted: "text-[#5E5C55]",
-    badge: "bg-[#2D766B] text-white",
-    barTrack: "bg-[#E6ECEA]",
-    barFill: "bg-[#2D766B]",
-    dot: "bg-[#2D766B]",
+    // Deep Cosmic Teal
+    surface: "bg-[#216E6A]",
+    arcFill: "#154D50",
+    ink: "text-white",
+    muted: "text-[#CBECE7]",
+    badge: "bg-white/18 text-white",
+    barTrack: "bg-black/20",
+    barFill: "bg-[#F5C451]",
+    iconBtn: "bg-white/15 text-white hover:bg-white/28",
+    dot: "bg-[#216E6A]",
   },
   {
-    // Warm Marigold / Ochre
-    surface: "bg-white",
-    border: "border-[#E4E1D8]",
-    ink: "text-[#171715]",
-    muted: "text-[#5E5C55]",
-    badge: "bg-[#E5A429] text-[#1A1508]",
-    barTrack: "bg-[#F3ECE0]",
-    barFill: "bg-[#E5A429]",
-    dot: "bg-[#E5A429]",
+    // Solar Marigold
+    surface: "bg-[#F4BE49]",
+    arcFill: "#DC9126",
+    ink: "text-[#1A1407]",
+    muted: "text-[#4E380B]",
+    badge: "bg-[#1A1407]/12 text-[#1A1407]",
+    barTrack: "bg-[#1A1407]/15",
+    barFill: "bg-[#1A1407]",
+    iconBtn: "bg-[#1A1407]/12 text-[#1A1407] hover:bg-[#1A1407]/22",
+    dot: "bg-[#F4BE49]",
   },
   {
-    // Editorial Terracotta / Coral
-    surface: "bg-white",
-    border: "border-[#E4E1D8]",
-    ink: "text-[#171715]",
-    muted: "text-[#5E5C55]",
-    badge: "bg-[#D96552] text-white",
-    barTrack: "bg-[#F2E7E4]",
-    barFill: "bg-[#D96552]",
-    dot: "bg-[#D96552]",
+    // Vibrant Coral / Terracotta
+    surface: "bg-[#DF6350]",
+    arcFill: "#B63F38",
+    ink: "text-white",
+    muted: "text-[#FDE1DB]",
+    badge: "bg-white/18 text-white",
+    barTrack: "bg-black/20",
+    barFill: "bg-[#FFE082]",
+    iconBtn: "bg-white/15 text-white hover:bg-white/28",
+    dot: "bg-[#DF6350]",
   },
   {
-    // Deep Plum / Indigo
-    surface: "bg-white",
-    border: "border-[#E4E1D8]",
-    ink: "text-[#171715]",
-    muted: "text-[#5E5C55]",
-    badge: "bg-[#5D4FA0] text-white",
-    barTrack: "bg-[#EAE8F2]",
-    barFill: "bg-[#5D4FA0]",
-    dot: "bg-[#5D4FA0]",
+    // Royal Cosmic Indigo
+    surface: "bg-[#4A3F8E]",
+    arcFill: "#2E2665",
+    ink: "text-white",
+    muted: "text-[#DDD8FA]",
+    badge: "bg-white/18 text-white",
+    barTrack: "bg-black/22",
+    barFill: "bg-[#5CE1C6]",
+    iconBtn: "bg-white/15 text-white hover:bg-white/28",
+    dot: "bg-[#4A3F8E]",
   },
   {
-    // Forest Olive
-    surface: "bg-white",
-    border: "border-[#E4E1D8]",
-    ink: "text-[#171715]",
-    muted: "text-[#5E5C55]",
-    badge: "bg-[#3F6E4C] text-white",
-    barTrack: "bg-[#E7EDE8]",
-    barFill: "bg-[#3F6E4C]",
-    dot: "bg-[#3F6E4C]",
+    // Forest Emerald
+    surface: "bg-[#2F6F4E]",
+    arcFill: "#1E4D39",
+    ink: "text-white",
+    muted: "text-[#D0EBD9]",
+    badge: "bg-white/18 text-white",
+    barTrack: "bg-black/20",
+    barFill: "bg-[#F5C451]",
+    iconBtn: "bg-white/15 text-white hover:bg-white/28",
+    dot: "bg-[#2F6F4E]",
   },
   {
-    // Espresso / Charcoal
-    surface: "bg-white",
-    border: "border-[#E4E1D8]",
-    ink: "text-[#171715]",
-    muted: "text-[#5E5C55]",
-    badge: "bg-[#171715] text-[#F6F4EE]",
-    barTrack: "bg-[#ECEAE4]",
-    barFill: "bg-[#171715]",
-    dot: "bg-[#171715]",
+    // Midnight Slate-Blue
+    surface: "bg-[#1E2E4F]",
+    arcFill: "#121D36",
+    ink: "text-white",
+    muted: "text-[#C6D5F0]",
+    badge: "bg-white/16 text-white",
+    barTrack: "bg-black/28",
+    barFill: "bg-[#4DD6C0]",
+    iconBtn: "bg-white/14 text-white hover:bg-white/25",
+    dot: "bg-[#3B5998]",
   },
 ];
 
@@ -88,5 +99,6 @@ export function getAvatarTone(name: string): string {
   for (let i = 0; i < name.length; i += 1) {
     hash = (hash * 31 + name.charCodeAt(i)) | 0;
   }
-  return EDITORIAL_SWATCHES[Math.abs(hash) % EDITORIAL_SWATCHES.length].badge;
+  const swatch = EDITORIAL_SWATCHES[Math.abs(hash) % EDITORIAL_SWATCHES.length];
+  return `${swatch.surface} ${swatch.ink}`;
 }

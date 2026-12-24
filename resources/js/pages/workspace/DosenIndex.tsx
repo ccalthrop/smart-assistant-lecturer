@@ -269,7 +269,7 @@ export default function DosenIndex({
               </div>
             </div>
             <img
-              src="/images/workspace/kpi-review.png"
+              src="/images/workspace/kpi-review.png?v=clay"
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
@@ -291,7 +291,7 @@ export default function DosenIndex({
               </div>
             </div>
             <img
-              src="/images/workspace/kpi-validated.png"
+              src="/images/workspace/kpi-validated.png?v=clay"
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2"
@@ -314,7 +314,7 @@ export default function DosenIndex({
               </div>
             </div>
             <img
-              src="/images/workspace/kpi-quota.png"
+              src="/images/workspace/kpi-quota.png?v=clay"
               alt=""
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
@@ -342,7 +342,7 @@ export default function DosenIndex({
           {assignments.length === 0 ? (
             <div className="flex flex-col items-center rounded-[18px] border border-[#E6E3DA] bg-white px-6 py-10 text-center">
               <img
-                src="/images/workspace/empty-desk.png"
+                src="/images/workspace/empty-desk.png?v=clay"
                 alt=""
                 aria-hidden="true"
                 className="h-28 w-28 object-contain"

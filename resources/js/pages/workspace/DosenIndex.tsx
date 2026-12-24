@@ -95,11 +95,11 @@ const STATUS_LABEL: Record<SubmissionSummary["status"], string> = {
 };
 
 const STATUS_CLASS: Record<SubmissionSummary["status"], string> = {
-  pending: "bg-[#5D4FA0] text-white",
-  grading: "bg-[#5D4FA0] text-white",
-  graded: "bg-[#F4C152] text-[#1A1508]",
-  validated: "bg-[#2D766B] text-white",
-  failed: "bg-[#D96552] text-white",
+  pending: "bg-[#2C3E57] text-[#FAF8F2]",
+  grading: "bg-[#2C3E57] text-[#FAF8F2]",
+  graded: "bg-[#F2B84B] text-[#1D1709]",
+  validated: "bg-[#266E67] text-[#FAF8F2]",
+  failed: "bg-[#D4654C] text-[#FAF8F2]",
 };
 
 export default function DosenIndex({
@@ -258,19 +258,19 @@ export default function DosenIndex({
             onClick={() => applyFilters({ status: selectedStatus === "graded" ? "all" : "graded" })}
             className={`group relative overflow-hidden rounded-[20px] px-5 py-5 text-left transition-all duration-200 hover:-translate-y-0.5 ${
               selectedStatus === "graded"
-                ? "bg-[#F4C152] ring-2 ring-[#171715] shadow-[0_12px_28px_rgba(244,193,82,0.3)]"
-                : "bg-[#F4C152] shadow-[0_6px_18px_rgba(244,193,82,0.18)]"
+                ? "bg-[#F2B84B] ring-2 ring-[#171715] shadow-[0_12px_28px_rgba(242,184,75,0.3)]"
+                : "bg-[#F2B84B] shadow-[0_6px_18px_rgba(242,184,75,0.2)]"
             }`}
           >
             <KurzgesagtGrain id="ev-grain-review" />
             <div className="relative z-10 pr-20">
-              <div className="text-[12.5px] font-semibold text-[#4A360B]">
+              <div className="text-[12.5px] font-semibold text-[#4D390D]">
                 Menunggu Validasi
               </div>
-              <div className="mt-2 font-serif text-[36px] leading-none text-[#1A1508] tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-[#1D1709] tabular-nums">
                 {kpis.needs_review_count}
               </div>
-              <div className="mt-2.5 text-[11.5px] font-medium text-[#4A360B]/85 tabular-nums">
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#4D390D]/85 tabular-nums">
                 {kpis.pending_count > 0
                   ? `+${kpis.pending_count} dalam antrean AI`
                   : "Klik untuk memfilter"}
@@ -279,16 +279,16 @@ export default function DosenIndex({
             <ReviewPaperArt className="pointer-events-none absolute -bottom-2 right-1 h-24 w-24 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2" />
           </button>
 
-          <div className="group relative overflow-hidden rounded-[20px] bg-[#2D766B] px-5 py-5 shadow-[0_6px_18px_rgba(45,118,107,0.18)]">
+          <div className="group relative overflow-hidden rounded-[20px] bg-[#266E67] px-5 py-5 shadow-[0_6px_18px_rgba(38,110,103,0.2)]">
             <KurzgesagtGrain id="ev-grain-valid" />
             <div className="relative z-10 pr-20">
-              <div className="text-[12.5px] font-semibold text-[#D6EFEA]">
+              <div className="text-[12.5px] font-semibold text-[#CFECE8]">
                 Tervalidasi
               </div>
-              <div className="mt-2 font-serif text-[36px] leading-none text-white tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-[#FAF8F2] tabular-nums">
                 {kpis.validated_count}
               </div>
-              <div className="mt-2.5 text-[11.5px] font-medium text-[#D6EFEA]/90 tabular-nums">
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#CFECE8]/90 tabular-nums">
                 {kpis.average_score !== null
                   ? `Rata-rata skor ${kpis.average_score.toFixed(1)}`
                   : `${kpis.total_submissions} total submisi`}
@@ -299,17 +299,17 @@ export default function DosenIndex({
 
           <Link
             href="/dosen/kuota"
-            className="group relative overflow-hidden rounded-[20px] bg-[#4A3F8E] px-5 py-5 shadow-[0_8px_22px_rgba(74,63,142,0.22)] transition-all duration-200 hover:-translate-y-0.5"
+            className="group relative overflow-hidden rounded-[20px] bg-[#D4654C] px-5 py-5 shadow-[0_8px_22px_rgba(212,101,76,0.22)] transition-all duration-200 hover:-translate-y-0.5"
           >
             <KurzgesagtGrain id="ev-grain-quota" />
             <div className="relative z-10 pr-20">
-              <div className="text-[12.5px] font-semibold text-[#DDD8FA]">
+              <div className="text-[12.5px] font-semibold text-[#FCE0D8]">
                 Sisa Kuota
               </div>
-              <div className="mt-2 font-serif text-[36px] leading-none text-white tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-[#FAF8F2] tabular-nums">
                 {remainingQuota}
               </div>
-              <div className="mt-2.5 text-[11.5px] font-medium text-[#DDD8FA]/90">
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#FCE0D8]/90">
                 {wallet.plan_label}
               </div>
             </div>

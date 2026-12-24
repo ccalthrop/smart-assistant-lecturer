@@ -132,32 +132,32 @@ export function QuotaOrbitArt({ className = "h-24 w-24" }: { className?: string 
         rx="48"
         ry="20"
         transform="rotate(-16 60 62)"
-        stroke="#7E6CC2"
-        strokeOpacity="0.35"
+        stroke="#FCE0D8"
+        strokeOpacity="0.4"
         strokeWidth="1.5"
         strokeDasharray="4 5"
       />
-      <circle cx="104" cy="46" r="3.5" fill="#F4B942" />
-      <circle cx="18" cy="78" r="2.5" fill="#2D766B" />
+      <circle cx="104" cy="46" r="3.5" fill="#FBE098" />
+      <circle cx="18" cy="78" r="2.5" fill="#FFF9EC" />
 
-      {/* Bottom coin (indigo) */}
-      <ellipse cx="60" cy="84" rx="28" ry="12" fill="#43347D" />
-      <ellipse cx="60" cy="78" rx="28" ry="12" fill="#6857B2" />
+      {/* Bottom coin (deep pine teal) */}
+      <ellipse cx="60" cy="84" rx="28" ry="12" fill="#153D43" />
+      <ellipse cx="60" cy="78" rx="28" ry="12" fill="#266E67" />
 
-      {/* Middle coin (coral) */}
-      <ellipse cx="56" cy="68" rx="28" ry="12" fill="#B84B3E" />
-      <ellipse cx="56" cy="62" rx="28" ry="12" fill="#E86F52" />
+      {/* Middle coin (warm cream) */}
+      <ellipse cx="56" cy="68" rx="28" ry="12" fill="#D8C8A8" />
+      <ellipse cx="56" cy="62" rx="28" ry="12" fill="#FAF2DF" />
 
-      {/* Top coin (solar marigold) */}
-      <ellipse cx="62" cy="50" rx="28" ry="12" fill="#D9822B" />
-      <ellipse cx="62" cy="44" rx="28" ry="12" fill="#F5C451" />
+      {/* Top coin (honey ochre) */}
+      <ellipse cx="62" cy="50" rx="28" ry="12" fill="#C97F1E" />
+      <ellipse cx="62" cy="44" rx="28" ry="12" fill="#F2B84B" />
       {/* Inner highlight ring */}
-      <ellipse cx="62" cy="44" rx="20" ry="8" fill="#FFE082" />
+      <ellipse cx="62" cy="44" rx="20" ry="8" fill="#FBE098" />
 
       {/* Kurzgesagt 4-point star */}
       <path
         d="M62 36L64.8 41.5L71 44L64.8 46.5L62 52L59.2 46.5L53 44L59.2 41.5L62 36Z"
-        fill="#D9822B"
+        fill="#C97F1E"
       />
     </svg>
   );

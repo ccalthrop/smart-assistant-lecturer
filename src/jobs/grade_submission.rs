@@ -55,7 +55,7 @@ impl GradeSubmission {
 
         let config = laravel::config();
         let groq = config.section::<Groq>();
-        let output = match grading::grade_with_groq(groq, Some(&assignment.llm_model), &prompt).await {
+        let grade_result = match grading::grade_with_groq(groq, Some(&assignment.llm_model), &prompt).await {
             Ok(parsed) => parsed,
             Err(err) => {
                 let err_msg = err.to_string();
@@ -67,21 +67,18 @@ impl GradeSubmission {
                 return Err(err);
             }
         };
+        let output = grade_result.output;
+        let used_model = grade_result.model_used;
 
         let (final_weighted, reconciled, cot_log) = if rubrics.is_empty() {
             let score = output.holistic.score;
-            let log = grading::format_cot_log(
-                &assignment.llm_model,
-                &output.holistic.feedback,
-                &output.global_reasoning,
-                &[],
-            );
+            let log = grading::format_cot_log(&used_model, &output.holistic.feedback, &output.global_reasoning, &[]);
             (score, Vec::new(), log)
         } else {
             let reconciled = grading::reconcile_rubric_scores(&rubrics, &output.rubric, output.holistic.score);
             let weighted = grading::compute_weighted_total(&reconciled);
             let log = grading::format_cot_log(
-                &assignment.llm_model,
+                &used_model,
                 &output.holistic.feedback,
                 &output.global_reasoning,
                 &reconciled,

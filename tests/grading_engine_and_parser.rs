@@ -355,3 +355,69 @@ async fn grade_submission_falls_back_to_payg_and_blocks_when_exhausted(app: Appl
 
     Ok(())
 }
+
+#[laravel::test(app = app_with_groq)]
+async fn groq_429_rate_limit_automatically_falls_back_to_next_model(app: Application) -> laravel::Result<()> {
+    let educator = User::factory().create().await?;
+    create!(CreditWallet {
+        user_id: educator.id,
+        monthly_quota: 120,
+        monthly_used: 0,
+        payg_credits: 0,
+    })
+    .await?;
+
+    let assignment = Assignment::factory()
+        .for_(Assignment::educator, &educator)
+        .state(|a, _| a.llm_model("llama-3.3-70b-versatile"))
+        .create()
+        .await?;
+
+    let submission = Submission::factory()
+        .for_(Submission::assignment, &assignment)
+        .create()
+        .await?;
+
+    let fallback_json = json!({
+        "holistic": { "score": 100, "feedback": "Dinilai oleh model cadangan." },
+        "rubric": [],
+        "weighted_total": 100,
+        "global_reasoning": "Fallback berjalan mulus."
+    })
+    .to_string();
+
+    let http = client::fake().with(
+        "api.groq.com/*",
+        client::sequence()
+            .push(client::response().status(429).header("retry-after", "2").json(json!({
+                "error": {
+                    "message": "Rate limit reached for model llama-3.3-70b-versatile",
+                    "type": "tokens_limit_exceeded",
+                    "code": "rate_limit_exceeded"
+                }
+            })))
+            .push(client::response().json(json!({
+                "choices": [{ "message": { "content": fallback_json } }]
+            }))),
+    );
+
+    app.job(GradeSubmission {
+        submission_id: submission.id,
+    })
+    .await
+    .assert_succeeded();
+
+    http.assert_sent_count(2);
+
+    let graded = Submission::find_or_fail(submission.id).await?;
+    assert_eq!(graded.status, SubmissionStatus::Graded);
+    assert_eq!(graded.final_score, Some(100.0));
+    assert!(
+        graded
+            .cot_log
+            .as_deref()
+            .is_some_and(|log| log.contains("Model: openai/gpt-oss-120b"))
+    );
+
+    Ok(())
+}

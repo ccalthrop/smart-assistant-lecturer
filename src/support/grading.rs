@@ -318,12 +318,48 @@ pub fn format_cot_log(
     )
 }
 
-/// Call Groq's OpenAI-compatible Chat Completions endpoint in strict JSON mode.
+const GROQ_FALLBACK_MODELS: &[&str] = &["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "llama-3.1-8b-instant"];
+
+#[derive(Debug, Clone)]
+pub struct GroqGradeResult {
+    pub output: GradingOutput,
+    pub model_used: String,
+}
+
+#[derive(Deserialize)]
+struct GroqErrorEnvelope {
+    error: Option<GroqErrorDetail>,
+}
+
+#[derive(Deserialize)]
+struct GroqErrorDetail {
+    code: Option<String>,
+    message: Option<String>,
+    failed_generation: Option<String>,
+}
+
+fn build_model_chain<'a>(primary: &'a str) -> Vec<&'a str> {
+    let mut chain = vec![primary];
+    for &candidate in GROQ_FALLBACK_MODELS {
+        if !chain.contains(&candidate) {
+            chain.push(candidate);
+        }
+    }
+    chain
+}
+
+fn is_retryable_status(status_code: u16) -> bool {
+    matches!(status_code, 429 | 498 | 500 | 502 | 503 | 504)
+}
+
+/// Call Groq's OpenAI-compatible Chat Completions endpoint in strict JSON mode,
+/// automatically falling back across models on per-model rate limits (429),
+/// Flex capacity limits (498), transient 5xx, or `json_validate_failed` (400).
 pub async fn grade_with_groq(
     groq: &Groq,
     model_override: Option<&str>,
     prompt: &str,
-) -> laravel::Result<GradingOutput> {
+) -> laravel::Result<GroqGradeResult> {
     let api_key = groq
         .api_key
         .as_deref()
@@ -331,45 +367,98 @@ pub async fn grade_with_groq(
         .filter(|s| !s.is_empty())
         .ok_or_else(|| laravel::Error::msg("GROQ_API_KEY belum dikonfigurasi."))?;
 
-    let model = model_override
+    let primary = model_override
         .map(str::trim)
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| groq.default_model());
 
     let url = format!("{}/chat/completions", groq.endpoint().trim_end_matches('/'));
+    let models = build_model_chain(primary);
+    let mut last_error = String::new();
 
-    let body = json!({
-        "model": model,
-        "temperature": 0.2,
-        "response_format": { "type": "json_object" },
-        "messages": [
-            { "role": "system", "content": "Return strict JSON only." },
-            { "role": "user", "content": prompt },
-        ]
-    });
+    for (idx, model) in models.iter().enumerate() {
+        let body = json!({
+            "model": model,
+            "temperature": 0.2,
+            "response_format": { "type": "json_object" },
+            "messages": [
+                { "role": "system", "content": "Return strict JSON only." },
+                { "role": "user", "content": prompt },
+            ]
+        });
 
-    let response = client::post(url)
-        .header("Authorization", format!("Bearer {api_key}"))
-        .json(body)
-        .await?;
+        let response = client::post(&url)
+            .header("Authorization", format!("Bearer {api_key}"))
+            .json(body)
+            .await?;
 
-    let status = response.status();
-    if !status.is_success() {
+        let status = response.status();
+        let code_u16 = status.as_u16();
+
+        if status.is_success() {
+            let payload: serde_json::Value = response
+                .json()
+                .map_err(|err| laravel::Error::msg(format!("Gagal decode respons Groq: {err}")))?;
+
+            let content = payload
+                .pointer("/choices/0/message/content")
+                .and_then(|v| v.as_str())
+                .filter(|s| !s.trim().is_empty())
+                .ok_or_else(|| laravel::Error::msg("Groq mengembalikan konten evaluasi kosong."))?;
+
+            let output = parse_llm_grade(content)?;
+            return Ok(GroqGradeResult {
+                output,
+                model_used: (*model).to_string(),
+            });
+        }
+
+        let retry_after = response.header("retry-after").map(str::to_string);
         let error_text = response.text();
-        return Err(laravel::Error::msg(format!(
-            "Permintaan Groq gagal ({status}): {error_text}"
-        )));
+        let parsed_err = serde_json::from_str::<GroqErrorEnvelope>(&error_text)
+            .ok()
+            .and_then(|env| env.error);
+
+        // Recover directly from Groq `json_validate_failed` (400) if `failed_generation` has salvageable JSON.
+        if code_u16 == 400
+            && let Some(ref detail) = parsed_err
+            && detail.code.as_deref() == Some("json_validate_failed")
+        {
+            if let Some(ref failed_gen) = detail.failed_generation
+                && let Ok(output) = parse_llm_grade(failed_gen)
+            {
+                return Ok(GroqGradeResult {
+                    output,
+                    model_used: (*model).to_string(),
+                });
+            }
+            last_error = format!("Groq {model} json_validate_failed");
+            tracing::warn!(model, "Groq json_validate_failed; trying fallback model");
+            continue;
+        }
+
+        let err_code = parsed_err.as_ref().and_then(|d| d.code.as_deref()).unwrap_or("unknown");
+        let err_msg = parsed_err
+            .as_ref()
+            .and_then(|d| d.message.as_deref())
+            .unwrap_or(&error_text);
+
+        last_error = format!("Permintaan Groq gagal ({status}, {err_code}): {err_msg}");
+
+        // Non-retryable client/auth errors (401/403/404/other 400) fail immediately.
+        if !is_retryable_status(code_u16) || idx + 1 == models.len() {
+            return Err(laravel::Error::msg(last_error));
+        }
+
+        tracing::warn!(
+            model,
+            status = code_u16,
+            err_code,
+            retry_after = retry_after.as_deref().unwrap_or(""),
+            next_model = models[idx + 1],
+            "Groq rate-limited or transient error; switching to fallback model"
+        );
     }
 
-    let payload: serde_json::Value = response
-        .json()
-        .map_err(|err| laravel::Error::msg(format!("Gagal decode respons Groq: {err}")))?;
-
-    let content = payload
-        .pointer("/choices/0/message/content")
-        .and_then(|v| v.as_str())
-        .filter(|s| !s.trim().is_empty())
-        .ok_or_else(|| laravel::Error::msg("Groq mengembalikan konten evaluasi kosong."))?;
-
-    parse_llm_grade(content)
+    Err(laravel::Error::msg(last_error))
 }

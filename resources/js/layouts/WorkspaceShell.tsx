@@ -10,6 +10,11 @@ import {
   X,
 } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
+import {
+  PageSkeleton,
+  resolveSkeletonVariant,
+  useInertiaLoading,
+} from "@/components/ui/PageSkeleton";
 import "./workspace-shell.css";
 
 export interface WalletSummary {
@@ -70,6 +75,7 @@ export function WorkspaceShell({
 }: WorkspaceShellProps) {
   const { url } = usePage();
   const pathname = url.split("?")[0] ?? "";
+  const { loading: isNavigating, targetPath } = useInertiaLoading();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (defaultCollapsed) return true;
@@ -293,7 +299,13 @@ export function WorkspaceShell({
           </div>
         </header>
 
-        <main className="evaliene-app-content">{children}</main>
+        <main className="evaliene-app-content">
+          {isNavigating ? (
+            <PageSkeleton variant={resolveSkeletonVariant(targetPath || pathname)} />
+          ) : (
+            children
+          )}
+        </main>
       </div>
     </div>
   );

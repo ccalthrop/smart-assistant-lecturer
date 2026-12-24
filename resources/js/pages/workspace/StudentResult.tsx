@@ -7,6 +7,7 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { useEffect } from "react";
+import { Skeleton } from "@/components/ui/PageSkeleton";
 import { EvalieneBrandMark } from "@/layouts/WorkspaceShell";
 import "@/layouts/workspace-shell.css";
 
@@ -169,6 +170,24 @@ export default function StudentResult({
               <span>{isEn ? "Refresh" : "Muat Ulang"}</span>
             </button>
           </div>
+        )}
+
+        {isWaiting && rubricScores.length === 0 && (
+          <section className="rounded-[18px] border border-[#E6E3DA] bg-white p-6 space-y-3.5" aria-busy="true">
+            <Skeleton className="h-4 w-36" />
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[0, 1].map((i) => (
+                <div key={i} className="rounded-[12px] border border-[#EFEDE9] bg-[#FBFAF8] p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <Skeleton className="h-4 w-28" />
+                    <Skeleton className="h-5 w-10 rounded-full" />
+                  </div>
+                  <Skeleton className="h-3.5 w-full" />
+                  <Skeleton className="h-3.5 w-4/5" />
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         {rubricScores.length > 0 && (

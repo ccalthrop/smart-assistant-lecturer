@@ -3,9 +3,11 @@ import {
   CreditCard,
   House,
   List,
+  MoonStars,
   Plus,
   SidebarSimple,
   SignOut,
+  Sun,
   X,
 } from "@phosphor-icons/react";
 import { useEffect, useState, type ReactNode } from "react";
@@ -47,6 +49,9 @@ interface WorkspaceShellProps {
 }
 
 const SIDEBAR_STORAGE_KEY = "evaliene:sidebar-collapsed";
+const THEME_STORAGE_KEY = "evaliene:workspace-theme";
+
+export type WorkspaceTheme = "daylight" | "cosmic";
 
 export function EvalieneBrandMark({ size = 26 }: { size?: number }) {
   return (
@@ -77,6 +82,10 @@ export function WorkspaceShell({
   const pathname = url.split("?")[0] ?? "";
   const { loading: isNavigating, targetPath } = useInertiaLoading();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [theme, setTheme] = useState<WorkspaceTheme>(() => {
+    if (typeof window === "undefined") return "daylight";
+    return window.localStorage.getItem(THEME_STORAGE_KEY) === "cosmic" ? "cosmic" : "daylight";
+  });
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (defaultCollapsed) return true;
     if (typeof window === "undefined") return false;
@@ -97,6 +106,16 @@ export function WorkspaceShell({
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
+
+  function toggleTheme() {
+    setTheme((prev) => {
+      const next: WorkspaceTheme = prev === "daylight" ? "cosmic" : "daylight";
+      if (typeof window !== "undefined") {
+        window.localStorage.setItem(THEME_STORAGE_KEY, next);
+      }
+      return next;
+    });
+  }
 
   function toggleCollapsed() {
     setCollapsed((prev) => {
@@ -138,7 +157,10 @@ export function WorkspaceShell({
   ];
 
   return (
-    <div className={`evaliene-app ${collapsed ? "is-collapsed" : ""}`}>
+    <div
+      data-theme={theme}
+      className={`evaliene-app ${collapsed ? "is-collapsed" : ""}`}
+    >
       <div
         className={`evaliene-app-backdrop ${mobileOpen ? "open" : ""}`}
         onClick={() => setMobileOpen(false)}
@@ -262,15 +284,30 @@ export function WorkspaceShell({
               <b>{educatorName}</b>
               <small>{educatorEmail}</small>
             </div>
-            <button
-              type="button"
-              onClick={() => router.post("/keluar")}
-              className="evaliene-app-profile-icon-btn"
-              aria-label="Keluar"
-              title="Keluar"
-            >
-              <SignOut size={15} weight="regular" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="evaliene-app-profile-icon-btn"
+                aria-label={theme === "cosmic" ? "Tema Daylight Editorial" : "Tema Cosmic Kurzgesagt"}
+                title={theme === "cosmic" ? "Ganti ke Daylight Editorial" : "Ganti ke Cosmic Dark"}
+              >
+                {theme === "cosmic" ? (
+                  <Sun size={15} weight="regular" />
+                ) : (
+                  <MoonStars size={15} weight="regular" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => router.post("/keluar")}
+                className="evaliene-app-profile-icon-btn"
+                aria-label="Keluar"
+                title="Keluar"
+              >
+                <SignOut size={15} weight="regular" />
+              </button>
+            </div>
           </div>
         </div>
       </aside>

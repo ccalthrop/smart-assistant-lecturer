@@ -11,6 +11,13 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import {
+  EmptyNotebookArt,
+  KurzgesagtGrain,
+  QuotaOrbitArt,
+  ReviewPaperArt,
+  ValidatedSealArt,
+} from "@/components/workspace/KurzgesagtArt";
+import {
   WorkspaceShell,
   type SidebarClassroom,
   type WalletSummary,
@@ -255,7 +262,8 @@ export default function DosenIndex({
                 : "bg-[#F4C152] shadow-[0_6px_18px_rgba(244,193,82,0.18)]"
             }`}
           >
-            <div className="relative z-10 pr-16">
+            <KurzgesagtGrain id="ev-grain-review" />
+            <div className="relative z-10 pr-20">
               <div className="text-[12.5px] font-semibold text-[#4A360B]">
                 Menunggu Validasi
               </div>
@@ -268,16 +276,12 @@ export default function DosenIndex({
                   : "Klik untuk memfilter"}
               </div>
             </div>
-            <img
-              src="/images/workspace/kpi-review.png?v=clay2"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
-            />
+            <ReviewPaperArt className="pointer-events-none absolute -bottom-2 right-1 h-24 w-24 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2" />
           </button>
 
           <div className="group relative overflow-hidden rounded-[20px] bg-[#2D766B] px-5 py-5 shadow-[0_6px_18px_rgba(45,118,107,0.18)]">
-            <div className="relative z-10 pr-16">
+            <KurzgesagtGrain id="ev-grain-valid" />
+            <div className="relative z-10 pr-20">
               <div className="text-[12.5px] font-semibold text-[#D6EFEA]">
                 Tervalidasi
               </div>
@@ -290,19 +294,14 @@ export default function DosenIndex({
                   : `${kpis.total_submissions} total submisi`}
               </div>
             </div>
-            <img
-              src="/images/workspace/kpi-validated.png?v=clay2"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2"
-            />
+            <ValidatedSealArt className="pointer-events-none absolute -bottom-2 right-1 h-24 w-24 transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2" />
           </div>
 
           <Link
             href="/dosen/kuota"
             className="group relative overflow-hidden rounded-[20px] border border-[#E2DFD6] bg-white px-5 py-5 shadow-[0_6px_18px_rgba(23,23,21,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#171715]"
           >
-            <div className="relative z-10 pr-16">
+            <div className="relative z-10 pr-20">
               <div className="text-[12.5px] font-semibold text-[#5E5C55]">
                 Sisa Kuota
               </div>
@@ -313,12 +312,7 @@ export default function DosenIndex({
                 {wallet.plan_label}
               </div>
             </div>
-            <img
-              src="/images/workspace/kpi-quota.png?v=clay2"
-              alt=""
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
-            />
+            <QuotaOrbitArt className="pointer-events-none absolute -bottom-2 right-1 h-24 w-24 transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2" />
           </Link>
         </section>
 
@@ -341,12 +335,7 @@ export default function DosenIndex({
 
           {assignments.length === 0 ? (
             <div className="flex flex-col items-center rounded-[18px] border border-[#E6E3DA] bg-white px-6 py-10 text-center">
-              <img
-                src="/images/workspace/empty-desk.png?v=clay2"
-                alt=""
-                aria-hidden="true"
-                className="h-28 w-28 object-contain"
-              />
+              <EmptyNotebookArt className="h-28 w-32" />
               <p className="mt-3 font-serif text-[19px] text-[#171715]">
                 Belum ada tugas di sini
               </p>

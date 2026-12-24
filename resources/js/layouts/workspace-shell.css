@@ -26,7 +26,107 @@
   font-family: var(--sans);
   display: grid;
   grid-template-columns: 240px minmax(0, 1fr);
-  transition: grid-template-columns 0.18s ease;
+  transition: grid-template-columns 0.18s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Optional Kurzgesagt Cosmic Dark Theme */
+.evaliene-app[data-theme="cosmic"] {
+  --paper: #0d1326;
+  --sidebar: #111831;
+  --surface: #151e3b;
+  --surface-white: #182242;
+  --ink: #f0f4f8;
+  --ink-soft: #e2e8f4;
+  --muted: #93a4c7;
+  --muted-light: #7183ab;
+  --line: #27345c;
+  --line-soft: #1f2a4c;
+  --active-bg: #222f56;
+  --olive: #38c9b4;
+  --olive-deep: #72e6d5;
+  --olive-soft: #1b3648;
+  --clay: #f5b841;
+  --clay-soft: #3a2d24;
+  --clay-ink: #ffd175;
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-sidebar {
+  border-right-color: var(--line-soft);
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-main {
+  background: radial-gradient(circle at 85% 0%, rgba(56, 201, 180, 0.08), transparent 42%),
+    radial-gradient(circle at 12% 18%, rgba(104, 87, 178, 0.12), transparent 46%),
+    var(--paper);
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-toolbar {
+  background: rgba(13, 19, 38, 0.85);
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-nav-item {
+  color: #9baad0;
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-nav-item:hover {
+  background: rgba(34, 47, 86, 0.7);
+  color: #f0f4f8;
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-quota {
+  border-color: var(--line);
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-quota-track {
+  background: #232f55;
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-profile {
+  border-top-color: var(--line-soft);
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-btn.primary {
+  background: #f5c451;
+  border-color: #f5c451;
+  color: #0d1326;
+}
+
+.evaliene-app[data-theme="cosmic"] .evaliene-app-btn.primary:hover {
+  background: #ffd36e;
+}
+
+/* Harmonize white Tailwind cards inside Cosmic Dark mode */
+.evaliene-app[data-theme="cosmic"] .bg-white {
+  background-color: #161f3d;
+}
+
+.evaliene-app[data-theme="cosmic"] .bg-\[\#FBFAF8\],
+.evaliene-app[data-theme="cosmic"] .bg-\[\#FAF8F3\],
+.evaliene-app[data-theme="cosmic"] .bg-\[\#F6F4EE\] {
+  background-color: #121a34;
+}
+
+.evaliene-app[data-theme="cosmic"] .border-\[\#E6E3DA\],
+.evaliene-app[data-theme="cosmic"] .border-\[\#E4E1D8\],
+.evaliene-app[data-theme="cosmic"] .border-\[\#E2DFD6\],
+.evaliene-app[data-theme="cosmic"] .border-\[\#DEDBD2\],
+.evaliene-app[data-theme="cosmic"] .border-\[\#EFEDE9\] {
+  border-color: #26335a;
+}
+
+.evaliene-app[data-theme="cosmic"] .divide-\[\#F1EFE9\] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1f2a4c;
+}
+
+.evaliene-app[data-theme="cosmic"] .text-\[\#171715\],
+.evaliene-app[data-theme="cosmic"] .text-\[\#252320\] {
+  color: #f0f4f8;
+}
+
+.evaliene-app[data-theme="cosmic"] .text-\[\#55594A\],
+.evaliene-app[data-theme="cosmic"] .text-\[\#5E5C55\],
+.evaliene-app[data-theme="cosmic"] .text-\[\#77766F\] {
+  color: #9baad0;
 }
 
 .evaliene-app.is-collapsed {

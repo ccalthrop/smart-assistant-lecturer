@@ -88,11 +88,11 @@ const STATUS_LABEL: Record<SubmissionSummary["status"], string> = {
 };
 
 const STATUS_CLASS: Record<SubmissionSummary["status"], string> = {
-  pending: "bg-[#EFEBF9] text-[#46367A] border border-[#D9D1F2]",
-  grading: "bg-[#EFEBF9] text-[#46367A] border border-[#D9D1F2]",
-  graded: "bg-[#FDF3D7] text-[#6B4E16] border border-[#EAD69C]",
-  validated: "bg-[#E6F1E7] text-[#264A2F] border border-[#C5DCC8]",
-  failed: "bg-[#FBE7DF] text-[#7A271A] border border-[#ECC7B9]",
+  pending: "bg-[#5D4FA0] text-white",
+  grading: "bg-[#5D4FA0] text-white",
+  graded: "bg-[#F4C152] text-[#1A1508]",
+  validated: "bg-[#2D766B] text-white",
+  failed: "bg-[#D96552] text-white",
 };
 
 export default function DosenIndex({
@@ -241,7 +241,7 @@ export default function DosenIndex({
           </div>
         )}
 
-        {/* Editorial Color-Blocked KPI Strip with Spot Illustrations */}
+        {/* Rich Editorial Color-Blocked KPI Strip */}
         <section
           aria-label="Ringkasan"
           className="grid grid-cols-1 gap-3.5 sm:grid-cols-3"
@@ -249,20 +249,20 @@ export default function DosenIndex({
           <button
             type="button"
             onClick={() => applyFilters({ status: selectedStatus === "graded" ? "all" : "graded" })}
-            className={`group relative overflow-hidden rounded-[18px] border px-5 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
+            className={`group relative overflow-hidden rounded-[20px] px-5 py-5 text-left transition-all duration-200 hover:-translate-y-0.5 ${
               selectedStatus === "graded"
-                ? "border-[#C78A19] bg-[#FDF3D7] shadow-[0_8px_24px_rgba(199,138,25,0.14)]"
-                : "border-[#EAD69C] bg-[#FDF3D7] hover:border-[#C78A19]"
+                ? "bg-[#F4C152] ring-2 ring-[#171715] shadow-[0_12px_28px_rgba(244,193,82,0.3)]"
+                : "bg-[#F4C152] shadow-[0_6px_18px_rgba(244,193,82,0.18)]"
             }`}
           >
             <div className="relative z-10 pr-16">
-              <div className="text-[12px] font-semibold text-[#7A5B1F]">
+              <div className="text-[12.5px] font-semibold text-[#4A360B]">
                 Menunggu Validasi
               </div>
-              <div className="mt-2 font-serif text-[34px] leading-none text-[#46310B] tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-[#1A1508] tabular-nums">
                 {kpis.needs_review_count}
               </div>
-              <div className="mt-2 text-[11.5px] font-medium text-[#7A5B1F] tabular-nums">
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#4A360B]/85 tabular-nums">
                 {kpis.pending_count > 0
                   ? `+${kpis.pending_count} dalam antrean AI`
                   : "Klik untuk memfilter"}
@@ -272,19 +272,19 @@ export default function DosenIndex({
               src="/images/workspace/kpi-review.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 right-2 h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+              className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
             />
           </button>
 
-          <div className="group relative overflow-hidden rounded-[18px] border border-[#C5DCC8] bg-[#E6F1E7] px-5 py-4">
+          <div className="group relative overflow-hidden rounded-[20px] bg-[#2D766B] px-5 py-5 shadow-[0_6px_18px_rgba(45,118,107,0.18)]">
             <div className="relative z-10 pr-16">
-              <div className="text-[12px] font-semibold text-[#3D6346]">
+              <div className="text-[12.5px] font-semibold text-[#D6EFEA]">
                 Tervalidasi
               </div>
-              <div className="mt-2 font-serif text-[34px] leading-none text-[#1E3B25] tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-white tabular-nums">
                 {kpis.validated_count}
               </div>
-              <div className="mt-2 text-[11.5px] font-medium text-[#3D6346] tabular-nums">
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#D6EFEA]/90 tabular-nums">
                 {kpis.average_score !== null
                   ? `Rata-rata skor ${kpis.average_score.toFixed(1)}`
                   : `${kpis.total_submissions} total submisi`}
@@ -294,30 +294,30 @@ export default function DosenIndex({
               src="/images/workspace/kpi-validated.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 right-2 h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2"
+              className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain drop-shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2"
             />
           </div>
 
           <Link
             href="/dosen/kuota"
-            className="group relative overflow-hidden rounded-[18px] border border-[#D6CDEF] bg-[#EFEBF9] px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7E6CC2]"
+            className="group relative overflow-hidden rounded-[20px] border border-[#E2DFD6] bg-white px-5 py-5 shadow-[0_6px_18px_rgba(23,23,21,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#171715]"
           >
             <div className="relative z-10 pr-16">
-              <div className="text-[12px] font-semibold text-[#58488B]">
+              <div className="text-[12.5px] font-semibold text-[#5E5C55]">
                 Sisa Kuota
               </div>
-              <div className="mt-2 font-serif text-[34px] leading-none text-[#312559] tabular-nums">
+              <div className="mt-2 font-serif text-[36px] leading-none text-[#171715] tabular-nums">
                 {remainingQuota}
               </div>
-              <div className="mt-2 text-[11.5px] font-medium text-[#58488B]">
-                Paket {wallet.plan_label}
+              <div className="mt-2.5 text-[11.5px] font-medium text-[#5E5C55]">
+                {wallet.plan_label}
               </div>
             </div>
             <img
               src="/images/workspace/kpi-quota.png"
               alt=""
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 right-2 h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+              className="pointer-events-none absolute -bottom-1 right-2 h-22 w-22 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
             />
           </Link>
         </section>

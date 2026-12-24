@@ -11,70 +11,70 @@ export interface EditorialSwatch {
 
 export const EDITORIAL_SWATCHES: EditorialSwatch[] = [
   {
-    // Butter / Marigold
-    surface: "bg-[#FDF3D7]",
-    border: "border-[#EAD69C]",
-    ink: "text-[#46310B]",
-    muted: "text-[#7A5B1F]",
-    badge: "bg-[#F6E3AD] text-[#5C4212]",
-    barTrack: "bg-[#EFE0B4]",
-    barFill: "bg-[#C78A19]",
-    dot: "bg-[#D99B26]",
+    // Deep Editorial Teal
+    surface: "bg-white",
+    border: "border-[#E4E1D8]",
+    ink: "text-[#171715]",
+    muted: "text-[#5E5C55]",
+    badge: "bg-[#2D766B] text-white",
+    barTrack: "bg-[#E6ECEA]",
+    barFill: "bg-[#2D766B]",
+    dot: "bg-[#2D766B]",
   },
   {
-    // Editorial Sage
-    surface: "bg-[#E6F1E7]",
-    border: "border-[#C5DCC8]",
-    ink: "text-[#1E3B25]",
-    muted: "text-[#3D6346]",
-    badge: "bg-[#D2E6D5] text-[#284D31]",
-    barTrack: "bg-[#D2E3D4]",
-    barFill: "bg-[#4A7D54]",
-    dot: "bg-[#5C9166]",
+    // Warm Marigold / Ochre
+    surface: "bg-white",
+    border: "border-[#E4E1D8]",
+    ink: "text-[#171715]",
+    muted: "text-[#5E5C55]",
+    badge: "bg-[#E5A429] text-[#1A1508]",
+    barTrack: "bg-[#F3ECE0]",
+    barFill: "bg-[#E5A429]",
+    dot: "bg-[#E5A429]",
   },
   {
-    // Soft Lavender
-    surface: "bg-[#EFEBF9]",
-    border: "border-[#D6CDEF]",
-    ink: "text-[#312559]",
-    muted: "text-[#58488B]",
-    badge: "bg-[#DFD7F4] text-[#3F3170]",
-    barTrack: "bg-[#DFD9F0]",
-    barFill: "bg-[#6B59B0]",
-    dot: "bg-[#7E6CC2]",
+    // Editorial Terracotta / Coral
+    surface: "bg-white",
+    border: "border-[#E4E1D8]",
+    ink: "text-[#171715]",
+    muted: "text-[#5E5C55]",
+    badge: "bg-[#D96552] text-white",
+    barTrack: "bg-[#F2E7E4]",
+    barFill: "bg-[#D96552]",
+    dot: "bg-[#D96552]",
   },
   {
-    // Muted Teal
-    surface: "bg-[#E0F1EE]",
-    border: "border-[#BBDED7]",
-    ink: "text-[#17413C]",
-    muted: "text-[#336962]",
-    badge: "bg-[#C9E5DF] text-[#1D524C]",
-    barTrack: "bg-[#C8E2DD]",
-    barFill: "bg-[#2F7B72]",
-    dot: "bg-[#3E8E84]",
+    // Deep Plum / Indigo
+    surface: "bg-white",
+    border: "border-[#E4E1D8]",
+    ink: "text-[#171715]",
+    muted: "text-[#5E5C55]",
+    badge: "bg-[#5D4FA0] text-white",
+    barTrack: "bg-[#EAE8F2]",
+    barFill: "bg-[#5D4FA0]",
+    dot: "bg-[#5D4FA0]",
   },
   {
-    // Warm Coral
-    surface: "bg-[#FBE7DF]",
-    border: "border-[#ECC7B9]",
-    ink: "text-[#572419]",
-    muted: "text-[#864233]",
-    badge: "bg-[#F4D3C6] text-[#6F2F21]",
-    barTrack: "bg-[#EED5CB]",
-    barFill: "bg-[#BD5D43]",
-    dot: "bg-[#CF7056]",
+    // Forest Olive
+    surface: "bg-white",
+    border: "border-[#E4E1D8]",
+    ink: "text-[#171715]",
+    muted: "text-[#5E5C55]",
+    badge: "bg-[#3F6E4C] text-white",
+    barTrack: "bg-[#E7EDE8]",
+    barFill: "bg-[#3F6E4C]",
+    dot: "bg-[#3F6E4C]",
   },
   {
-    // Warm Sand
-    surface: "bg-[#F4ECE1]",
-    border: "border-[#E1D2BE]",
-    ink: "text-[#423222]",
-    muted: "text-[#6D5640]",
-    badge: "bg-[#E8D9C5] text-[#54402D]",
-    barTrack: "bg-[#E5D8C6]",
-    barFill: "bg-[#8F6D48]",
-    dot: "bg-[#A8835B]",
+    // Espresso / Charcoal
+    surface: "bg-white",
+    border: "border-[#E4E1D8]",
+    ink: "text-[#171715]",
+    muted: "text-[#5E5C55]",
+    badge: "bg-[#171715] text-[#F6F4EE]",
+    barTrack: "bg-[#ECEAE4]",
+    barFill: "bg-[#171715]",
+    dot: "bg-[#171715]",
   },
 ];
 
@@ -88,6 +88,5 @@ export function getAvatarTone(name: string): string {
   for (let i = 0; i < name.length; i += 1) {
     hash = (hash * 31 + name.charCodeAt(i)) | 0;
   }
-  const swatch = EDITORIAL_SWATCHES[Math.abs(hash) % EDITORIAL_SWATCHES.length];
-  return `${swatch.badge}`;
+  return EDITORIAL_SWATCHES[Math.abs(hash) % EDITORIAL_SWATCHES.length].badge;
 }

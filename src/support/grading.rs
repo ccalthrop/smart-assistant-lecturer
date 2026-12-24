@@ -338,7 +338,7 @@ struct GroqErrorDetail {
     failed_generation: Option<String>,
 }
 
-fn build_model_chain<'a>(primary: &'a str) -> Vec<&'a str> {
+fn build_model_chain(primary: &str) -> Vec<&str> {
     let mut chain = vec![primary];
     for &candidate in GROQ_FALLBACK_MODELS {
         if !chain.contains(&candidate) {

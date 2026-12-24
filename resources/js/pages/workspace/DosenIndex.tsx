@@ -15,6 +15,7 @@ import {
   type SidebarClassroom,
   type WalletSummary,
 } from "@/layouts/WorkspaceShell";
+import { getAvatarTone, getEditorialSwatch } from "@/lib/editorial-palette";
 
 interface UserInfo {
   id: number;
@@ -87,11 +88,11 @@ const STATUS_LABEL: Record<SubmissionSummary["status"], string> = {
 };
 
 const STATUS_CLASS: Record<SubmissionSummary["status"], string> = {
-  pending: "bg-[#EFE3D8] text-[#8A5B3E]",
-  grading: "bg-[#EFE3D8] text-[#8A5B3E]",
-  graded: "bg-[#E2E3D9] text-[#454A39]",
-  validated: "bg-[#171715] text-[#F6F4EE]",
-  failed: "bg-[#F8E8E6] text-[#7A271A]",
+  pending: "bg-[#EFEBF9] text-[#46367A] border border-[#D9D1F2]",
+  grading: "bg-[#EFEBF9] text-[#46367A] border border-[#D9D1F2]",
+  graded: "bg-[#FDF3D7] text-[#6B4E16] border border-[#EAD69C]",
+  validated: "bg-[#E6F1E7] text-[#264A2F] border border-[#C5DCC8]",
+  failed: "bg-[#FBE7DF] text-[#7A271A] border border-[#ECC7B9]",
 };
 
 export default function DosenIndex({
@@ -146,6 +147,8 @@ export default function DosenIndex({
     }
   }
 
+  const activeClassSwatch = activeClassroom ? getEditorialSwatch(activeClassroom.id) : null;
+
   return (
     <WorkspaceShell
       breadcrumb={activeClassroom ? activeClassroom.name : "Ringkasan"}
@@ -169,30 +172,33 @@ export default function DosenIndex({
       }
     >
       <div className="mx-auto max-w-6xl space-y-6">
-        {activeClassroom && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#E6E3DA] bg-white px-5 py-3.5">
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="font-serif text-[20px] leading-tight text-[#171715]">
-                  {activeClassroom.name}
-                </h1>
-                {activeClassroom.academic_term && (
-                  <span className="rounded-full bg-[#EFECE5] px-2.5 py-0.5 font-mono text-[10.5px] text-[#55594A]">
-                    {activeClassroom.academic_term}
-                  </span>
-                )}
-                {activeClassroom.is_archived && (
-                  <span className="rounded-full bg-[#FAF1ED] px-2.5 py-0.5 font-mono text-[10.5px] text-[#7A271A]">
-                    Arsip
-                  </span>
-                )}
-              </div>
+        {activeClassroom && activeClassSwatch && (
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 rounded-[16px] border px-5 py-4 ${activeClassSwatch.surface} ${activeClassSwatch.border}`}
+          >
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className={`h-3 w-3 rounded-full ${activeClassSwatch.dot}`} />
+              <h1 className={`font-serif text-[22px] leading-tight ${activeClassSwatch.ink}`}>
+                {activeClassroom.name}
+              </h1>
+              {activeClassroom.academic_term && (
+                <span
+                  className={`rounded-full px-2.5 py-0.5 font-mono text-[10.5px] font-semibold ${activeClassSwatch.badge}`}
+                >
+                  {activeClassroom.academic_term}
+                </span>
+              )}
+              {activeClassroom.is_archived && (
+                <span className="rounded-full bg-[#FBE7DF] px-2.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#7A271A]">
+                  Arsip
+                </span>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <a
                 href={`/dosen/ekspor?kelas=${activeClassroom.id}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#171715] transition-colors hover:border-[#171715]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#171715]/15 bg-white px-3.5 py-1.5 text-[12px] font-semibold text-[#171715] transition-colors hover:border-[#171715]"
               >
                 <DownloadSimple size={14} />
                 <span>Rekap Nilai Kelas (CSV)</span>
@@ -200,7 +206,7 @@ export default function DosenIndex({
               <button
                 type="button"
                 onClick={() => router.post(`/dosen/kelas/${activeClassroom.id}/arsip`)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-3.5 py-1.5 text-[12px] font-medium text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#171715]/15 bg-white/80 px-3.5 py-1.5 text-[12px] font-medium text-[#171715] transition-colors hover:bg-white"
               >
                 {activeClassroom.is_archived ? (
                   <>
@@ -217,11 +223,12 @@ export default function DosenIndex({
             </div>
           </div>
         )}
+
         {wallet.plan_id === "free" && kpis.active_assignments >= freeCap && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#E3D5C5] bg-[#FAF4EC] px-4 py-3 text-[13px] text-[#5F442E]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[#ECC7B9] bg-[#FBE7DF] px-4 py-3 text-[13px] text-[#572419]">
             <span>
               <strong>
-                Batas kelas aktif tercapai ({kpis.active_assignments}/{freeCap}).
+                Batas tugas aktif tercapai ({kpis.active_assignments}/{freeCap}).
               </strong>{" "}
               Arsipkan tugas selesai atau tingkatkan paket untuk kelas tanpa batas.
             </span>
@@ -234,73 +241,91 @@ export default function DosenIndex({
           </div>
         )}
 
-        {/* Glanceable 3-Metric Strip */}
+        {/* Editorial Color-Blocked KPI Strip with Spot Illustrations */}
         <section
           aria-label="Ringkasan"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-3.5 sm:grid-cols-3"
         >
           <button
             type="button"
             onClick={() => applyFilters({ status: selectedStatus === "graded" ? "all" : "graded" })}
-            className={`rounded-[14px] border px-5 py-4 text-left transition-colors ${
+            className={`group relative overflow-hidden rounded-[18px] border px-5 py-4 text-left transition-all duration-200 hover:-translate-y-0.5 ${
               selectedStatus === "graded"
-                ? "border-[#171715] bg-white"
-                : "border-[#E6E3DA] bg-white hover:border-[#C9C4B8]"
+                ? "border-[#C78A19] bg-[#FDF3D7] shadow-[0_8px_24px_rgba(199,138,25,0.14)]"
+                : "border-[#EAD69C] bg-[#FDF3D7] hover:border-[#C78A19]"
             }`}
           >
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#77766F]">
-              Menunggu Validasi
-            </div>
-            <div className="mt-1.5 flex items-baseline justify-between tabular-nums">
-              <span className="font-serif text-[30px] leading-none text-[#171715]">
+            <div className="relative z-10 pr-16">
+              <div className="text-[12px] font-semibold text-[#7A5B1F]">
+                Menunggu Validasi
+              </div>
+              <div className="mt-2 font-serif text-[34px] leading-none text-[#46310B] tabular-nums">
                 {kpis.needs_review_count}
-              </span>
-              {kpis.pending_count > 0 && (
-                <span className="font-mono text-[11px] text-[#8A5B3E]">
-                  +{kpis.pending_count} antre AI
-                </span>
-              )}
+              </div>
+              <div className="mt-2 text-[11.5px] font-medium text-[#7A5B1F] tabular-nums">
+                {kpis.pending_count > 0
+                  ? `+${kpis.pending_count} dalam antrean AI`
+                  : "Klik untuk memfilter"}
+              </div>
             </div>
+            <img
+              src="/images/workspace/kpi-review.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 right-2 h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+            />
           </button>
 
-          <div className="rounded-[14px] border border-[#E6E3DA] bg-white px-5 py-4">
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#77766F]">
-              Tervalidasi
-            </div>
-            <div className="mt-1.5 flex items-baseline justify-between tabular-nums">
-              <span className="font-serif text-[30px] leading-none text-[#171715]">
+          <div className="group relative overflow-hidden rounded-[18px] border border-[#C5DCC8] bg-[#E6F1E7] px-5 py-4">
+            <div className="relative z-10 pr-16">
+              <div className="text-[12px] font-semibold text-[#3D6346]">
+                Tervalidasi
+              </div>
+              <div className="mt-2 font-serif text-[34px] leading-none text-[#1E3B25] tabular-nums">
                 {kpis.validated_count}
-              </span>
-              <span className="font-mono text-[11px] text-[#77766F]">
+              </div>
+              <div className="mt-2 text-[11.5px] font-medium text-[#3D6346] tabular-nums">
                 {kpis.average_score !== null
-                  ? `Rata-rata ${kpis.average_score.toFixed(1)}`
-                  : `${kpis.total_submissions} total`}
-              </span>
+                  ? `Rata-rata skor ${kpis.average_score.toFixed(1)}`
+                  : `${kpis.total_submissions} total submisi`}
+              </div>
             </div>
+            <img
+              src="/images/workspace/kpi-validated.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 right-2 h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:rotate-2"
+            />
           </div>
 
           <Link
             href="/dosen/kuota"
-            className="rounded-[14px] border border-[#E6E3DA] bg-white px-5 py-4 transition-colors hover:border-[#C9C4B8]"
+            className="group relative overflow-hidden rounded-[18px] border border-[#D6CDEF] bg-[#EFEBF9] px-5 py-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7E6CC2]"
           >
-            <div className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.1em] text-[#77766F]">
-              Sisa Kuota
-            </div>
-            <div className="mt-1.5 flex items-baseline justify-between tabular-nums">
-              <span className="font-serif text-[30px] leading-none text-[#171715]">
+            <div className="relative z-10 pr-16">
+              <div className="text-[12px] font-semibold text-[#58488B]">
+                Sisa Kuota
+              </div>
+              <div className="mt-2 font-serif text-[34px] leading-none text-[#312559] tabular-nums">
                 {remainingQuota}
-              </span>
-              <span className="font-mono text-[11px] uppercase text-[#55594A]">
-                {wallet.plan_label}
-              </span>
+              </div>
+              <div className="mt-2 text-[11.5px] font-medium text-[#58488B]">
+                Paket {wallet.plan_label}
+              </div>
             </div>
+            <img
+              src="/images/workspace/kpi-quota.png"
+              alt=""
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 right-2 h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-2"
+            />
           </Link>
         </section>
 
-        {/* Assignments Row */}
-        <section className="rounded-[16px] border border-[#E6E3DA] bg-white">
-          <div className="flex items-center justify-between border-b border-[#EFEDE9] px-5 py-3.5">
-            <h2 className="text-[14px] font-semibold text-[#171715]">
+        {/* Color-Coded Assignments Grid */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-[15px] font-semibold text-[#171715]">
               Tugas ({assignments.length})
             </h2>
             {selectedTugas && (
@@ -315,19 +340,36 @@ export default function DosenIndex({
           </div>
 
           {assignments.length === 0 ? (
-            <div className="px-5 py-10 text-center">
-              <p className="text-[13.5px] text-[#77766F]">Belum ada tugas dibuat.</p>
+            <div className="flex flex-col items-center rounded-[18px] border border-[#E6E3DA] bg-white px-6 py-10 text-center">
+              <img
+                src="/images/workspace/empty-desk.png"
+                alt=""
+                aria-hidden="true"
+                className="h-28 w-28 object-contain"
+              />
+              <p className="mt-3 font-serif text-[19px] text-[#171715]">
+                Belum ada tugas di sini
+              </p>
+              <p className="mt-1 text-[13px] text-[#77766F]">
+                Buat tugas pertama Anda lengkap dengan rubrik penilaian dan bagikan tautannya.
+              </p>
               <Link
-                href="/dosen/buat-tugas"
-                className="mt-3 inline-flex rounded-full bg-[#171715] px-4 py-2 text-[12.5px] font-semibold text-[#F6F4EE] hover:bg-[#55594A]"
+                href={
+                  activeClassroom
+                    ? `/dosen/buat-tugas?kelas=${activeClassroom.id}`
+                    : "/dosen/buat-tugas"
+                }
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#171715] px-4 py-2 text-[12.5px] font-semibold text-[#F6F4EE] hover:bg-[#55594A]"
               >
-                Buat Tugas Pertama
+                <Plus size={14} weight="bold" />
+                <span>Buat Tugas Pertama</span>
               </Link>
             </div>
           ) : (
-            <div className="divide-y divide-[#F1EFE9]">
+            <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
               {assignments.map((assignment) => {
                 const isSelected = selectedTugas === String(assignment.id);
+                const swatch = getEditorialSwatch(assignment.classroom_id ?? assignment.id);
                 const progressPct =
                   assignment.submission_count > 0
                     ? Math.round((assignment.graded_count / assignment.submission_count) * 100)
@@ -336,8 +378,12 @@ export default function DosenIndex({
                 return (
                   <div
                     key={assignment.id}
-                    className={`flex flex-wrap items-center justify-between gap-4 px-5 py-3.5 transition-colors ${
-                      isSelected ? "bg-[#F6F4EE]" : "hover:bg-[#FBFAF8]"
+                    className={`flex flex-col justify-between gap-4 rounded-[18px] border p-4 transition-all duration-150 ${
+                      !assignment.is_active
+                        ? "border-[#E6E3DA] bg-[#F4F2EC]/80 opacity-85"
+                        : isSelected
+                          ? `${swatch.surface} border-[#171715] shadow-[0_8px_22px_rgba(23,23,21,0.08)]`
+                          : `${swatch.surface} ${swatch.border} hover:-translate-y-0.5`
                     }`}
                   >
                     <button
@@ -345,54 +391,70 @@ export default function DosenIndex({
                       onClick={() =>
                         applyFilters({ tugas: isSelected ? "" : String(assignment.id) })
                       }
-                      className="min-w-0 flex-1 text-left"
+                      className="text-left"
                     >
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
                         {assignment.course_code && (
-                          <span className="rounded bg-[#EFECE5] px-1.5 py-0.5 font-mono text-[10.5px] font-semibold text-[#55594A]">
+                          <span
+                            className={`rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
+                              assignment.is_active ? swatch.badge : "bg-[#E6E3DA] text-[#55594A]"
+                            }`}
+                          >
                             {assignment.course_code}
                           </span>
                         )}
-                        <span className="truncate text-[14px] font-semibold text-[#171715]">
-                          {assignment.title}
-                        </span>
                         {!activeClassroom && assignment.classroom_name && (
-                          <span className="rounded-full bg-[#F1EFE8] px-2 py-0.5 text-[10.5px] font-medium text-[#55594A]">
+                          <span className="rounded-full bg-white/75 px-2 py-0.5 text-[10.5px] font-medium text-[#45433D]">
                             {assignment.classroom_name}
                           </span>
                         )}
                         {!assignment.is_active && (
-                          <span className="rounded-full bg-[#EFECE5] px-2 py-0.5 font-mono text-[10px] uppercase text-[#77766F]">
+                          <span className="rounded-full bg-[#E6E3DA] px-2 py-0.5 font-mono text-[10px] uppercase text-[#77766F]">
                             Arsip
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-1.5 flex items-center gap-3">
-                        <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#ECE9E1]">
+                      <h3
+                        className={`mt-2 font-serif text-[18px] leading-snug ${
+                          assignment.is_active ? swatch.ink : "text-[#55594A]"
+                        }`}
+                      >
+                        {assignment.title}
+                      </h3>
+
+                      <div className="mt-3 flex items-center gap-3">
+                        <div
+                          className={`h-2 flex-1 overflow-hidden rounded-full ${
+                            assignment.is_active ? swatch.barTrack : "bg-[#E4E1D8]"
+                          }`}
+                        >
                           <div
-                            className="h-full rounded-full bg-[#55594A]"
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              assignment.is_active ? swatch.barFill : "bg-[#8D8A82]"
+                            }`}
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
-                        <span className="font-mono text-[11px] text-[#77766F] tabular-nums">
+                        <span
+                          className={`shrink-0 font-mono text-[11px] font-medium tabular-nums ${
+                            assignment.is_active ? swatch.muted : "text-[#77766F]"
+                          }`}
+                        >
                           {assignment.graded_count}/{assignment.submission_count} dinilai
-                          {assignment.pending_count > 0
-                            ? ` · ${assignment.pending_count} antre`
-                            : ""}
                         </span>
                       </div>
                     </button>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center justify-between gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => void copyStudentLink(assignment)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#DEDBD2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#171715] transition-colors hover:border-[#171715]"
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#171715]/12 bg-white px-3 py-1.5 text-[12px] font-semibold text-[#171715] transition-colors hover:border-[#171715]"
                       >
                         {copiedId === assignment.id ? (
                           <>
-                            <Check size={13} weight="bold" className="text-[#55594A]" />
+                            <Check size={13} weight="bold" className="text-[#4A7D54]" />
                             <span>Tersalin</span>
                           </>
                         ) : (
@@ -403,34 +465,36 @@ export default function DosenIndex({
                         )}
                       </button>
 
-                      <Link
-                        href={`/dosen/buat-tugas?salin=${assignment.id}`}
-                        title="Duplikasi untuk kelas atau semester baru"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DEDBD2] bg-white text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
-                      >
-                        <CopySimple size={14} />
-                      </Link>
+                      <div className="flex items-center gap-1.5">
+                        <Link
+                          href={`/dosen/buat-tugas?salin=${assignment.id}`}
+                          title="Duplikasi untuk kelas atau semester baru"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171715]/12 bg-white/90 text-[#252320] transition-colors hover:border-[#171715] hover:bg-white"
+                        >
+                          <CopySimple size={14} />
+                        </Link>
 
-                      <a
-                        href={`/dosen/ekspor?tugas=${assignment.id}`}
-                        title="Ekspor CSV nilai tugas ini"
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DEDBD2] bg-white text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
-                      >
-                        <DownloadSimple size={14} />
-                      </a>
+                        <a
+                          href={`/dosen/ekspor?tugas=${assignment.id}`}
+                          title="Ekspor CSV nilai tugas ini"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171715]/12 bg-white/90 text-[#252320] transition-colors hover:border-[#171715] hover:bg-white"
+                        >
+                          <DownloadSimple size={14} />
+                        </a>
 
-                      <button
-                        type="button"
-                        onClick={() => router.post(`/dosen/tugas/${assignment.id}/status`)}
-                        title={assignment.is_active ? "Arsipkan tugas" : "Aktifkan kembali"}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#DEDBD2] bg-white text-[#55594A] transition-colors hover:border-[#171715] hover:text-[#171715]"
-                      >
-                        {assignment.is_active ? (
-                          <Archive size={14} />
-                        ) : (
-                          <ArrowCounterClockwise size={14} />
-                        )}
-                      </button>
+                        <button
+                          type="button"
+                          onClick={() => router.post(`/dosen/tugas/${assignment.id}/status`)}
+                          title={assignment.is_active ? "Arsipkan tugas" : "Aktifkan kembali"}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#171715]/12 bg-white/90 text-[#252320] transition-colors hover:border-[#171715] hover:bg-white"
+                        >
+                          {assignment.is_active ? (
+                            <Archive size={14} />
+                          ) : (
+                            <ArrowCounterClockwise size={14} />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -439,10 +503,10 @@ export default function DosenIndex({
           )}
         </section>
 
-        {/* Submissions Validation Queue */}
-        <section className="rounded-[16px] border border-[#E6E3DA] bg-white">
+        {/* Vola-Inspired Submissions Validation Table */}
+        <section className="rounded-[18px] border border-[#E6E3DA] bg-white">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEDE9] px-5 py-3.5">
-            <h2 className="text-[14px] font-semibold text-[#171715]">
+            <h2 className="text-[14.5px] font-semibold text-[#171715]">
               Antrean Penilaian
             </h2>
 
@@ -499,39 +563,58 @@ export default function DosenIndex({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1EFE9] tabular-nums">
-                  {submissions.map((sub) => (
-                    <tr
-                      key={sub.id}
-                      onClick={() => router.visit(`/dosen/validasi/${sub.id}`)}
-                      className="cursor-pointer transition-colors hover:bg-[#F6F4EE]"
-                    >
-                      <td className="px-5 py-3">
-                        <div className="font-medium text-[#171715]">{sub.student_name}</div>
-                        <div className="font-mono text-[11px] text-[#77766F]">{sub.nim}</div>
-                      </td>
-                      <td className="px-5 py-3">
-                        <div className="text-[#171715]">{sub.assignment_title}</div>
-                        {sub.course_code && (
-                          <div className="font-mono text-[11px] text-[#969089]">
-                            {sub.course_code}
+                  {submissions.map((sub) => {
+                    const initials = sub.student_name
+                      .trim()
+                      .split(/\s+/)
+                      .slice(0, 2)
+                      .map((part) => part.charAt(0).toUpperCase())
+                      .join("");
+
+                    return (
+                      <tr
+                        key={sub.id}
+                        onClick={() => router.visit(`/dosen/validasi/${sub.id}`)}
+                        className="cursor-pointer transition-colors hover:bg-[#FAF8F3]"
+                      >
+                        <td className="px-5 py-3">
+                          <div className="flex items-center gap-3">
+                            <span
+                              aria-hidden="true"
+                              className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${getAvatarTone(sub.student_name)}`}
+                            >
+                              {initials || "P"}
+                            </span>
+                            <div>
+                              <div className="font-medium text-[#171715]">{sub.student_name}</div>
+                              <div className="font-mono text-[11px] text-[#77766F]">{sub.nim}</div>
+                            </div>
                           </div>
-                        )}
-                      </td>
-                      <td className="px-5 py-3">
-                        <span
-                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_CLASS[sub.status]}`}
-                        >
-                          {STATUS_LABEL[sub.status]}
-                        </span>
-                      </td>
-                      <td className="px-5 py-3 text-right font-mono text-[#77766F]">
-                        {sub.ai_score !== null ? sub.ai_score.toFixed(1) : "—"}
-                      </td>
-                      <td className="px-5 py-3 text-right font-mono font-semibold text-[#171715]">
-                        {sub.final_score !== null ? sub.final_score.toFixed(1) : "—"}
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="px-5 py-3">
+                          <div className="text-[#171715]">{sub.assignment_title}</div>
+                          {sub.course_code && (
+                            <div className="font-mono text-[11px] text-[#969089]">
+                              {sub.course_code}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-5 py-3">
+                          <span
+                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${STATUS_CLASS[sub.status]}`}
+                          >
+                            {STATUS_LABEL[sub.status]}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3 text-right font-mono text-[#77766F]">
+                          {sub.ai_score !== null ? sub.ai_score.toFixed(1) : "—"}
+                        </td>
+                        <td className="px-5 py-3 text-right font-mono font-semibold text-[#171715]">
+                          {sub.final_score !== null ? sub.final_score.toFixed(1) : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

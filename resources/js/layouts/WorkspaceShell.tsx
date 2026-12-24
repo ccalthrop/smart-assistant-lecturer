@@ -1,7 +1,6 @@
 import { Link, router, usePage } from "@inertiajs/react";
 import {
   CreditCard,
-  FolderSimple,
   House,
   List,
   Plus,
@@ -15,6 +14,7 @@ import {
   resolveSkeletonVariant,
   useInertiaLoading,
 } from "@/components/ui/PageSkeleton";
+import { getEditorialSwatch } from "@/lib/editorial-palette";
 import "./workspace-shell.css";
 
 export interface WalletSummary {
@@ -194,6 +194,7 @@ export function WorkspaceShell({
             <nav className="evaliene-app-nav" aria-label="Daftar Kelas">
               {classrooms.map((cls) => {
                 const isActive = activeClassroomId === cls.id;
+                const swatch = getEditorialSwatch(cls.id);
                 return (
                   <Link
                     key={cls.id}
@@ -201,7 +202,10 @@ export function WorkspaceShell({
                     className={`evaliene-app-nav-item ${isActive ? "active" : ""}`}
                     onClick={() => setMobileOpen(false)}
                   >
-                    <FolderSimple size={16} weight={isActive ? "fill" : "regular"} />
+                    <span
+                      aria-hidden="true"
+                      className={`h-2.5 w-2.5 shrink-0 rounded-full ${swatch.dot}`}
+                    />
                     <span className="truncate">{cls.name}</span>
                     {cls.is_archived ? (
                       <span className="evaliene-app-nav-badge">arsip</span>
@@ -235,7 +239,14 @@ export function WorkspaceShell({
               {wallet.payg_credits > 0 && <span>+{wallet.payg_credits}</span>}
             </div>
             <div className="evaliene-app-quota-track">
-              <div className="evaliene-app-quota-fill" style={{ width: `${usedPct}%` }} />
+              <div
+                className="evaliene-app-quota-fill"
+                style={{
+                  width: `${usedPct}%`,
+                  backgroundColor:
+                    usedPct >= 90 ? "#BD5D43" : usedPct >= 70 ? "#C78A19" : "#4A7D54",
+                }}
+              />
             </div>
           </Link>
 
